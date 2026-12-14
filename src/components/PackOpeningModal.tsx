@@ -75,7 +75,15 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     }
   };
 
-  // Fire confetti when flipping a Holo or Chase card
+  // Preload high-res card artwork while pack is ready to rip
+  useEffect(() => {
+    for (const p of pulls) {
+      const img = new Image();
+      img.src = p.card.imageUrl;
+    }
+  }, [pulls]);
+
+  // Fire confetti when revealing a Holo or Chase card
   useEffect(() => {
     if (stage === 'revealing' && isFlipped && currentPull) {
       const { card } = currentPull;
@@ -95,7 +103,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
         });
       }
     }
-  }, [stage, isFlipped, currentPull, isGodPack]);
+  }, [stage, isFlipped, currentIndex, currentPull, isGodPack]);
 
   const advanceToNextCard = (direction: -1 | 1 = -1) => {
     if (isSwipingOut) return;
@@ -106,7 +114,8 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
       setIsSwipingOut(false);
       setCardDragX(0);
       if (currentIndex < pulls.length - 1) {
-        setIsFlipped(false);
+        // Only Card 1 starts flipped over; Cards 2+ are already revealed for fast swiping
+        setIsFlipped(true);
         setCurrentIndex((i) => i + 1);
       } else {
         setStage('summary');
@@ -386,6 +395,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                 {/* Back (Revealed Card) */}
                 <div className="backface-hidden rotate-y-180 absolute inset-0">
                   <CardArtwork
+                    key={currentPull.pullId}
                     card={currentPull.card}
                     highRes
                     interactiveHolo

@@ -60,7 +60,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
             Booster Shop
           </h2>
           <p className="text-xs text-slate-400">
-            Select an expansion to rip 11-card booster packs
+            Select an expansion to rip 6-card booster packs
           </p>
         </div>
       </div>

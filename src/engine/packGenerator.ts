@@ -40,7 +40,9 @@ export function generatePack(
   const rares = set.cards.filter((c) => c.rarity === 'Rare');
   const holos = set.cards.filter((c) => c.rarity === 'Rare Holo');
   const energyOrTrainers = set.cards.filter(
-    (c) => c.supertype === 'Energy' || (c.supertype === 'Trainer' && (c.rarity === 'Common' || c.rarity === 'Uncommon'))
+    (c) =>
+      c.supertype === 'Energy' ||
+      (c.supertype === 'Trainer' && (c.rarity === 'Common' || c.rarity === 'Uncommon'))
   );
 
   const isGodPack = Math.random() < set.slotRules.godPackChance;
@@ -48,29 +50,43 @@ export function generatePack(
   const rawCards: Array<{ card: Card; isGodPackCard?: boolean; isBonusHit?: boolean }> = [];
 
   if (isGodPack) {
-    // God Pack: 5 Non-Holo Rares + 6 Rare Holos (ending with a guaranteed Chase or Holo!)
-    const rarePicks = pickUniqueFromPool(rares, 5, usedIds);
-    const holoPicks = pickUniqueFromPool(holos, 6, usedIds);
+    // God Pack (6 cards): 2 Non-Holo Rares + 3 Rare Holos + 1 Common as the last card
+    const rarePicks = pickUniqueFromPool(rares, 2, usedIds);
+    const holoPicks = pickUniqueFromPool(holos, 3, usedIds);
+    const [finalCommon] = pickUniqueFromPool(commons, 1, usedIds);
+
     for (const c of rarePicks) rawCards.push({ card: c, isGodPackCard: true });
     for (const c of holoPicks) rawCards.push({ card: c, isGodPackCard: true });
+    rawCards.push({ card: finalCommon });
+
+    const seenInPack = new Set<string>();
     return {
       isGodPack: true,
       hasDoubleHit: true,
-      cards: rawCards.map((entry, idx) => ({
-        pullId: `${set.id}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
-        card: entry.card,
-        isNew: (ownedCollection[entry.card.id] ?? 0) === 0,
-        isGodPackCard: true,
-      })),
+      cards: rawCards.map((entry, idx) => {
+        const alreadyOwned = (ownedCollection[entry.card.id] ?? 0) > 0;
+        const isNew = !alreadyOwned && !seenInPack.has(entry.card.id);
+        seenInPack.add(entry.card.id);
+        return {
+          pullId: `${set.id}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+          card: entry.card,
+          isNew,
+          isGodPackCard: entry.isGodPackCard,
+        };
+      }),
     };
   }
 
-  // Standard 11-card pack ordered for suspense:
-  // 1. Commons
-  const commonPicks = pickUniqueFromPool(commons, set.slotRules.commons, usedIds);
-  for (const c of commonPicks) rawCards.push({ card: c });
+  // Standard 6-card pack with the last card ALWAYS a Common:
+  // 1. Pick Commons (reserve the last one for the final slot)
+  const commonCount = Math.max(1, set.slotRules.commons);
+  const commonPicks = pickUniqueFromPool(commons, commonCount, usedIds);
+  const leadingCommons = commonPicks.slice(0, -1);
+  const finalCommon = commonPicks[commonPicks.length - 1];
 
-  // 2. Energy / Trainer slots
+  for (const c of leadingCommons) rawCards.push({ card: c });
+
+  // 2. Energy / Trainer slot
   const etPicks = pickUniqueFromPool(
     energyOrTrainers.length > 0 ? energyOrTrainers : commons,
     set.slotRules.energyOrTrainer,
@@ -78,7 +94,7 @@ export function generatePack(
   );
   for (const c of etPicks) rawCards.push({ card: c });
 
-  // 3. Uncommons (with Double-Hit chance on the final uncommon slot!)
+  // 3. Uncommons (with Double-Hit chance on the final uncommon slot)
   const hasDoubleHit = Math.random() < set.slotRules.doubleHitChance;
   const normalUncommonCount = hasDoubleHit
     ? Math.max(0, set.slotRules.uncommons - 1)
@@ -94,13 +110,15 @@ export function generatePack(
     rawCards.push({ card: bonusCard, isBonusHit: true });
   }
 
-  // 4. Guaranteed Rare / Holo Rare finale slot
+  // 4. Guaranteed Rare / Holo Rare slot (before the final Common)
   const upgradedToHolo = Math.random() < set.slotRules.rareHoloUpgradeChance;
   const finalePool = upgradedToHolo ? holos : rares;
-  const [finaleCard] = pickUniqueFromPool(finalePool, 1, usedIds);
-  rawCards.push({ card: finaleCard });
+  const [rareCard] = pickUniqueFromPool(finalePool, 1, usedIds);
+  rawCards.push({ card: rareCard });
 
-  // Track duplicates within the same pack so only the first copy in the pack shows "NEW" if unowned
+  // 5. Final slot is ALWAYS a Common
+  rawCards.push({ card: finalCommon });
+
   const seenInPack = new Set<string>();
   const pulledCards: PulledCard[] = rawCards.map((entry, idx) => {
     const alreadyOwned = (ownedCollection[entry.card.id] ?? 0) > 0;

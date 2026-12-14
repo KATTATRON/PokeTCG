@@ -13,11 +13,11 @@ export const TopBar: React.FC<TopBarProps> = ({ coins, uniqueOwned, totalCards }
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5">
         {/* Brand */}
         <div className="flex items-center gap-2.5">
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-red-500 via-red-600 to-slate-100 p-0.5 shadow-md shadow-red-950/50 ring-2 ring-amber-400/70">
-            <div className="h-full w-full rounded-full bg-gradient-to-b from-red-500 from-45% via-slate-900 via-50% to-white to-55% flex items-center justify-center">
-              <div className="h-2.5 w-2.5 rounded-full bg-white ring-2 ring-slate-900" />
-            </div>
-          </div>
+          <img
+            src="/app-icon.png"
+            alt="PokéVault Icon"
+            className="h-9 w-9 rounded-xl object-cover shadow-md shadow-sky-950/60 ring-1 ring-amber-400/60"
+          />
           <div>
             <h1 className="font-display text-lg font-extrabold tracking-tight text-white leading-none">
               Poké<span className="text-amber-400">Vault</span>
