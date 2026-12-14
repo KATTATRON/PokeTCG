@@ -50,11 +50,12 @@ export function App() {
   );
 
   const hasFreePackOrStipend =
+    SETS.some((s) => s.alwaysFree) ||
     Object.values(gameState.freePacksAvailable).some(Boolean) ||
     isSoftLocked(gameState);
 
   const handleOpenPack = (set: SetConfig) => {
-    const isFree = Boolean(gameState.freePacksAvailable[set.id]);
+    const isFree = Boolean(set.alwaysFree || gameState.freePacksAvailable[set.id]);
     if (!isFree && gameState.coins < set.packPrice) return;
 
     const result = generatePack(set, gameState.collection);
@@ -65,9 +66,10 @@ export function App() {
     setGameState((prev) => ({
       ...prev,
       coins: isFree ? prev.coins : prev.coins - set.packPrice,
-      freePacksAvailable: isFree
-        ? { ...prev.freePacksAvailable, [set.id]: false }
-        : prev.freePacksAvailable,
+      freePacksAvailable:
+        isFree && !set.alwaysFree
+          ? { ...prev.freePacksAvailable, [set.id]: false }
+          : prev.freePacksAvailable,
       stats: {
         ...prev.stats,
         packsOpened: prev.stats.packsOpened + 1,
@@ -111,10 +113,10 @@ export function App() {
 
     if (keptPulls.length > 0 && soldPulls.length > 0) {
       showToast(
-        `Kept ${keptPulls.length} cards • Sold ${soldPulls.length} for +${earned.toLocaleString()}c`
+        `Kept ${keptPulls.length} cards • Sold ${soldPulls.length} for +$${earned.toLocaleString()}`
       );
     } else if (soldPulls.length > 0) {
-      showToast(`Sold all ${soldPulls.length} cards for +${earned.toLocaleString()}c!`);
+      showToast(`Sold all ${soldPulls.length} cards for +$${earned.toLocaleString()}!`);
     } else {
       showToast(`Added ${keptPulls.length} cards to your Binder!`);
     }
@@ -146,7 +148,7 @@ export function App() {
     if (currentQty <= 1) {
       setInspectingCard(null);
     }
-    showToast(`Sold ${card.name} for +${card.sellValue} PokéCoins`);
+    showToast(`Sold ${card.name} for +$${card.sellValue.toLocaleString()}`);
   };
 
   const handleSellAllDuplicates = () => {
@@ -180,7 +182,7 @@ export function App() {
     });
 
     if (soldCount > 0) {
-      showToast(`Sold ${soldCount} duplicates for +${earned.toLocaleString()} PokéCoins!`);
+      showToast(`Sold ${soldCount} duplicates for +$${earned.toLocaleString()}!`);
     }
   };
 
@@ -194,7 +196,7 @@ export function App() {
         stipendsClaimed: prev.stats.stipendsClaimed + 1,
       },
     }));
-    showToast(`Claimed +${STIPEND_AMOUNT} PokéCoins Trainer Stipend!`);
+    showToast(`Claimed +$${STIPEND_AMOUNT} Trainer Stipend!`);
   };
 
   const handleResetSave = () => {

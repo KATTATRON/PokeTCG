@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Coins, Search, Layers, Grid3X3 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, DollarSign, Search, Layers, Grid3X3 } from 'lucide-react';
 import type { Card, SetConfig } from '../types/tcg';
 import { CardArtwork } from './CardArtwork';
 import { getDuplicateSellInfo } from '../engine/storage';
@@ -112,8 +112,8 @@ export const BinderView: React.FC<BinderViewProps> = ({
             </h2>
             <p className="text-xs text-slate-400">
               {uniqueOwned} / {activeSet.totalCards} Collected ({progressPct}%) • Binder Value:{' '}
-              <span className="font-bold text-amber-300">
-                {setBinderValue.toLocaleString()}c
+              <span className="font-bold text-emerald-300">
+                ${setBinderValue.toLocaleString()}
               </span>
             </p>
           </div>
@@ -123,10 +123,10 @@ export const BinderView: React.FC<BinderViewProps> = ({
               id="binder-sell-dupes-btn"
               type="button"
               onClick={onSellAllDuplicates}
-              className="flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 font-display text-xs font-black text-slate-950 shadow transition hover:bg-amber-400 active:scale-95"
+              className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 font-display text-xs font-black text-slate-950 shadow transition hover:bg-emerald-400 active:scale-95"
             >
-              <Coins className="h-3.5 w-3.5" />
-              Sell {dupeInfo.count} Dupes (+{dupeInfo.value.toLocaleString()}c)
+              <DollarSign className="h-3.5 w-3.5" />
+              Sell {dupeInfo.count} Dupes (+${dupeInfo.value.toLocaleString()})
             </button>
           )}
         </div>

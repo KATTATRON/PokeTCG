@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coins, Sparkles } from 'lucide-react';
+import { DollarSign, Sparkles } from 'lucide-react';
 
 interface TopBarProps {
   coins: number;
@@ -42,10 +42,10 @@ export const TopBar: React.FC<TopBarProps> = ({ coins, uniqueOwned, totalCards }
           </div>
 
           <div
-            className="flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300 shadow-inner"
-            title="PokéCoins Balance"
+            className="flex items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300 shadow-inner"
+            title="Balance"
           >
-            <Coins className="h-3.5 w-3.5 text-amber-400" />
+            <DollarSign className="h-3.5 w-3.5 text-emerald-400" />
             <span className="tabular-nums">{coins.toLocaleString()}</span>
           </div>
         </div>

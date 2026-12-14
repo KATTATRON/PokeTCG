@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, Coins, Layers, PackageOpen, RotateCcw, Sparkles } from 'lucide-react';
+import { Award, DollarSign, Layers, PackageOpen, RotateCcw, Sparkles } from 'lucide-react';
 import type { GameState, SetConfig } from '../types/tcg';
 import { getCollectionTotalValue, getDuplicateSellInfo } from '../engine/storage';
 
@@ -77,11 +77,11 @@ export const StatsView: React.FC<StatsViewProps> = ({
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
-            <Coins className="h-4 w-4 text-emerald-400" />
+            <DollarSign className="h-4 w-4 text-emerald-400" />
             Binder Value
           </div>
           <p className="mt-1 font-display text-2xl font-black text-emerald-300 tabular-nums">
-            {binderValue.toLocaleString()}
+            ${binderValue.toLocaleString()}
           </p>
         </div>
       </div>
@@ -130,7 +130,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
       {/* Economy Summary */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4">
         <h3 className="font-display text-sm font-extrabold text-white">
-          Economy Summary
+          Portfolio Summary
         </h3>
         <div className="mt-3 grid grid-cols-2 gap-y-2 text-xs">
           <span className="text-slate-400">Total Cards Pulled</span>
@@ -141,17 +141,17 @@ export const StatsView: React.FC<StatsViewProps> = ({
           <span className="text-right font-bold text-amber-300 tabular-nums">
             {gameState.stats.godPacksPulled}
           </span>
-          <span className="text-slate-400">Coins Earned from Sales</span>
+          <span className="text-slate-400">Total Earned from Sales</span>
           <span className="text-right font-bold text-emerald-300 tabular-nums">
-            {gameState.stats.totalCoinsEarned.toLocaleString()}c
+            ${gameState.stats.totalCoinsEarned.toLocaleString()}
           </span>
-          <span className="text-slate-400">Coins Spent on Packs</span>
+          <span className="text-slate-400">Total Spent on Packs</span>
           <span className="text-right font-bold text-slate-200 tabular-nums">
-            {gameState.stats.totalCoinsSpent.toLocaleString()}c
+            ${gameState.stats.totalCoinsSpent.toLocaleString()}
           </span>
           <span className="text-slate-400">Duplicate Value in Binder</span>
           <span className="text-right font-bold text-sky-300 tabular-nums">
-            {dupeInfo.value.toLocaleString()}c ({dupeInfo.count} cards)
+            ${dupeInfo.value.toLocaleString()} ({dupeInfo.count} cards)
           </span>
         </div>
       </div>
@@ -165,7 +165,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
                 Reset Collection &amp; Progress
               </p>
               <p className="text-[11px] text-slate-400">
-                Start fresh with a new free Base Set booster pack.
+                Start fresh with an empty binder and $0 balance.
               </p>
             </div>
             <button
@@ -180,7 +180,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
         ) : (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs font-semibold text-red-200">
-              Are you sure? This deletes all cards and coins.
+              Are you sure? This deletes all cards and balance.
             </p>
             <div className="flex gap-2">
               <button

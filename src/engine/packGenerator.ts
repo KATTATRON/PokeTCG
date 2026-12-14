@@ -88,7 +88,7 @@ export function generatePack(
   for (const c of uncommonPicks) rawCards.push({ card: c });
 
   if (hasDoubleHit) {
-    const bonusIsHolo = Math.random() < 0.35;
+    const bonusIsHolo = Math.random() < set.slotRules.rareHoloUpgradeChance;
     const bonusPool = bonusIsHolo ? holos : rares;
     const [bonusCard] = pickUniqueFromPool(bonusPool, 1, usedIds);
     rawCards.push({ card: bonusCard, isBonusHit: true });

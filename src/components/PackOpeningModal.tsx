@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Check, Coins, FastForward, Sparkles, ChevronRight } from 'lucide-react';
+import { Check, DollarSign, FastForward, Sparkles, ChevronRight } from 'lucide-react';
 import type { PulledCard, SetConfig } from '../types/tcg';
 import { CardBack } from './CardBack';
 import { CardArtwork } from './CardArtwork';
@@ -31,6 +31,12 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+
+  // Card swipe gesture state
+  const cardDragStartX = useRef<number | null>(null);
+  const cardDidDrag = useRef(false);
+  const [cardDragX, setCardDragX] = useState(0);
+  const [isSwipingOut, setIsSwipingOut] = useState(false);
 
   // Set of pullIds selected to SELL in summary stage
   const [selectedToSell, setSelectedToSell] = useState<Set<string>>(new Set());
@@ -91,17 +97,71 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     }
   }, [stage, isFlipped, currentPull, isGodPack]);
 
-  const handleCardTap = () => {
-    if (!isFlipped) {
-      setIsFlipped(true);
+  const advanceToNextCard = (direction: -1 | 1 = -1) => {
+    if (isSwipingOut) return;
+    setIsSwipingOut(true);
+    setCardDragX(direction * 360);
+
+    setTimeout(() => {
+      setIsSwipingOut(false);
+      setCardDragX(0);
+      if (currentIndex < pulls.length - 1) {
+        setIsFlipped(false);
+        setCurrentIndex((i) => i + 1);
+      } else {
+        setStage('summary');
+      }
+    }, 180);
+  };
+
+  const handleCardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isSwipingOut) return;
+    cardDragStartX.current = e.clientX;
+    cardDidDrag.current = false;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (cardDragStartX.current === null || isSwipingOut) return;
+    const dx = e.clientX - cardDragStartX.current;
+    if (Math.abs(dx) > 8) {
+      cardDidDrag.current = true;
+    }
+    if (isFlipped) {
+      setCardDragX(dx);
+    }
+  };
+
+  const handleCardPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (cardDragStartX.current === null || isSwipingOut) return;
+    const dx = e.clientX - cardDragStartX.current;
+    cardDragStartX.current = null;
+
+    if (Math.abs(dx) >= 50) {
+      if (!isFlipped) {
+        setIsFlipped(true);
+        setCardDragX(0);
+      } else {
+        advanceToNextCard(dx >= 0 ? 1 : -1);
+      }
       return;
     }
-    if (currentIndex < pulls.length - 1) {
-      setIsFlipped(false);
-      setCurrentIndex((i) => i + 1);
-    } else {
-      setStage('summary');
+
+    setCardDragX(0);
+
+    // Treat short touch/click as tap
+    if (!cardDidDrag.current) {
+      if (!isFlipped) {
+        setIsFlipped(true);
+      } else {
+        advanceToNextCard(-1);
+      }
     }
+  };
+
+  const handleCardPointerCancel = () => {
+    cardDragStartX.current = null;
+    setCardDragX(0);
   };
 
   const handleRevealAll = () => {
@@ -130,13 +190,13 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   };
 
   const duplicatePullIds = getDuplicatePullIds();
-  const duplicateCoins = pulls
+  const duplicateValue = pulls
     .filter((p) => duplicatePullIds.has(p.pullId))
     .reduce((sum, p) => sum + p.card.sellValue, 0);
 
-  const totalPackCoins = pulls.reduce((sum, p) => sum + p.card.sellValue, 0);
+  const totalPackValue = pulls.reduce((sum, p) => sum + p.card.sellValue, 0);
 
-  const selectedSellCoins = pulls
+  const selectedSellValue = pulls
     .filter((p) => selectedToSell.has(p.pullId))
     .reduce((sum, p) => sum + p.card.sellValue, 0);
 
@@ -226,15 +286,15 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               src={set.packImage}
               alt={set.name}
               draggable={false}
-              className="relative z-10 h-72 w-auto rounded-xl object-contain drop-shadow-[0_22px_35px_rgba(0,0,0,0.85)] sm:h-80"
+              className="relative z-10 h-72 w-auto object-contain drop-shadow-[0_22px_35px_rgba(0,0,0,0.85)] sm:h-80"
             />
           </div>
         </div>
       )}
 
-      {/* STAGE 2: CARD-BY-CARD REVEAL */}
+      {/* STAGE 2: CARD-BY-CARD REVEAL WITH SWIPE */}
       {stage === 'revealing' && currentPull && (
-        <div className="flex flex-1 flex-col items-center justify-between px-4 pb-8 pt-2">
+        <div className="flex flex-1 flex-col items-center justify-between overflow-hidden px-4 pb-8 pt-2">
           {/* Progress Dots */}
           <div className="flex flex-col items-center gap-2">
             <span className="font-display text-xs font-bold uppercase tracking-widest text-slate-400">
@@ -256,7 +316,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
             </div>
           </div>
 
-          {/* 3D Flipping Card */}
+          {/* 3D Flipping & Swipeable Card */}
           <div className="flex flex-col items-center">
             {/* Callout Badges when flipped */}
             <div className="mb-3 flex h-7 items-center justify-center gap-2">
@@ -277,8 +337,8 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                       BONUS HIT!
                     </span>
                   )}
-                  <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
-                    {currentPull.card.rarity} • {currentPull.card.sellValue}c
+                  <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                    {currentPull.card.rarity} • ${currentPull.card.sellValue.toLocaleString()}
                   </span>
                 </>
               ) : (
@@ -288,11 +348,30 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               )}
             </div>
 
-            <button
+            <div
               id="reveal-card-tap"
-              type="button"
-              onClick={handleCardTap}
-              className="perspective-1200 relative aspect-[2.5/3.5] w-64 cursor-pointer focus:outline-none sm:w-72"
+              role="button"
+              tabIndex={0}
+              onPointerDown={handleCardPointerDown}
+              onPointerMove={handleCardPointerMove}
+              onPointerUp={handleCardPointerUp}
+              onPointerCancel={handleCardPointerCancel}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (!isFlipped) setIsFlipped(true);
+                  else advanceToNextCard(-1);
+                }
+              }}
+              style={{
+                transform: `translateX(${cardDragX}px) rotate(${cardDragX * 0.045}deg)`,
+                opacity: isSwipingOut ? 0 : Math.max(0.45, 1 - Math.abs(cardDragX) / 380),
+                transition:
+                  cardDragStartX.current !== null && !isSwipingOut
+                    ? 'none'
+                    : 'transform 0.2s ease-out, opacity 0.2s ease-out',
+              }}
+              className="perspective-1200 relative aspect-[2.5/3.5] w-64 cursor-grab touch-none select-none focus:outline-none active:cursor-grabbing sm:w-72"
             >
               <div
                 className={`preserve-3d relative h-full w-full transition-transform duration-500 ${
@@ -318,14 +397,22 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                   />
                 </div>
               </div>
-            </button>
+            </div>
+
+            <p className="mt-3 text-xs font-semibold text-slate-400">
+              {isFlipped ? '← Swipe card for next →' : 'Tap to reveal card'}
+            </p>
           </div>
 
           {/* Bottom Tap Hint / Next CTA */}
           <div className="w-full max-w-xs">
             <button
+              id="next-card-btn"
               type="button"
-              onClick={handleCardTap}
+              onClick={() => {
+                if (!isFlipped) setIsFlipped(true);
+                else advanceToNextCard(-1);
+              }}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-800/90 py-3.5 font-display text-sm font-bold text-white ring-1 ring-slate-700 transition hover:bg-slate-700 active:scale-[0.98]"
             >
               {!isFlipped ? (
@@ -335,7 +422,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                 </>
               ) : currentIndex < pulls.length - 1 ? (
                 <>
-                  Next Card
+                  Swipe or Tap for Next
                   <ChevronRight className="h-4 w-4" />
                 </>
               ) : (
@@ -374,7 +461,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     onClick={() => toggleSelect(p.pullId)}
                     className={`animate-card-pop group relative flex flex-col overflow-hidden rounded-xl border text-left transition active:scale-95 ${
                       isSelected
-                        ? 'border-amber-400 bg-amber-500/15 ring-2 ring-amber-400'
+                        ? 'border-emerald-400 bg-emerald-500/15 ring-2 ring-emerald-400'
                         : isHolo
                           ? 'border-amber-400/50 bg-slate-900'
                           : 'border-slate-800 bg-slate-900/80'
@@ -397,11 +484,11 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                       {/* Selected overlay */}
                       {isSelected && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/65 backdrop-blur-[1px]">
-                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow">
+                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-400 text-slate-950 shadow">
                             <Check className="h-4 w-4 stroke-[3]" />
                           </div>
-                          <span className="mt-1 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                            +{p.card.sellValue}c
+                          <span className="mt-1 rounded bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
+                            +${p.card.sellValue.toLocaleString()}
                           </span>
                         </div>
                       )}
@@ -411,8 +498,8 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                       <span className="truncate text-[10px] font-semibold text-slate-200">
                         {p.card.name}
                       </span>
-                      <span className="ml-1 shrink-0 text-[10px] font-bold text-amber-400">
-                        {p.card.sellValue}c
+                      <span className="ml-1 shrink-0 text-[10px] font-bold text-emerald-400">
+                        ${p.card.sellValue}
                       </span>
                     </div>
                   </button>
@@ -431,10 +518,10 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     id="sell-dupes-pack-btn"
                     type="button"
                     onClick={() => handleConfirmDecision(duplicatePullIds)}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 py-2.5 font-display text-xs font-bold text-sky-300 transition hover:bg-sky-500/25 active:scale-95"
+                    className="flex items-center justify-center gap-1 rounded-xl border border-sky-500/40 bg-sky-500/15 py-2.5 font-display text-xs font-bold text-sky-300 transition hover:bg-sky-500/25 active:scale-95"
                   >
-                    <Coins className="h-3.5 w-3.5" />
-                    Sell Dupes (+{duplicateCoins}c)
+                    <DollarSign className="h-3.5 w-3.5" />
+                    Sell Dupes (+${duplicateValue.toLocaleString()})
                   </button>
                 )}
 
@@ -444,12 +531,12 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                   onClick={() =>
                     handleConfirmDecision(new Set(pulls.map((p) => p.pullId)))
                   }
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 py-2.5 font-display text-xs font-bold text-amber-300 transition hover:bg-amber-500/25 active:scale-95 ${
+                  className={`flex items-center justify-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 py-2.5 font-display text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95 ${
                     duplicatePullIds.size === 0 ? 'col-span-2' : ''
                   }`}
                 >
-                  <Coins className="h-3.5 w-3.5" />
-                  Sell All (+{totalPackCoins.toLocaleString()}c)
+                  <DollarSign className="h-3.5 w-3.5" />
+                  Sell All (+${totalPackValue.toLocaleString()})
                 </button>
               </div>
 
@@ -462,7 +549,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               >
                 {selectedToSell.size === 0
                   ? 'Keep All in Binder'
-                  : `Keep ${pulls.length - selectedToSell.size} & Sell ${selectedToSell.size} (+${selectedSellCoins.toLocaleString()}c)`}
+                  : `Keep ${pulls.length - selectedToSell.size} & Sell ${selectedToSell.size} (+$${selectedSellValue.toLocaleString()})`}
               </button>
             </div>
           </div>

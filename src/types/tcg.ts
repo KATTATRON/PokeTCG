@@ -34,6 +34,7 @@ export interface SetConfig {
   releaseYear: number;
   totalCards: number;
   packPrice: number;
+  alwaysFree?: boolean;
   cardsPerPack: number;
   packImage: string;
   badgeText: string;

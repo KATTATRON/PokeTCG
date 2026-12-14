@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Coins, X } from 'lucide-react';
+import { DollarSign, X } from 'lucide-react';
 import type { Card } from '../types/tcg';
 import { CardArtwork } from './CardArtwork';
 
@@ -107,10 +107,10 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
           <button
             type="button"
             onClick={() => onSellOne(card)}
-            className="flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-md transition hover:bg-amber-400 active:scale-95"
+            className="flex items-center gap-1 rounded-xl bg-emerald-500 px-4 py-2.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-md transition hover:bg-emerald-400 active:scale-95"
           >
-            <Coins className="h-4 w-4" />
-            Sell 1 (+{card.sellValue}c)
+            <DollarSign className="h-4 w-4" />
+            Sell 1 (+${card.sellValue.toLocaleString()})
           </button>
         </div>
       </div>

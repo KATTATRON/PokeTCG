@@ -93,6 +93,8 @@ export function getDuplicateSellInfo(collection: Record<string, number>): {
 }
 
 export function isSoftLocked(state: GameState): boolean {
+  if (SETS.some((s) => s.alwaysFree)) return false;
+
   const anyFreePack = Object.values(state.freePacksAvailable).some(Boolean);
   if (anyFreePack) return false;
 
