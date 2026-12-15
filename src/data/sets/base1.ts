@@ -18,8 +18,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     uncommons: 2,
     energyOrTrainer: 1,
     rareHoloUpgradeChance: 0.08,
-    godPackChance: 0.015,
-    doubleHitChance: 0.14,
+    godPackChance: 0.001,
+    doubleHitChance: 0,
   },
   cards: [
   {
