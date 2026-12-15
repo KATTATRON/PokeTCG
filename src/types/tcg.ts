@@ -1,14 +1,32 @@
-export type CardRarity = 'Common' | 'Uncommon' | 'Rare' | 'Rare Holo' | 'Energy';
+export type CardRarity =
+  | 'Common'
+  | 'Uncommon'
+  | 'Rare'
+  | 'Rare Holo'
+  | 'Energy'
+  | 'Pikachu Rare'
+  | 'Double Rare'
+  | 'Illustration Rare'
+  | 'Special Illustration Rare'
+  | 'Futuristic Rare'
+  | 'RGB Rare'
+  | 'Classic Collection';
 
 export type CardSupertype = 'Pokémon' | 'Trainer' | 'Energy';
+
+export type CardSubset = 'main' | 'pikachu' | 'secret' | 'classic' | 'rgb';
 
 export interface Card {
   id: string;
   setId: string;
   number: number;
+  displayNumber?: string;
   name: string;
+  subtitle?: string;
   supertype: CardSupertype;
   rarity: CardRarity;
+  subset?: CardSubset;
+  rgbChannel?: 'R' | 'G' | 'B';
   types?: string[];
   hp?: string;
   imageUrl: string;
@@ -16,15 +34,22 @@ export interface Card {
   sellValue: number;
   pullWeight?: number;
   isChase?: boolean;
+  isAllFoil?: boolean;
 }
 
 export interface PackSlotDistribution {
   commons: number;
   uncommons: number;
   energyOrTrainer: number;
-  rareHoloUpgradeChance: number; // e.g., 0.34 (34% chance Rare upgrades to Rare Holo)
-  godPackChance: number; // e.g., 0.015 (1.5% chance for a God Pack!)
-  doubleHitChance: number; // e.g., 0.12 (12% chance an Uncommon slot upgrades to a bonus Rare/Holo!)
+  rareHoloUpgradeChance: number;
+  godPackChance: number;
+  doubleHitChance: number;
+}
+
+export interface PullRateSummaryRow {
+  label: string;
+  odds: string;
+  highlight?: boolean;
 }
 
 export interface SetConfig {
@@ -32,13 +57,18 @@ export interface SetConfig {
   name: string;
   shortName: string;
   releaseYear: number;
+  releaseDate?: string;
   totalCards: number;
   packPrice: number;
   alwaysFree?: boolean;
   cardsPerPack: number;
+  packSubtitle?: string;
   packImage: string;
   badgeText: string;
   description: string;
+  allFoil?: boolean;
+  packGeneratorMode?: 'standard' | 'celebration30';
+  pullRateSummary?: PullRateSummaryRow[];
   slotRules: PackSlotDistribution;
   cards: Card[];
 }
@@ -64,8 +94,8 @@ export interface PlayerStats {
 
 export interface GameState {
   coins: number;
-  freePacksAvailable: Record<string, boolean>; // setId -> true if first free pack not yet claimed
-  collection: Record<string, number>; // cardId -> quantity owned
+  freePacksAvailable: Record<string, boolean>;
+  collection: Record<string, number>;
   stats: PlayerStats;
   lastStipendAt: number | null;
 }

@@ -1,5 +1,16 @@
-import React from 'react';
-import { DollarSign, Sparkles, Gift, ShieldAlert, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  DollarSign,
+  Gift,
+  ShieldAlert,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
 import type { GameState, SetConfig } from '../types/tcg';
 import { STIPEND_AMOUNT, getCollectionTotalValue, isSoftLocked } from '../engine/storage';
 
@@ -8,7 +19,7 @@ interface ShopViewProps {
   gameState: GameState;
   onOpenPack: (set: SetConfig) => void;
   onClaimStipend: () => void;
-  onGoToBinder: () => void;
+  onGoToBinder: (setId?: string) => void;
 }
 
 export const ShopView: React.FC<ShopViewProps> = ({
@@ -18,8 +29,34 @@ export const ShopView: React.FC<ShopViewProps> = ({
   onClaimStipend,
   onGoToBinder,
 }) => {
+  // Default to 30th Celebration or first set; let user switch effortlessly
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showPullRates, setShowPullRates] = useState(false);
+
+  const selectedSet = sets[selectedIndex] ?? sets[0];
   const softLocked = isSoftLocked(gameState);
   const collectionValue = getCollectionTotalValue(gameState.collection);
+
+  const isFree = Boolean(
+    selectedSet.alwaysFree ||
+      selectedSet.packPrice === 0 ||
+      (selectedSet.id !== '30c' && gameState.freePacksAvailable[selectedSet.id])
+  );
+  const canAfford = isFree || gameState.coins >= selectedSet.packPrice;
+
+  const topChases = [...selectedSet.cards]
+    .sort((a, b) => b.sellValue - a.sellValue)
+    .slice(0, 5);
+
+  const handleSelectSet = (idx: number) => {
+    setSelectedIndex(idx);
+    setShowPullRates(false);
+  };
+
+  const cycleSet = (dir: -1 | 1) => {
+    const next = (selectedIndex + dir + sets.length) % sets.length;
+    handleSelectSet(next);
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 pb-28 pt-4">
@@ -60,129 +97,243 @@ export const ShopView: React.FC<ShopViewProps> = ({
             Booster Shop
           </h2>
           <p className="text-xs text-slate-400">
-            Select an expansion to rip 6-card booster packs
+            Choose an expansion booster pack to rip
           </p>
         </div>
       </div>
 
-      {/* Sets Grid */}
-      <div className="grid gap-5 md:grid-cols-2">
-        {sets.map((set) => {
-          const isFree = Boolean(set.alwaysFree || gameState.freePacksAvailable[set.id]);
-          const canAfford = isFree || gameState.coins >= set.packPrice;
+      {/* Pack Switcher Pills (Horizontally scrollable for future sets) */}
+      <div
+        className="flex items-center gap-2 overflow-x-auto pb-1"
+        role="tablist"
+        aria-label="Select Booster Pack"
+      >
+        {sets.map((set, idx) => {
+          const isSelected = idx === selectedIndex;
+          const setIsFree = Boolean(
+            set.alwaysFree ||
+              set.packPrice === 0 ||
+              (set.id !== '30c' && gameState.freePacksAvailable[set.id])
+          );
 
           return (
-            <div
+            <button
               key={set.id}
-              className="relative overflow-hidden rounded-3xl border border-slate-700/80 bg-gradient-to-b from-slate-900 via-[#0f172a] to-[#0b1120] p-5 shadow-2xl"
+              id={`shop-pack-tab-${set.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => handleSelectSet(idx)}
+              className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2.5 font-display text-xs font-extrabold transition active:scale-95 ${
+                isSelected
+                  ? 'border-amber-400 bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
+                  : 'border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
+              }`}
             >
-              {/* Top Badges */}
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <span className="rounded-full border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                  {set.badgeText}
+              <span>{set.shortName}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
+                  setIsFree
+                    ? isSelected
+                      ? 'bg-slate-950 text-emerald-400'
+                      : 'bg-emerald-500/20 text-emerald-400'
+                    : isSelected
+                      ? 'bg-slate-950 text-amber-300'
+                      : 'bg-slate-800 text-emerald-300'
+                }`}
+              >
+                {setIsFree ? 'FREE' : `$${set.packPrice}`}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Pack Showcase Card */}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-700/80 bg-gradient-to-b from-slate-900 via-[#0f172a] to-[#0b1120] p-5 shadow-2xl">
+        {/* Top Badges */}
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <span className="rounded-full border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+            {selectedSet.badgeText}
+          </span>
+          {isFree ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow-md shadow-emerald-500/30">
+              <Gift className="h-3.5 w-3.5" />
+              FREE
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">
+              ${selectedSet.packPrice}
+            </span>
+          )}
+        </div>
+
+        {/* Pack Carousel & Info */}
+        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-stretch">
+          <div className="relative flex w-full shrink-0 items-center justify-center sm:w-48">
+            <button
+              type="button"
+              onClick={() => cycleSet(-1)}
+              aria-label="Previous pack"
+              className="absolute left-0 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/80 text-slate-300 backdrop-blur-sm transition hover:bg-slate-800 hover:text-white active:scale-95 sm:-left-2"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            <div className="relative flex w-40 items-center justify-center">
+              <div
+                className={`absolute inset-2 rounded-full blur-2xl ${
+                  selectedSet.id === '30c' ? 'bg-sky-500/25' : 'bg-amber-500/20'
+                }`}
+              />
+              <img
+                key={selectedSet.id}
+                src={selectedSet.packImage}
+                alt={`${selectedSet.name} Booster Pack`}
+                className="animate-pack-float relative z-10 h-56 w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => cycleSet(1)}
+              aria-label="Next pack"
+              className="absolute right-0 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/80 text-slate-300 backdrop-blur-sm transition hover:bg-slate-800 hover:text-white active:scale-95 sm:-right-2"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex flex-1 flex-col justify-between text-center sm:text-left">
+            <div>
+              <h3 className="font-display text-2xl font-black text-white">
+                {selectedSet.name}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                {selectedSet.description}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+                <span className="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] font-semibold text-sky-300">
+                  {selectedSet.packSubtitle ?? `${selectedSet.cardsPerPack} Cards / Pack`}
                 </span>
-                {isFree ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow-md shadow-emerald-500/30">
-                    <Gift className="h-3.5 w-3.5" />
-                    FREE
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-300">
-                    ${set.packPrice}
+                {selectedSet.releaseDate && (
+                  <span className="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+                    Released {selectedSet.releaseDate}
                   </span>
                 )}
               </div>
-
-              {/* Pack Artwork + Info */}
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-stretch">
-                <div className="relative flex w-36 shrink-0 items-center justify-center sm:w-40">
-                  <div className="absolute inset-2 rounded-full bg-amber-500/20 blur-2xl" />
-                  <img
-                    src={set.packImage}
-                    alt={`${set.name} Booster Pack`}
-                    className="animate-pack-float relative z-10 h-52 w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]"
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between text-center sm:text-left">
-                  <div>
-                    <h3 className="font-display text-xl font-black text-white">
-                      {set.name}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                      {set.description}
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
-                      <span className="rounded-lg bg-slate-800/90 px-2 py-1 text-[11px] font-semibold text-sky-300">
-                        {set.cardsPerPack} Cards / Pack
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 space-y-2">
-                    <button
-                      id={`buy-pack-${set.id}`}
-                      type="button"
-                      disabled={!canAfford}
-                      onClick={() => onOpenPack(set)}
-                      className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
-                        isFree
-                          ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-emerald-500/25 hover:from-emerald-300 hover:to-emerald-400'
-                          : canAfford
-                            ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 shadow-amber-500/25 hover:brightness-105'
-                            : 'cursor-not-allowed border border-slate-700 bg-slate-800/70 text-slate-500 shadow-none'
-                      }`}
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      {isFree
-                        ? 'Open Free Pack!'
-                        : canAfford
-                          ? `Open Pack • $${set.packPrice}`
-                          : `Need $${set.packPrice - gameState.coins} More`}
-                    </button>
-
-                    {!canAfford && !softLocked && collectionValue > 0 && (
-                      <button
-                        type="button"
-                        onClick={onGoToBinder}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/50 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-slate-800"
-                      >
-                        Sell cards in Binder (${collectionValue.toLocaleString()} value)
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
             </div>
-          );
-        })}
 
-        {/* Upcoming Expansions Card (Multi-set ready) */}
-        <div className="flex flex-col justify-between rounded-3xl border border-dashed border-slate-700/80 bg-slate-900/40 p-5">
-          <div>
-            <span className="rounded-full border border-slate-700 bg-slate-800/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Coming Soon
-            </span>
-            <h3 className="mt-3 font-display text-lg font-extrabold text-slate-200">
-              Future Expansions
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              PokéVault is built around modular Set Configs. Upcoming classic sets will each feature their own dedicated Binder &amp; pull pools:
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-                <p className="font-display text-sm font-bold text-emerald-300">Jungle</p>
-                <p className="text-[11px] text-slate-500">64 Cards • 1999</p>
-              </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-                <p className="font-display text-sm font-bold text-amber-300">Fossil</p>
-                <p className="text-[11px] text-slate-500">62 Cards • 1999</p>
-              </div>
+            <div className="mt-5 space-y-2">
+              <button
+                id={`buy-pack-${selectedSet.id}`}
+                type="button"
+                disabled={!canAfford}
+                onClick={() => onOpenPack(selectedSet)}
+                className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
+                  isFree
+                    ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-emerald-500/25 hover:from-emerald-300 hover:to-emerald-400'
+                    : canAfford
+                      ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 shadow-amber-500/25 hover:brightness-105'
+                      : 'cursor-not-allowed border border-slate-700 bg-slate-800/70 text-slate-500 shadow-none'
+                }`}
+              >
+                <Sparkles className="h-4 w-4" />
+                {isFree
+                  ? 'Open Free Pack!'
+                  : canAfford
+                    ? `Buy & Open • $${selectedSet.packPrice}`
+                    : `Need $${selectedSet.packPrice - gameState.coins} More`}
+              </button>
+
+              {!canAfford && (
+                <div className="flex flex-col gap-1.5 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSet(0)}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                  >
+                    <Gift className="h-3.5 w-3.5" />
+                    Rip Free Base Set
+                  </button>
+                  {collectionValue > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onGoToBinder()}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/50 py-2 text-xs font-semibold text-amber-300 transition hover:bg-slate-800"
+                    >
+                      Sell cards (${collectionValue.toLocaleString()})
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
+
+        {/* Pull Rates & Top Chase Cards Toggle (when configured on the set, e.g. 30th Celebration) */}
+        {selectedSet.pullRateSummary && (
+          <div className="mt-5 border-t border-slate-800/80 pt-3">
+            <button
+              id="toggle-pull-rates-btn"
+              type="button"
+              onClick={() => setShowPullRates((v) => !v)}
+              className="flex w-full items-center justify-between text-xs font-bold text-slate-300 transition hover:text-white"
+            >
+              <span className="flex items-center gap-1.5">
+                <Trophy className="h-3.5 w-3.5 text-amber-400" />
+                View Pull Rates &amp; Top Chase Cards
+              </span>
+              {showPullRates ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
+
+            {showPullRates && (
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3">
+                  <p className="mb-2 font-display text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                    Pack Slot Odds (5 All-Foil Cards)
+                  </p>
+                  <ul className="space-y-1.5 text-[11px]">
+                    {selectedSet.pullRateSummary.map((row) => (
+                      <li key={row.label} className="flex items-center justify-between gap-2">
+                        <span className={row.highlight ? 'font-bold text-amber-300' : 'text-slate-300'}>
+                          {row.label}
+                        </span>
+                        <span className="shrink-0 font-semibold text-slate-400">
+                          {row.odds}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3">
+                  <p className="mb-2 font-display text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                    Top Chase Cards
+                  </p>
+                  <ul className="space-y-1.5 text-[11px]">
+                    {topChases.map((c) => (
+                      <li key={c.id} className="flex items-center justify-between gap-2">
+                        <span className="truncate font-semibold text-slate-200">
+                          {c.name} {c.subtitle ? `(${c.subtitle})` : ''}
+                        </span>
+                        <span className="shrink-0 font-bold text-emerald-300">
+                          ${c.sellValue.toLocaleString()}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

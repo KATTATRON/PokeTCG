@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Award, DollarSign, Layers, PackageOpen, RotateCcw, Sparkles } from 'lucide-react';
-import type { GameState, SetConfig } from '../types/tcg';
+import type { CardRarity, GameState, SetConfig } from '../types/tcg';
 import { getCollectionTotalValue, getDuplicateSellInfo } from '../engine/storage';
 import {
   CategoryComingSoon,
@@ -15,6 +15,26 @@ interface StatsViewProps {
   onResetSave: () => void;
 }
 
+const BASE_RARITY_ORDER: CardRarity[] = [
+  'Rare Holo',
+  'Rare',
+  'Uncommon',
+  'Common',
+  'Energy',
+];
+
+const C30_RARITY_ORDER: CardRarity[] = [
+  'RGB Rare',
+  'Futuristic Rare',
+  'Special Illustration Rare',
+  'Classic Collection',
+  'Illustration Rare',
+  'Double Rare',
+  'Pikachu Rare',
+  'Rare',
+  'Common',
+];
+
 export const StatsView: React.FC<StatsViewProps> = ({
   gameState,
   sets,
@@ -26,21 +46,29 @@ export const StatsView: React.FC<StatsViewProps> = ({
   const selectedCategoryObj =
     VAULT_CATEGORIES.find((c) => c.id === activeCategory) ?? VAULT_CATEGORIES[1];
 
-  const baseSet = sets[0];
-  const uniqueOwned = baseSet.cards.filter(
+  const activeSet = sets.find((s) => s.id === activeCategory) ?? sets[0];
+
+  const uniqueOwned = activeSet.cards.filter(
     (c) => (gameState.collection[c.id] ?? 0) > 0
   ).length;
-  const totalCopies = Object.values(gameState.collection).reduce((a, b) => a + b, 0);
-  const binderValue = getCollectionTotalValue(gameState.collection);
+  const totalCopiesInSet = activeSet.cards.reduce(
+    (sum, c) => sum + (gameState.collection[c.id] ?? 0),
+    0
+  );
+  const totalBinderValue = getCollectionTotalValue(gameState.collection);
+  const setBinderValue = activeSet.cards.reduce(
+    (sum, c) => sum + c.sellValue * (gameState.collection[c.id] ?? 0),
+    0
+  );
   const dupeInfo = getDuplicateSellInfo(gameState.collection);
 
-  const rarityStats = (['Rare Holo', 'Rare', 'Uncommon', 'Common', 'Energy'] as const).map(
-    (rarity) => {
-      const inSet = baseSet.cards.filter((c) => c.rarity === rarity);
-      const owned = inSet.filter((c) => (gameState.collection[c.id] ?? 0) > 0).length;
-      return { rarity, owned, total: inSet.length };
-    }
-  );
+  const rarityList = activeSet.id === '30c' ? C30_RARITY_ORDER : BASE_RARITY_ORDER;
+
+  const rarityStats = rarityList.map((rarity) => {
+    const inSet = activeSet.cards.filter((c) => c.rarity === rarity);
+    const owned = inSet.filter((c) => (gameState.collection[c.id] ?? 0) > 0).length;
+    return { rarity, owned, total: inSet.length };
+  });
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 pb-28 pt-4">
@@ -53,9 +81,10 @@ export const StatsView: React.FC<StatsViewProps> = ({
         </p>
       </div>
 
-      {/* Category Selector: Graded (first), Base Set, Jungle, Fossil */}
+      {/* Category Selector: Graded (first), Base Set, 30th Celebration, Jungle, Fossil */}
       <CategorySelector
         activeCategory={activeCategory}
+        collection={gameState.collection}
         onSelect={setActiveCategory}
       />
 
@@ -78,7 +107,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
             <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
                 <Sparkles className="h-4 w-4 text-amber-400" />
-                Holos Pulled
+                Hits Pulled
               </div>
               <p className="mt-1 font-display text-2xl font-black text-amber-300 tabular-nums">
                 {gameState.stats.holosPulled}
@@ -88,7 +117,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
             <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
                 <Award className="h-4 w-4 text-rose-400" />
-                Chase Holos
+                Chase Cards
               </div>
               <p className="mt-1 font-display text-2xl font-black text-rose-300 tabular-nums">
                 {gameState.stats.chasePulled}
@@ -98,23 +127,23 @@ export const StatsView: React.FC<StatsViewProps> = ({
             <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
                 <DollarSign className="h-4 w-4 text-emerald-400" />
-                Binder Value
+                Total Vault
               </div>
               <p className="mt-1 font-display text-2xl font-black text-emerald-300 tabular-nums">
-                ${binderValue.toLocaleString()}
+                ${totalBinderValue.toLocaleString()}
               </p>
             </div>
           </div>
 
           {/* Set Completion Breakdown */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <h3 className="flex items-center gap-2 font-display text-sm font-extrabold text-white">
                 <Layers className="h-4 w-4 text-amber-400" />
-                {baseSet.name} Breakdown
+                {activeSet.name} Breakdown
               </h3>
               <span className="text-xs font-bold text-slate-400">
-                {uniqueOwned}/{baseSet.totalCards} Unique • {totalCopies} Total Cards
+                {uniqueOwned}/{activeSet.totalCards} Unique • {totalCopiesInSet} Cards (${setBinderValue.toLocaleString()})
               </span>
             </div>
 
@@ -132,11 +161,18 @@ export const StatsView: React.FC<StatsViewProps> = ({
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
-                          row.rarity === 'Rare Holo'
-                            ? 'bg-amber-400'
-                            : row.rarity === 'Rare'
-                              ? 'bg-sky-400'
-                              : 'bg-emerald-400'
+                          row.rarity === 'RGB Rare'
+                            ? 'bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500'
+                            : row.rarity === 'Rare Holo' ||
+                                row.rarity === 'Classic Collection' ||
+                                row.rarity === 'Special Illustration Rare' ||
+                                row.rarity === 'Futuristic Rare'
+                              ? 'bg-amber-400'
+                              : row.rarity === 'Rare' ||
+                                  row.rarity === 'Illustration Rare' ||
+                                  row.rarity === 'Double Rare'
+                                ? 'bg-sky-400'
+                                : 'bg-emerald-400'
                         }`}
                         style={{ width: `${pct}%` }}
                       />

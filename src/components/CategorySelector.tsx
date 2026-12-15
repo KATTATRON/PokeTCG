@@ -1,30 +1,33 @@
 import React from 'react';
-import { Clock, ShieldCheck, Layers, Leaf, Flame } from 'lucide-react';
+import { Clock, ShieldCheck, Layers, Leaf, Flame, Sparkles } from 'lucide-react';
+import { SETS } from '../data/sets';
 
-export type VaultCategoryId = 'graded' | 'base1' | 'jungle' | 'fossil';
+export type VaultCategoryId = 'graded' | 'base1' | '30c' | 'jungle' | 'fossil';
 
 export interface VaultCategory {
   id: VaultCategoryId;
   label: string;
-  subtitle: string;
   available: boolean;
 }
 
 export const VAULT_CATEGORIES: VaultCategory[] = [
-  { id: 'graded', label: 'Graded', subtitle: 'PSA / Slabbed', available: false },
-  { id: 'base1', label: 'Base Set', subtitle: '102 Cards', available: true },
-  { id: 'jungle', label: 'Jungle', subtitle: '64 Cards', available: false },
-  { id: 'fossil', label: 'Fossil', subtitle: '62 Cards', available: false },
+  { id: 'graded', label: 'Graded', available: false },
+  { id: 'base1', label: 'Base Set', available: true },
+  { id: '30c', label: '30th Celebration', available: true },
+  { id: 'jungle', label: 'Jungle', available: false },
+  { id: 'fossil', label: 'Fossil', available: false },
 ];
 
 interface CategorySelectorProps {
   activeCategory: VaultCategoryId;
   onSelect: (id: VaultCategoryId) => void;
+  collection?: Record<string, number>;
 }
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
   activeCategory,
   onSelect,
+  collection,
 }) => {
   const getIcon = (id: VaultCategoryId) => {
     switch (id) {
@@ -32,6 +35,8 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         return ShieldCheck;
       case 'base1':
         return Flame;
+      case '30c':
+        return Sparkles;
       case 'jungle':
         return Leaf;
       case 'fossil':
@@ -40,10 +45,19 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-4 gap-1.5 sm:gap-2" role="tablist" aria-label="Vault Categories">
+    <div
+      className="flex items-center gap-2 overflow-x-auto pb-1"
+      role="tablist"
+      aria-label="Vault Categories"
+    >
       {VAULT_CATEGORIES.map((cat) => {
         const Icon = getIcon(cat.id);
         const isActive = activeCategory === cat.id;
+        const setObj = SETS.find((s) => s.id === cat.id);
+        const ownedCount =
+          setObj && collection
+            ? setObj.cards.filter((c) => (collection[c.id] ?? 0) > 0).length
+            : null;
 
         return (
           <button
@@ -53,16 +67,27 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
             role="tab"
             aria-selected={isActive}
             onClick={() => onSelect(cat.id)}
-            className={`flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center transition active:scale-95 ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-left transition active:scale-95 ${
               isActive
                 ? 'border-amber-400 bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20'
                 : 'border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
             }`}
           >
-            <Icon className={`h-4 w-4 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
-            <span className="mt-1 font-display text-[11px] font-extrabold leading-tight sm:text-xs">
+            <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
+            <span className="font-display text-xs font-extrabold whitespace-nowrap">
               {cat.label}
             </span>
+            {setObj && ownedCount !== null && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
+                  isActive
+                    ? 'bg-slate-950/15 text-slate-950'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {ownedCount}/{setObj.totalCards}
+              </span>
+            )}
           </button>
         );
       })}
@@ -84,8 +109,8 @@ export const CategoryComingSoon: React.FC<{ category: VaultCategory; context: 'b
       </h3>
       <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-400">
         {context === 'binder'
-          ? `The ${category.label} binder is not available yet. Select Base Set to view and manage your collection.`
-          : `${category.label} stats are not available yet. Select Base Set to view your current trainer stats.`}
+          ? `The ${category.label} binder is not available yet. Select Base Set or 30th Celebration to view your collection.`
+          : `${category.label} stats are not available yet. Select Base Set or 30th Celebration to view your trainer stats.`}
       </p>
     </div>
   );

@@ -65,12 +65,25 @@ export function App() {
 
   const handleOpenPack = (set: SetConfig) => {
     unlockAudio();
-    const isFree = Boolean(set.alwaysFree || gameState.freePacksAvailable[set.id]);
+    const isFree = Boolean(
+      set.alwaysFree ||
+        set.packPrice === 0 ||
+        (set.id !== '30c' && gameState.freePacksAvailable[set.id])
+    );
     if (!isFree && gameState.coins < set.packPrice) return;
 
     const result = generatePack(set, gameState.collection);
 
-    const holosInPack = result.cards.filter((p) => p.card.rarity === 'Rare Holo').length;
+    const holosInPack = result.cards.filter(
+      (p) =>
+        p.card.rarity === 'Rare Holo' ||
+        p.card.rarity === 'Double Rare' ||
+        p.card.rarity === 'Illustration Rare' ||
+        p.card.rarity === 'Special Illustration Rare' ||
+        p.card.rarity === 'Futuristic Rare' ||
+        p.card.rarity === 'Classic Collection' ||
+        p.card.rarity === 'RGB Rare'
+    ).length;
     const chaseInPack = result.cards.filter((p) => p.card.isChase).length;
 
     setGameState((prev) => ({

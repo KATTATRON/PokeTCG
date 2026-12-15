@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { Check, DollarSign, FastForward, Sparkles, ChevronRight } from 'lucide-react';
-import type { PulledCard, SetConfig } from '../types/tcg';
+import type { Card, PulledCard, SetConfig } from '../types/tcg';
 import { CardBack } from './CardBack';
 import { CardArtwork } from './CardArtwork';
 import {
@@ -21,6 +21,36 @@ interface PackOpeningModalProps {
 }
 
 type Stage = 'ripping' | 'revealing' | 'summary';
+
+function isMajorSpinHit(card: Card): boolean {
+  return (
+    card.rarity === 'Rare Holo' ||
+    card.rarity === 'Special Illustration Rare' ||
+    card.rarity === 'Futuristic Rare' ||
+    card.rarity === 'Classic Collection' ||
+    card.rarity === 'RGB Rare'
+  );
+}
+
+function getHitAudioTier(card: Card, isGodPack: boolean): 'rare' | 'holo' | 'chase' | null {
+  if (card.rarity === 'RGB Rare' || card.isChase || isGodPack) return 'chase';
+  if (
+    card.rarity === 'Rare Holo' ||
+    card.rarity === 'Special Illustration Rare' ||
+    card.rarity === 'Futuristic Rare' ||
+    card.rarity === 'Classic Collection'
+  ) {
+    return 'holo';
+  }
+  if (
+    card.rarity === 'Rare' ||
+    card.rarity === 'Illustration Rare' ||
+    card.rarity === 'Double Rare'
+  ) {
+    return 'rare';
+  }
+  return null;
+}
 
 export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   set,
@@ -49,7 +79,8 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   const [selectedToSell, setSelectedToSell] = useState<Set<string>>(new Set());
 
   const currentPull = pulls[currentIndex];
-  const isHolo = currentPull?.card.rarity === 'Rare Holo';
+  const isRgbRare = currentPull?.card.rarity === 'RGB Rare';
+  const isSpinHit = currentPull ? isMajorSpinHit(currentPull.card) : false;
 
   const triggerRip = () => {
     if (isTearing) return;
@@ -94,7 +125,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     }
   }, [pulls]);
 
-  // Mark Card 1 flip transition complete so CardBack unmounts cleanly (prevents WebKit bleed-through)
+  // Mark Card 1 flip transition complete so CardBack unmounts cleanly
   useEffect(() => {
     if (currentIndex === 0 && isFlipped && !card1FlipDone) {
       const t = window.setTimeout(() => setCard1FlipDone(true), 520);
@@ -102,28 +133,53 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     }
   }, [currentIndex, isFlipped, card1FlipDone]);
 
-  // Fire confetti & hit sound cues when revealing a Rare, Holo, or Chase card
+  // Fire confetti & hit sound cues when revealing a hit card
   useEffect(() => {
     if (stage === 'revealing' && isFlipped && currentPull) {
       const { card } = currentPull;
-      if (card.isChase || isGodPack) {
-        playHitPull('chase', soundEnabled);
+      const tier = getHitAudioTier(card, isGodPack);
+      if (tier) {
+        playHitPull(tier, soundEnabled);
+      }
+
+      if (card.rarity === 'RGB Rare') {
+        // Massive multi-burst RGB rainbow celebration
+        confetti({
+          particleCount: 140,
+          spread: 110,
+          origin: { y: 0.52 },
+          colors: ['#ef4444', '#22c55e', '#3b82f6', '#fbbf24', '#ffffff'],
+        });
+        window.setTimeout(() => {
+          confetti({
+            particleCount: 80,
+            angle: 60,
+            spread: 70,
+            origin: { x: 0, y: 0.65 },
+            colors: ['#ef4444', '#22c55e', '#3b82f6'],
+          });
+          confetti({
+            particleCount: 80,
+            angle: 120,
+            spread: 70,
+            origin: { x: 1, y: 0.65 },
+            colors: ['#ef4444', '#22c55e', '#3b82f6'],
+          });
+        }, 250);
+      } else if (card.isChase || isGodPack) {
         confetti({
           particleCount: 95,
           spread: 75,
           origin: { y: 0.55 },
           colors: ['#f59e0b', '#fbbf24', '#ef4444', '#38bdf8', '#ffffff'],
         });
-      } else if (card.rarity === 'Rare Holo') {
-        playHitPull('holo', soundEnabled);
+      } else if (isMajorSpinHit(card)) {
         confetti({
           particleCount: 55,
           spread: 60,
           origin: { y: 0.58 },
           colors: ['#fbbf24', '#38bdf8', '#f472b6'],
         });
-      } else if (card.rarity === 'Rare') {
-        playHitPull('rare', soundEnabled);
       }
     }
   }, [stage, isFlipped, currentIndex, currentPull, isGodPack, soundEnabled]);
@@ -138,7 +194,6 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
       setIsSwipingOut(false);
       setCardDragX(0);
       if (currentIndex < pulls.length - 1) {
-        // Only Card 1 starts flipped over; Cards 2+ are already revealed for fast swiping
         setIsFlipped(true);
         setCard1FlipDone(true);
         setCurrentIndex((i) => i + 1);
@@ -202,16 +257,25 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
   const handleRevealAll = () => {
     unlockAudio();
-    if (isGodPack || pulls.some((p) => p.card.isChase)) {
+    const hasRgb = pulls.some((p) => p.card.rarity === 'RGB Rare');
+    if (hasRgb || isGodPack || pulls.some((p) => p.card.isChase)) {
       playHitPull('chase', soundEnabled);
       confetti({
-        particleCount: 80,
-        spread: 70,
+        particleCount: hasRgb ? 140 : 85,
+        spread: hasRgb ? 100 : 70,
         origin: { y: 0.5 },
+        colors: hasRgb ? ['#ef4444', '#22c55e', '#3b82f6', '#fbbf24'] : undefined,
       });
-    } else if (pulls.some((p) => p.card.rarity === 'Rare Holo')) {
+    } else if (pulls.some((p) => isMajorSpinHit(p.card))) {
       playHitPull('holo', soundEnabled);
-    } else if (pulls.some((p) => p.card.rarity === 'Rare')) {
+    } else if (
+      pulls.some(
+        (p) =>
+          p.card.rarity === 'Rare' ||
+          p.card.rarity === 'Illustration Rare' ||
+          p.card.rarity === 'Double Rare'
+      )
+    ) {
       playHitPull('rare', soundEnabled);
     } else {
       playCardSwipe(soundEnabled);
@@ -219,7 +283,6 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     setStage('summary');
   };
 
-  // Compute duplicate pullIds (either already in binder OR second+ copy in same pack)
   const getDuplicatePullIds = (): Set<string> => {
     const dupes = new Set<string>();
     const seenCounts: Record<string, number> = { ...ownedCollection };
@@ -259,6 +322,21 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     onComplete(kept, sold);
   };
 
+  const getCardRing = (card: Card): string => {
+    if (card.rarity === 'RGB Rare') {
+      if (card.rgbChannel === 'R') return 'ring-2 ring-red-500 shadow-red-500/50';
+      if (card.rgbChannel === 'G') return 'ring-2 ring-emerald-400 shadow-emerald-500/50';
+      return 'ring-2 ring-blue-500 shadow-blue-500/50';
+    }
+    if (card.rarity === 'Classic Collection' || card.rarity === 'Rare Holo') {
+      return 'ring-2 ring-amber-400/90 shadow-amber-500/35';
+    }
+    if (card.rarity === 'Futuristic Rare' || card.rarity === 'Special Illustration Rare') {
+      return 'ring-2 ring-fuchsia-400/90 shadow-fuchsia-500/35';
+    }
+    return 'ring-1 ring-white/15';
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#070b14]/98 backdrop-blur-xl">
       {/* Top Bar inside Modal */}
@@ -289,7 +367,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
       {/* STAGE 1: RIP PACK (Dead-centered) */}
       {stage === 'ripping' && (
-        <div className="flex flex-1 flex-col items-center justify-center px-6 pb-10">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 pb-10">
           <p className="mb-2 font-display text-lg font-extrabold text-amber-400">
             Ready to Rip!
           </p>
@@ -308,7 +386,11 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
             }`}
           >
             {/* Glowing aura */}
-            <div className="pointer-events-none absolute inset-0 rounded-full bg-amber-500/20 blur-3xl" />
+            <div
+              className={`pointer-events-none absolute inset-0 rounded-full blur-3xl ${
+                set.id === '30c' ? 'bg-sky-500/25' : 'bg-amber-500/20'
+              }`}
+            />
 
             {/* Tear strip indicator */}
             <div className="relative z-20 mx-auto mb-1.5 flex h-8 w-44 items-center justify-center overflow-hidden rounded-t-xl border border-dashed border-amber-400/75 bg-amber-400/15 backdrop-blur-sm sm:w-48">
@@ -331,9 +413,9 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
         </div>
       )}
 
-      {/* STAGE 2: CARD-BY-CARD REVEAL WITH SWIPE & HOLO SPIN */}
+      {/* STAGE 2: CARD-BY-CARD REVEAL WITH SWIPE & HOLO/RGB SPIN */}
       {stage === 'revealing' && currentPull && (
-        <div className="flex flex-1 flex-col items-center justify-between overflow-hidden px-4 pb-8 pt-2">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-x-hidden overflow-y-auto px-4 pb-8 pt-2">
           {/* Progress Dots */}
           <div className="flex flex-col items-center gap-2">
             <span className="font-display text-xs font-bold uppercase tracking-widest text-slate-400">
@@ -358,7 +440,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
           {/* 3D Flipping & Swipeable Card */}
           <div className="flex flex-col items-center">
             {/* Callout Badges when flipped */}
-            <div className="mb-3 flex h-7 items-center justify-center gap-2">
+            <div className="mb-3 flex h-7 flex-wrap items-center justify-center gap-2">
               {isFlipped ? (
                 <>
                   {currentPull.isNew && (
@@ -366,16 +448,24 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                       NEW!
                     </span>
                   )}
-                  {currentPull.card.isChase && (
-                    <span className="rounded-full bg-gradient-to-r from-amber-400 to-red-500 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow">
-                      CHASE HOLO!
+                  {isRgbRare ? (
+                    <span className="rounded-full bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow">
+                      RGB MEW GRAIL!
                     </span>
+                  ) : (
+                    currentPull.card.isChase && (
+                      <span className="rounded-full bg-gradient-to-r from-amber-400 to-red-500 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow">
+                        CHASE HIT!
+                      </span>
+                    )
                   )}
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                      isHolo
-                        ? 'border-amber-400/60 bg-amber-400/15 text-amber-300'
-                        : 'border-slate-700 bg-slate-800 text-emerald-300'
+                      isRgbRare
+                        ? 'border-white/50 bg-slate-900 text-white'
+                        : isSpinHit
+                          ? 'border-amber-400/60 bg-amber-400/15 text-amber-300'
+                          : 'border-slate-700 bg-slate-800 text-emerald-300'
                     }`}
                   >
                     {currentPull.card.rarity} • ${currentPull.card.sellValue.toLocaleString()}
@@ -413,8 +503,11 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               }}
               className="perspective-1200 relative aspect-[2.5/3.5] w-64 cursor-grab touch-none select-none focus:outline-none active:cursor-grabbing sm:w-72"
             >
-              {/* Holo celebratory aura */}
-              {isFlipped && isHolo && (
+              {/* Aura */}
+              {isFlipped && isRgbRare && (
+                <div className="pointer-events-none absolute -inset-6 rounded-3xl bg-gradient-to-r from-red-500/40 via-emerald-400/40 to-blue-500/40 blur-2xl" />
+              )}
+              {isFlipped && !isRgbRare && isSpinHit && (
                 <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-amber-400/25 blur-2xl" />
               )}
 
@@ -424,45 +517,48 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     isFlipped ? 'rotate-y-180' : 'hover:scale-[1.02]'
                   }`}
                 >
-                  {/* Front (Unflipped Card Back) */}
                   <div className="backface-hidden rotate-y-0 absolute inset-0">
                     <CardBack />
                   </div>
 
-                  {/* Back (Revealed Card 1) */}
                   <div className="backface-hidden rotate-y-180 absolute inset-0">
-                    <div className={`h-full w-full ${isFlipped && isHolo ? 'animate-holo-spin' : ''}`}>
+                    <div
+                      className={`h-full w-full ${
+                        isFlipped && isRgbRare
+                          ? 'animate-rgb-reveal'
+                          : isFlipped && isSpinHit
+                            ? 'animate-holo-spin'
+                            : ''
+                      }`}
+                    >
                       <CardArtwork
                         key={currentPull.pullId}
                         card={currentPull.card}
                         highRes
                         interactiveHolo
-                        className={`h-full w-full shadow-2xl ${
-                          isHolo
-                            ? 'ring-2 ring-amber-400/90 shadow-amber-500/35'
-                            : 'ring-1 ring-white/15'
-                        }`}
+                        className={`h-full w-full shadow-2xl ${getCardRing(currentPull.card)}`}
                       />
                     </div>
                   </div>
                 </div>
               ) : (
-                /* Cards 2-6 (and Card 1 after flip completes): CardBack unmounted completely so WebKit can never bleed through */
                 <div
                   key={currentPull.pullId}
                   className={`h-full w-full ${
-                    isHolo ? 'animate-holo-spin' : currentIndex > 0 ? 'animate-card-enter' : ''
+                    isRgbRare
+                      ? 'animate-rgb-reveal'
+                      : isSpinHit
+                        ? 'animate-holo-spin'
+                        : currentIndex > 0
+                          ? 'animate-card-enter'
+                          : ''
                   }`}
                 >
                   <CardArtwork
                     card={currentPull.card}
                     highRes
                     interactiveHolo
-                    className={`h-full w-full shadow-2xl ${
-                      isHolo
-                        ? 'ring-2 ring-amber-400/90 shadow-amber-500/35'
-                        : 'ring-1 ring-white/15'
-                    }`}
+                    className={`h-full w-full shadow-2xl ${getCardRing(currentPull.card)}`}
                   />
                 </div>
               )}
@@ -518,16 +614,15 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               Pack Summary ({pulls.length} Cards)
             </h2>
             <p className="text-xs text-slate-400">
-              Tap cards to mark for sale, or keep them in your Base Set Binder.
+              Tap cards to mark for sale, or keep them in your {set.shortName} Binder.
             </p>
           </div>
 
           {/* Scrollable Card Grid */}
           <div className="flex-1 overflow-y-auto px-4 pb-4">
-            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
+            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6">
               {pulls.map((p) => {
                 const isSelected = selectedToSell.has(p.pullId);
-                const cardIsHolo = p.card.rarity === 'Rare Holo';
                 return (
                   <button
                     key={p.pullId}
@@ -536,7 +631,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     className={`animate-card-pop group relative flex flex-col overflow-hidden rounded-xl border text-left transition active:scale-95 ${
                       isSelected
                         ? 'border-emerald-400 bg-emerald-500/15 ring-2 ring-emerald-400'
-                        : cardIsHolo
+                        : isMajorSpinHit(p.card)
                           ? 'border-amber-400/50 bg-slate-900'
                           : 'border-slate-800 bg-slate-900/80'
                     }`}
@@ -544,18 +639,16 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     <div className="relative aspect-[2.5/3.5] w-full">
                       <CardArtwork
                         card={p.card}
-                        interactiveHolo={cardIsHolo}
+                        interactiveHolo
                         className="h-full w-full rounded-none"
                       />
 
-                      {/* New badge */}
                       {p.isNew && !isSelected && (
                         <span className="absolute left-1 top-1 rounded bg-emerald-500 px-1.5 py-0.5 text-[9px] font-black uppercase text-slate-950 shadow">
                           NEW
                         </span>
                       )}
 
-                      {/* Selected overlay */}
                       {isSelected && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/65 backdrop-blur-[1px]">
                           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-400 text-slate-950 shadow">
@@ -573,7 +666,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                         {p.card.name}
                       </span>
                       <span className="ml-1 shrink-0 text-[10px] font-bold text-emerald-400">
-                        ${p.card.sellValue}
+                        ${p.card.sellValue.toLocaleString()}
                       </span>
                     </div>
                   </button>
@@ -585,7 +678,6 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
           {/* Sticky Decision Bar */}
           <div className="border-t border-slate-800 bg-[#0b1120]/95 p-4 pb-safe">
             <div className="mx-auto max-w-2xl space-y-2.5">
-              {/* Quick Decision Row */}
               <div className="grid grid-cols-2 gap-2">
                 {duplicatePullIds.size > 0 && (
                   <button
@@ -614,7 +706,6 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                 </button>
               </div>
 
-              {/* Primary Confirm Button */}
               <button
                 id="confirm-pack-decision-btn"
                 type="button"

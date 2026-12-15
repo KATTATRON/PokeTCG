@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DollarSign, X } from 'lucide-react';
 import type { Card } from '../types/tcg';
+import { SETS_BY_ID } from '../data/sets';
 import { CardArtwork } from './CardArtwork';
 
 interface CardInspectModalProps {
@@ -17,6 +18,8 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   onSellOne,
 }) => {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const setTotal = SETS_BY_ID[card.setId]?.totalCards ?? 102;
+  const numLabel = card.displayNumber ?? `#${card.number}/${setTotal}`;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -29,6 +32,13 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   };
 
   const resetTilt = () => setTilt({ rx: 0, ry: 0 });
+
+  const isSpecialBadge =
+    card.rarity === 'Rare Holo' ||
+    card.rarity === 'RGB Rare' ||
+    card.rarity === 'Futuristic Rare' ||
+    card.rarity === 'Special Illustration Rare' ||
+    card.rarity === 'Classic Collection';
 
   return (
     <div
@@ -51,23 +61,32 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
         {/* Card Header Info */}
         <div className="mb-3 text-center">
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
             <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-300">
-              #{card.number}/102
+              {numLabel}
             </span>
             <span
               className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                card.rarity === 'Rare Holo'
-                  ? 'bg-amber-500/20 text-amber-300'
-                  : card.rarity === 'Rare'
-                    ? 'bg-sky-500/20 text-sky-300'
-                    : 'bg-slate-800 text-slate-300'
+                card.rarity === 'RGB Rare'
+                  ? 'bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500 text-slate-950'
+                  : isSpecialBadge
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : card.rarity === 'Rare' || card.rarity === 'Illustration Rare'
+                      ? 'bg-sky-500/20 text-sky-300'
+                      : 'bg-slate-800 text-slate-300'
               }`}
             >
               {card.rarity}
             </span>
           </div>
-          <h3 className="mt-1 font-display text-xl font-black text-white">{card.name}</h3>
+          <h3 className="mt-1 font-display text-xl font-black text-white">
+            {card.name}
+            {card.subtitle ? (
+              <span className="ml-1.5 text-sm font-semibold text-slate-400">
+                ({card.subtitle})
+              </span>
+            ) : null}
+          </h3>
         </div>
 
         {/* Interactive 3D Tilt Card */}
@@ -92,7 +111,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
         </div>
 
         <p className="mt-2 text-[11px] text-slate-400">
-          Move finger or cursor over card for 3D tilt &amp; holo shimmer
+          Move finger or cursor over card for 3D tilt &amp; foil shimmer
         </p>
 
         {/* Footer Actions */}

@@ -1,12 +1,13 @@
 import type { Card, SetConfig } from '../../types/tcg';
 import { BASE_SET_CONFIG } from './base1';
+import { CELEBRATION_30_CONFIG } from './30c';
 
 /**
  * Modular Set Registry.
- * To add a new expansion (e.g., Jungle, Fossil), create its config in `src/data/sets/<setId>.ts`
+ * To add a new expansion, create its config in `src/data/sets/<setId>.ts`
  * and register it in the `SETS` array below.
  */
-export const SETS: SetConfig[] = [BASE_SET_CONFIG];
+export const SETS: SetConfig[] = [BASE_SET_CONFIG, CELEBRATION_30_CONFIG];
 
 export const SETS_BY_ID: Record<string, SetConfig> = Object.fromEntries(
   SETS.map((set) => [set.id, set])

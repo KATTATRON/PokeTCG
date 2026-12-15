@@ -6,14 +6,14 @@ const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.4';
+export const CURRENT_UPDATE_VERSION = 'v1.5';
 
 export const STIPEND_AMOUNT = 120;
 
 export function createInitialGameState(): GameState {
   const freePacksAvailable: Record<string, boolean> = {};
   for (const set of SETS) {
-    freePacksAvailable[set.id] = true;
+    freePacksAvailable[set.id] = Boolean(set.alwaysFree);
   }
 
   return {

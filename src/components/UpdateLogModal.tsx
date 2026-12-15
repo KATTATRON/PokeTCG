@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, X, RotateCcw } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import { CURRENT_UPDATE_VERSION } from '../engine/storage';
 
 interface UpdateLogModalProps {
@@ -15,15 +15,24 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.5',
+    date: 'Dec 15, 2026',
+    title: '30th Celebration Expansion (191 All-Foil Cards)',
+    items: [
+      'Added Pokémon TCG: 30th Celebration (Set 30C) — $100 per pack, 5 all-foil cards with 1 guaranteed Pikachu Rare per pack.',
+      'Full 191-card set including 30 Pikachu Rares, 18 Illustration Rares, 10 SIRs, 2 Futuristic Rares, 30 Classic Collection reprints, and 3 hidden RGB Rare Mews ($25,000 each, 0.05%).',
+      'Added Shop Pack Selector carousel with Pull Rates & Chase Cards preview, plus dedicated 30th Celebration Binder & RGB Mew Vault.',
+      'Your existing Base Set collection and balance are safely preserved.',
+    ],
+  },
+  {
     version: 'v1.4',
     date: 'Dec 15, 2026',
-    title: 'Data Reset, Rare Slot & PC Scroll Fix',
+    title: 'Rare Slot, PC Scroll Fix & Update Log',
     items: [
-      'One-time player data wipe applied so every collection starts fresh on the finalized pack odds.',
-      'Guaranteed Rare / Holo Rare is strictly the 6th (last) card in standard packs — zero early Rares or Holos in slots 1–5.',
+      'Guaranteed Rare / Holo Rare is strictly the 6th (last) card in Base Set packs — zero early Rares or Holos in slots 1–5.',
       'God Pack odds reduced to 0.1% (1 in 1,000 packs).',
       'Fixed desktop PC vertical scrolling across all views and modals.',
-      'Added this Update Log so you can track every new patch.',
     ],
   },
   {
@@ -31,20 +40,8 @@ const UPDATE_ENTRIES: UpdateEntry[] = [
     date: 'Dec 15, 2026',
     title: 'Audio Cues, Holo Spin & UI Polish',
     items: [
-      'Added Web Audio sound effects for tearing packs, swiping cards, and pulling Rare/Holo hits (including iOS Home Screen Web App support & mute toggle).',
+      'Added Web Audio sound effects for tearing packs, swiping cards, and pulling hits (with iOS Home Screen Web App support & mute toggle).',
       'Centered the booster pack on the Ready to Rip screen and added a 360° spin animation for Holo pulls.',
-      'Removed the top-right card counter, Double Hit labels, and card-back center stamp bleed-through.',
-    ],
-  },
-  {
-    version: 'v1.2',
-    date: 'Dec 14, 2026',
-    title: 'Unlimited Cards, Categories & 6-Card Packs',
-    items: [
-      'Removed 1st Edition stamps from all 102 Base Set Unlimited cards.',
-      'Card 1 flips to reveal, while Cards 2–6 are pre-revealed for quick swiping.',
-      'Set Base Set Holo odds to 8% with Charizard at 4% of Holos ($1,200), Venusaur 2nd ($850), and Blastoise 3rd ($650).',
-      'Added Graded, Base Set, Jungle, and Fossil category tabs in Binder & Stats.',
     ],
   },
 ];
@@ -89,16 +86,6 @@ export const UpdateLogModal: React.FC<UpdateLogModalProps> = ({ onClose }) => {
 
         {/* Scrollable Content */}
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-          {/* One-Time Wipe Notice */}
-          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5">
-            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <p className="text-xs leading-relaxed text-amber-200/95">
-              <span className="font-bold text-amber-300">One-Time Reset:</span> All
-              existing save data was wiped once with {CURRENT_UPDATE_VERSION} for a
-              clean start on the finalized pack odds.
-            </p>
-          </div>
-
           {UPDATE_ENTRIES.map((entry, idx) => (
             <div
               key={entry.version}

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, DollarSign, Search, Layers, Grid3X3 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, DollarSign, Search, Layers, Grid3X3, Sparkles } from 'lucide-react';
 import type { Card, SetConfig } from '../types/tcg';
 import { CardArtwork } from './CardArtwork';
 import { getDuplicateSellInfo } from '../engine/storage';
@@ -12,23 +12,29 @@ import type { VaultCategoryId } from './CategorySelector';
 
 interface BinderViewProps {
   sets: SetConfig[];
+  initialSetId?: string;
   collection: Record<string, number>;
   onSelectCard: (card: Card) => void;
   onSellAllDuplicates: () => void;
 }
 
-type FilterMode = 'all' | 'owned' | 'missing' | 'holo' | 'dupes';
+type BaseFilterMode = 'all' | 'owned' | 'missing' | 'holo' | 'dupes';
+type CelebrationFilterMode = 'all' | 'main_secret' | 'pikachu' | 'classic' | 'rgb' | 'owned' | 'dupes';
 
-const CARDS_PER_PAGE = 9; // 3x3 realistic binder page
+const CARDS_PER_PAGE = 9;
 
 export const BinderView: React.FC<BinderViewProps> = ({
   sets,
+  initialSetId,
   collection,
   onSelectCard,
   onSellAllDuplicates,
 }) => {
-  const [activeCategory, setActiveCategory] = useState<VaultCategoryId>('base1');
-  const [filter, setFilter] = useState<FilterMode>('all');
+  const [activeCategory, setActiveCategory] = useState<VaultCategoryId>(
+    (initialSetId as VaultCategoryId) ?? 'base1'
+  );
+  const [baseFilter, setBaseFilter] = useState<BaseFilterMode>('all');
+  const [c30Filter, setC30Filter] = useState<CelebrationFilterMode>('all');
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'pages' | 'scroll'>('pages');
   const [page, setPage] = useState(0);
@@ -51,30 +57,62 @@ export const BinderView: React.FC<BinderViewProps> = ({
     [activeSet, collection]
   );
 
-  const dupeInfo = useMemo(() => getDuplicateSellInfo(collection), [collection]);
+  const setDuplicateInfo = useMemo(() => {
+    let count = 0;
+    let value = 0;
+    for (const c of activeSet.cards) {
+      const qty = collection[c.id] ?? 0;
+      if (qty > 1) {
+        count += qty - 1;
+        value += c.sellValue * (qty - 1);
+      }
+    }
+    return { count, value };
+  }, [activeSet.cards, collection]);
+
+  const globalDupeInfo = useMemo(() => getDuplicateSellInfo(collection), [collection]);
 
   const filteredCards = useMemo(() => {
     const q = search.trim().toLowerCase();
     return activeSet.cards.filter((card) => {
       const qty = collection[card.id] ?? 0;
-      if (filter === 'owned' && qty === 0) return false;
-      if (filter === 'missing' && qty > 0) return false;
-      if (filter === 'holo' && card.rarity !== 'Rare Holo') return false;
-      if (filter === 'dupes' && qty <= 1) return false;
+
+      if (activeSet.id === '30c') {
+        if (c30Filter === 'main_secret' && card.subset !== 'main' && card.subset !== 'secret') {
+          return false;
+        }
+        if (c30Filter === 'pikachu' && card.subset !== 'pikachu') return false;
+        if (c30Filter === 'classic' && card.subset !== 'classic') return false;
+        if (c30Filter === 'rgb' && card.subset !== 'rgb') return false;
+        if (c30Filter === 'owned' && qty === 0) return false;
+        if (c30Filter === 'dupes' && qty <= 1) return false;
+      } else {
+        if (baseFilter === 'owned' && qty === 0) return false;
+        if (baseFilter === 'missing' && qty > 0) return false;
+        if (baseFilter === 'holo' && card.rarity !== 'Rare Holo') return false;
+        if (baseFilter === 'dupes' && qty <= 1) return false;
+      }
+
       if (q) {
         const matchesName = card.name.toLowerCase().includes(q);
-        const matchesNum = String(card.number) === q || `#${card.number}` === q;
-        if (!matchesName && !matchesNum) return false;
+        const matchesNum =
+          String(card.number) === q ||
+          `#${card.number}` === q ||
+          (card.displayNumber?.toLowerCase().includes(q) ?? false);
+        const matchesSubtitle = card.subtitle?.toLowerCase().includes(q) ?? false;
+        if (!matchesName && !matchesNum && !matchesSubtitle) return false;
       }
       return true;
     });
-  }, [activeSet.cards, collection, filter, search]);
+  }, [activeSet.cards, activeSet.id, baseFilter, c30Filter, collection, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCards.length / CARDS_PER_PAGE));
   const safePage = Math.min(page, totalPages - 1);
 
+  const isRgbVault = activeSet.id === '30c' && c30Filter === 'rgb';
+
   const displayedCards =
-    viewMode === 'pages'
+    viewMode === 'pages' && !isRgbVault
       ? filteredCards.slice(
           safePage * CARDS_PER_PAGE,
           (safePage + 1) * CARDS_PER_PAGE
@@ -83,19 +121,52 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
   const progressPct = Math.round((uniqueOwned / activeSet.totalCards) * 100);
 
-  const handleFilterChange = (next: FilterMode) => {
-    setFilter(next);
-    setPage(0);
+  const getCardRingClass = (card: Card, isOwned: boolean): string => {
+    if (!isOwned) return '';
+    if (card.rarity === 'RGB Rare') {
+      if (card.rgbChannel === 'R') {
+        return 'ring-2 ring-red-500 shadow-lg shadow-red-500/40';
+      }
+      if (card.rgbChannel === 'G') {
+        return 'ring-2 ring-emerald-400 shadow-lg shadow-emerald-500/40';
+      }
+      return 'ring-2 ring-blue-500 shadow-lg shadow-blue-500/40';
+    }
+    if (card.rarity === 'Classic Collection') {
+      return 'ring-2 ring-amber-400/90 shadow-lg shadow-amber-500/20';
+    }
+    if (card.rarity === 'Futuristic Rare' || card.rarity === 'Special Illustration Rare') {
+      return 'ring-2 ring-fuchsia-400/80 shadow-lg shadow-fuchsia-500/20';
+    }
+    if (card.rarity === 'Rare Holo') {
+      return 'ring-2 ring-amber-400/70 shadow-lg shadow-amber-500/15';
+    }
+    return 'ring-1 ring-slate-700/80';
+  };
+
+  const getRgbSilhouetteStyle = (card: Card): string => {
+    if (card.rgbChannel === 'R') {
+      return 'border-red-500/50 bg-red-950/25 shadow-[0_0_20px_rgba(239,68,68,0.18)]';
+    }
+    if (card.rgbChannel === 'G') {
+      return 'border-emerald-400/50 bg-emerald-950/25 shadow-[0_0_20px_rgba(16,185,129,0.18)]';
+    }
+    if (card.rgbChannel === 'B') {
+      return 'border-blue-500/50 bg-blue-950/25 shadow-[0_0_20px_rgba(59,130,246,0.18)]';
+    }
+    return 'border-slate-700/80 bg-slate-900/45';
   };
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 px-4 pb-28 pt-4">
-      {/* Category Selector: Graded (first), Base Set, Jungle, Fossil */}
+      {/* Top-Level Horizontally Scrollable Set Binder Tabs */}
       <CategorySelector
         activeCategory={activeCategory}
+        collection={collection}
         onSelect={(id) => {
           setActiveCategory(id);
           setPage(0);
+          setSearch('');
         }}
       />
 
@@ -118,7 +189,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 </p>
               </div>
 
-              {dupeInfo.count > 0 && (
+              {globalDupeInfo.count > 0 && (
                 <button
                   id="binder-sell-dupes-btn"
                   type="button"
@@ -126,7 +197,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                   className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 font-display text-xs font-black text-slate-950 shadow transition hover:bg-emerald-400 active:scale-95"
                 >
                   <DollarSign className="h-3.5 w-3.5" />
-                  Sell {dupeInfo.count} Dupes (+${dupeInfo.value.toLocaleString()})
+                  Sell {globalDupeInfo.count} Dupes (+${globalDupeInfo.value.toLocaleString()})
                 </button>
               )}
             </div>
@@ -152,7 +223,11 @@ export const BinderView: React.FC<BinderViewProps> = ({
                     setSearch(e.target.value);
                     setPage(0);
                   }}
-                  placeholder="Search name or # (e.g. Charizard, 4)..."
+                  placeholder={
+                    activeSet.id === '30c'
+                      ? 'Search name, # (e.g. Lugia, Mew, 152, R/RGB)...'
+                      : 'Search name or # (e.g. Charizard, 4)...'
+                  }
                   className="w-full rounded-xl border border-slate-800 bg-slate-900/90 py-2.5 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-amber-400/60 focus:outline-none"
                 />
               </div>
@@ -177,32 +252,83 @@ export const BinderView: React.FC<BinderViewProps> = ({
               </button>
             </div>
 
-            {/* Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {(
-                [
-                  ['all', 'All (102)'],
-                  ['owned', `Owned (${uniqueOwned})`],
-                  ['missing', `Missing (${activeSet.totalCards - uniqueOwned})`],
-                  ['holo', 'Holo Rares'],
-                  ['dupes', `Duplicates (${dupeInfo.count})`],
-                ] as Array<[FilterMode, string]>
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => handleFilterChange(id)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                    filter === id
-                      ? 'bg-sky-500 text-slate-950'
-                      : 'border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            {/* Set-Specific Filter Chips */}
+            {activeSet.id === '30c' ? (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {(
+                  [
+                    ['all', `All (${activeSet.totalCards})`],
+                    ['main_secret', 'Main & Secret (128)'],
+                    ['pikachu', '30 Pikachu (30)'],
+                    ['classic', 'Classic Collection (30)'],
+                    ['rgb', 'RGB Mew Vault (3)'],
+                    ['owned', `Owned (${uniqueOwned})`],
+                    ['dupes', `Duplicates (${setDuplicateInfo.count})`],
+                  ] as Array<[CelebrationFilterMode, string]>
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    id={`c30-filter-${id}`}
+                    type="button"
+                    onClick={() => {
+                      setC30Filter(id);
+                      setPage(0);
+                    }}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                      c30Filter === id
+                        ? id === 'rgb'
+                          ? 'bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500 text-slate-950'
+                          : 'bg-sky-500 text-slate-950'
+                        : 'border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {(
+                  [
+                    ['all', `All (${activeSet.totalCards})`],
+                    ['owned', `Owned (${uniqueOwned})`],
+                    ['missing', `Missing (${activeSet.totalCards - uniqueOwned})`],
+                    ['holo', 'Holo Rares'],
+                    ['dupes', `Duplicates (${setDuplicateInfo.count})`],
+                  ] as Array<[BaseFilterMode, string]>
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setBaseFilter(id);
+                      setPage(0);
+                    }}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                      baseFilter === id
+                        ? 'bg-sky-500 text-slate-950'
+                        : 'border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
+          {/* RGB Mew Vault Trophy Header */}
+          {isRgbVault && (
+            <div className="rounded-2xl border border-slate-700/80 bg-gradient-to-r from-red-950/40 via-emerald-950/40 to-blue-950/40 p-3.5 text-center">
+              <div className="flex items-center justify-center gap-1.5 font-display text-sm font-black text-white">
+                <Sparkles className="h-4 w-4 text-amber-400" />
+                RGB Mew Trophy Vault
+              </div>
+              <p className="mt-0.5 text-[11px] text-slate-300">
+                Ultra-rare hidden chase cards (0.05% per pack • $25,000 each)
+              </p>
+            </div>
+          )}
 
           {/* Realistic Binder Sleeve Container */}
           <div className="rounded-3xl border border-slate-800 bg-[#0e1526] p-3 shadow-inner sm:p-4">
@@ -217,25 +343,45 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 {displayedCards.map((card) => {
                   const qty = collection[card.id] ?? 0;
                   const isOwned = qty > 0;
-                  const isHolo = card.rarity === 'Rare Holo';
 
                   if (!isOwned) {
+                    const isRgb = card.rarity === 'RGB Rare';
+                    const isClassic = card.rarity === 'Classic Collection';
                     return (
                       <div
                         key={card.id}
-                        className="relative flex aspect-[2.5/3.5] flex-col items-center justify-center rounded-xl border border-dashed border-slate-700/80 bg-slate-900/45 p-2 text-center"
+                        className={`relative flex aspect-[2.5/3.5] flex-col items-center justify-center rounded-xl border border-dashed p-2 text-center ${
+                          isRgb
+                            ? getRgbSilhouetteStyle(card)
+                            : isClassic
+                              ? 'border-amber-500/35 bg-amber-950/15'
+                              : 'border-slate-700/80 bg-slate-900/45'
+                        }`}
                       >
-                        <span className="font-display text-xs font-black text-slate-600">
-                          #{String(card.number).padStart(3, '0')}
+                        <span
+                          className={`font-display text-[11px] font-black ${
+                            isRgb
+                              ? card.rgbChannel === 'R'
+                                ? 'text-red-400'
+                                : card.rgbChannel === 'G'
+                                  ? 'text-emerald-400'
+                                  : 'text-blue-400'
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {card.displayNumber ?? `#${String(card.number).padStart(3, '0')}`}
                         </span>
-                        <span className="mt-1 line-clamp-2 text-[10px] font-semibold text-slate-500">
+                        <span className="mt-1 line-clamp-2 text-[10px] font-semibold text-slate-400">
                           {card.name}
+                          {card.subtitle ? ` (${card.subtitle})` : ''}
                         </span>
                         <span
                           className={`mt-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold ${
-                            isHolo
-                              ? 'bg-amber-500/10 text-amber-500/70'
-                              : 'bg-slate-800/80 text-slate-600'
+                            isRgb
+                              ? 'bg-white/10 text-white'
+                              : isClassic || card.rarity === 'Rare Holo'
+                                ? 'bg-amber-500/10 text-amber-500/80'
+                                : 'bg-slate-800/80 text-slate-500'
                           }`}
                         >
                           {card.rarity}
@@ -249,15 +395,14 @@ export const BinderView: React.FC<BinderViewProps> = ({
                       key={card.id}
                       type="button"
                       onClick={() => onSelectCard(card)}
-                      className={`group relative aspect-[2.5/3.5] w-full overflow-hidden rounded-xl transition hover:scale-[1.02] active:scale-95 ${
-                        isHolo
-                          ? 'ring-2 ring-amber-400/70 shadow-lg shadow-amber-500/15'
-                          : 'ring-1 ring-slate-700/80'
-                      }`}
+                      className={`group relative aspect-[2.5/3.5] w-full overflow-hidden rounded-xl transition hover:scale-[1.02] active:scale-95 ${getCardRingClass(
+                        card,
+                        isOwned
+                      )}`}
                     >
                       <CardArtwork
                         card={card}
-                        interactiveHolo={isHolo}
+                        interactiveHolo
                         className="h-full w-full"
                       />
 
@@ -274,7 +419,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
             )}
 
             {/* Binder Page Pagination */}
-            {viewMode === 'pages' && totalPages > 1 && (
+            {viewMode === 'pages' && !isRgbVault && totalPages > 1 && (
               <div className="mt-4 flex items-center justify-between border-t border-slate-800/80 pt-3">
                 <button
                   type="button"
