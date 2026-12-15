@@ -50,14 +50,12 @@ export function generatePack(
   const rawCards: Array<{ card: Card; isGodPackCard?: boolean; isBonusHit?: boolean }> = [];
 
   if (isGodPack) {
-    // God Pack (6 cards): 2 Non-Holo Rares + 3 Rare Holos + 1 Common as the last card
+    // God Pack (6 cards): 2 Non-Holo Rares + 4 Rare Holos (Rare Holo is ALWAYS last!)
     const rarePicks = pickUniqueFromPool(rares, 2, usedIds);
-    const holoPicks = pickUniqueFromPool(holos, 3, usedIds);
-    const [finalCommon] = pickUniqueFromPool(commons, 1, usedIds);
+    const holoPicks = pickUniqueFromPool(holos, 4, usedIds);
 
     for (const c of rarePicks) rawCards.push({ card: c, isGodPackCard: true });
     for (const c of holoPicks) rawCards.push({ card: c, isGodPackCard: true });
-    rawCards.push({ card: finalCommon });
 
     const seenInPack = new Set<string>();
     return {
@@ -77,14 +75,10 @@ export function generatePack(
     };
   }
 
-  // Standard 6-card pack with the last card ALWAYS a Common:
-  // 1. Pick Commons (reserve the last one for the final slot)
-  const commonCount = Math.max(1, set.slotRules.commons);
-  const commonPicks = pickUniqueFromPool(commons, commonCount, usedIds);
-  const leadingCommons = commonPicks.slice(0, -1);
-  const finalCommon = commonPicks[commonPicks.length - 1];
-
-  for (const c of leadingCommons) rawCards.push({ card: c });
+  // Standard 6-card pack with the Rare / Holo Rare ALWAYS last:
+  // 1. Commons
+  const commonPicks = pickUniqueFromPool(commons, set.slotRules.commons, usedIds);
+  for (const c of commonPicks) rawCards.push({ card: c });
 
   // 2. Energy / Trainer slot
   const etPicks = pickUniqueFromPool(
@@ -110,14 +104,11 @@ export function generatePack(
     rawCards.push({ card: bonusCard, isBonusHit: true });
   }
 
-  // 4. Guaranteed Rare / Holo Rare slot (before the final Common)
+  // 4. Guaranteed Rare / Holo Rare is ALWAYS the last card (#6)
   const upgradedToHolo = Math.random() < set.slotRules.rareHoloUpgradeChance;
   const finalePool = upgradedToHolo ? holos : rares;
-  const [rareCard] = pickUniqueFromPool(finalePool, 1, usedIds);
-  rawCards.push({ card: rareCard });
-
-  // 5. Final slot is ALWAYS a Common
-  rawCards.push({ card: finalCommon });
+  const [finaleCard] = pickUniqueFromPool(finalePool, 1, usedIds);
+  rawCards.push({ card: finaleCard });
 
   const seenInPack = new Set<string>();
   const pulledCards: PulledCard[] = rawCards.map((entry, idx) => {

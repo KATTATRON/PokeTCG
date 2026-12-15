@@ -29,14 +29,13 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Alakazam",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/1_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/1.png",
+    "imageUrl": "/images/cards/base1/1.webp",
+    "imageUrlSmall": "/images/cards/base1/1_sm.webp",
     "sellValue": 320,
     "types": [
       "Psychic"
     ],
-    "hp": "80",
-    "pullWeight": 0.85
+    "hp": "80"
   },
   {
     "id": "base1-2",
@@ -45,14 +44,14 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Blastoise",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/2_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/2.png",
+    "imageUrl": "/images/cards/base1/2.webp",
+    "imageUrlSmall": "/images/cards/base1/2_sm.webp",
     "sellValue": 650,
     "types": [
       "Water"
     ],
     "hp": "100",
-    "pullWeight": 0.5,
+    "pullWeight": 0.8,
     "isChase": true
   },
   {
@@ -62,8 +61,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Chansey",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/3_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/3.png",
+    "imageUrl": "/images/cards/base1/3.webp",
+    "imageUrlSmall": "/images/cards/base1/3_sm.webp",
     "sellValue": 210,
     "types": [
       "Colorless"
@@ -77,14 +76,14 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Charizard",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/4_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/4.png",
+    "imageUrl": "/images/cards/base1/4.webp",
+    "imageUrlSmall": "/images/cards/base1/4_sm.webp",
     "sellValue": 1200,
     "types": [
       "Fire"
     ],
     "hp": "120",
-    "pullWeight": 0.35,
+    "pullWeight": 0.604167,
     "isChase": true
   },
   {
@@ -94,8 +93,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Clefairy",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/5_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/5.png",
+    "imageUrl": "/images/cards/base1/5.webp",
+    "imageUrlSmall": "/images/cards/base1/5_sm.webp",
     "sellValue": 190,
     "types": [
       "Colorless"
@@ -109,14 +108,13 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Gyarados",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/6_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/6.png",
+    "imageUrl": "/images/cards/base1/6.webp",
+    "imageUrlSmall": "/images/cards/base1/6_sm.webp",
     "sellValue": 290,
     "types": [
       "Water"
     ],
-    "hp": "100",
-    "pullWeight": 0.85
+    "hp": "100"
   },
   {
     "id": "base1-7",
@@ -125,8 +123,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Hitmonchan",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/7_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/7.png",
+    "imageUrl": "/images/cards/base1/7.webp",
+    "imageUrlSmall": "/images/cards/base1/7_sm.webp",
     "sellValue": 200,
     "types": [
       "Fighting"
@@ -140,8 +138,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Machamp",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/8_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/8.png",
+    "imageUrl": "/images/cards/base1/8.webp",
+    "imageUrlSmall": "/images/cards/base1/8_sm.webp",
     "sellValue": 220,
     "types": [
       "Fighting"
@@ -155,8 +153,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Magneton",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/9_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/9.png",
+    "imageUrl": "/images/cards/base1/9.webp",
+    "imageUrlSmall": "/images/cards/base1/9_sm.webp",
     "sellValue": 180,
     "types": [
       "Lightning"
@@ -170,14 +168,13 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Mewtwo",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/10_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/10.png",
+    "imageUrl": "/images/cards/base1/10.webp",
+    "imageUrlSmall": "/images/cards/base1/10_sm.webp",
     "sellValue": 360,
     "types": [
       "Psychic"
     ],
-    "hp": "60",
-    "pullWeight": 0.85
+    "hp": "60"
   },
   {
     "id": "base1-11",
@@ -186,14 +183,13 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Nidoking",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/11_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/11.png",
+    "imageUrl": "/images/cards/base1/11.webp",
+    "imageUrlSmall": "/images/cards/base1/11_sm.webp",
     "sellValue": 260,
     "types": [
       "Grass"
     ],
-    "hp": "90",
-    "pullWeight": 0.85
+    "hp": "90"
   },
   {
     "id": "base1-12",
@@ -202,8 +198,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Ninetales",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/12_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/12.png",
+    "imageUrl": "/images/cards/base1/12.webp",
+    "imageUrlSmall": "/images/cards/base1/12_sm.webp",
     "sellValue": 200,
     "types": [
       "Fire"
@@ -217,8 +213,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Poliwrath",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/13_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/13.png",
+    "imageUrl": "/images/cards/base1/13.webp",
+    "imageUrlSmall": "/images/cards/base1/13_sm.webp",
     "sellValue": 175,
     "types": [
       "Water"
@@ -232,14 +228,13 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Raichu",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/14_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/14.png",
+    "imageUrl": "/images/cards/base1/14.webp",
+    "imageUrlSmall": "/images/cards/base1/14_sm.webp",
     "sellValue": 280,
     "types": [
       "Lightning"
     ],
-    "hp": "80",
-    "pullWeight": 0.85
+    "hp": "80"
   },
   {
     "id": "base1-15",
@@ -248,14 +243,14 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Venusaur",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/15_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/15.png",
-    "sellValue": 550,
+    "imageUrl": "/images/cards/base1/15.webp",
+    "imageUrlSmall": "/images/cards/base1/15_sm.webp",
+    "sellValue": 850,
     "types": [
       "Grass"
     ],
     "hp": "100",
-    "pullWeight": 0.55,
+    "pullWeight": 0.7,
     "isChase": true
   },
   {
@@ -265,14 +260,13 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Zapdos",
     "supertype": "Pokémon",
     "rarity": "Rare Holo",
-    "imageUrl": "https://images.pokemontcg.io/base1/16_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/16.png",
+    "imageUrl": "/images/cards/base1/16.webp",
+    "imageUrlSmall": "/images/cards/base1/16_sm.webp",
     "sellValue": 340,
     "types": [
       "Lightning"
     ],
-    "hp": "90",
-    "pullWeight": 0.85
+    "hp": "90"
   },
   {
     "id": "base1-17",
@@ -281,8 +275,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Beedrill",
     "supertype": "Pokémon",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/17_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/17.png",
+    "imageUrl": "/images/cards/base1/17.webp",
+    "imageUrlSmall": "/images/cards/base1/17_sm.webp",
     "sellValue": 48,
     "types": [
       "Grass"
@@ -296,8 +290,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Dragonair",
     "supertype": "Pokémon",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/18_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/18.png",
+    "imageUrl": "/images/cards/base1/18.webp",
+    "imageUrlSmall": "/images/cards/base1/18_sm.webp",
     "sellValue": 65,
     "types": [
       "Colorless"
@@ -311,8 +305,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Dugtrio",
     "supertype": "Pokémon",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/19_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/19.png",
+    "imageUrl": "/images/cards/base1/19.webp",
+    "imageUrlSmall": "/images/cards/base1/19_sm.webp",
     "sellValue": 48,
     "types": [
       "Fighting"
@@ -326,8 +320,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Electabuzz",
     "supertype": "Pokémon",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/20_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/20.png",
+    "imageUrl": "/images/cards/base1/20.webp",
+    "imageUrlSmall": "/images/cards/base1/20_sm.webp",
     "sellValue": 65,
     "types": [
       "Lightning"
@@ -341,8 +335,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Electrode",
     "supertype": "Pokémon",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/21_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/21.png",
+    "imageUrl": "/images/cards/base1/21.webp",
+    "imageUrlSmall": "/images/cards/base1/21_sm.webp",
     "sellValue": 48,
     "types": [
       "Lightning"
@@ -356,8 +350,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pidgeotto",
     "supertype": "Pokémon",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/22_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/22.png",
+    "imageUrl": "/images/cards/base1/22.webp",
+    "imageUrlSmall": "/images/cards/base1/22_sm.webp",
     "sellValue": 48,
     "types": [
       "Colorless"
@@ -371,8 +365,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Arcanine",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/23_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/23.png",
+    "imageUrl": "/images/cards/base1/23.webp",
+    "imageUrlSmall": "/images/cards/base1/23_sm.webp",
     "sellValue": 16,
     "types": [
       "Fire"
@@ -386,8 +380,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Charmeleon",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/24_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/24.png",
+    "imageUrl": "/images/cards/base1/24.webp",
+    "imageUrlSmall": "/images/cards/base1/24_sm.webp",
     "sellValue": 24,
     "types": [
       "Fire"
@@ -401,8 +395,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Dewgong",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/25_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/25.png",
+    "imageUrl": "/images/cards/base1/25.webp",
+    "imageUrlSmall": "/images/cards/base1/25_sm.webp",
     "sellValue": 16,
     "types": [
       "Water"
@@ -416,8 +410,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Dratini",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/26_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/26.png",
+    "imageUrl": "/images/cards/base1/26.webp",
+    "imageUrlSmall": "/images/cards/base1/26_sm.webp",
     "sellValue": 16,
     "types": [
       "Colorless"
@@ -431,8 +425,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Farfetch'd",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/27_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/27.png",
+    "imageUrl": "/images/cards/base1/27.webp",
+    "imageUrlSmall": "/images/cards/base1/27_sm.webp",
     "sellValue": 16,
     "types": [
       "Colorless"
@@ -446,8 +440,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Growlithe",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/28_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/28.png",
+    "imageUrl": "/images/cards/base1/28.webp",
+    "imageUrlSmall": "/images/cards/base1/28_sm.webp",
     "sellValue": 16,
     "types": [
       "Fire"
@@ -461,8 +455,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Haunter",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/29_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/29.png",
+    "imageUrl": "/images/cards/base1/29.webp",
+    "imageUrlSmall": "/images/cards/base1/29_sm.webp",
     "sellValue": 16,
     "types": [
       "Psychic"
@@ -476,8 +470,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Ivysaur",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/30_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/30.png",
+    "imageUrl": "/images/cards/base1/30.webp",
+    "imageUrlSmall": "/images/cards/base1/30_sm.webp",
     "sellValue": 24,
     "types": [
       "Grass"
@@ -491,8 +485,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Jynx",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/31_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/31.png",
+    "imageUrl": "/images/cards/base1/31.webp",
+    "imageUrlSmall": "/images/cards/base1/31_sm.webp",
     "sellValue": 16,
     "types": [
       "Psychic"
@@ -506,8 +500,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Kadabra",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/32_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/32.png",
+    "imageUrl": "/images/cards/base1/32.webp",
+    "imageUrlSmall": "/images/cards/base1/32_sm.webp",
     "sellValue": 16,
     "types": [
       "Psychic"
@@ -521,8 +515,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Kakuna",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/33_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/33.png",
+    "imageUrl": "/images/cards/base1/33.webp",
+    "imageUrlSmall": "/images/cards/base1/33_sm.webp",
     "sellValue": 16,
     "types": [
       "Grass"
@@ -536,8 +530,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Machoke",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/34_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/34.png",
+    "imageUrl": "/images/cards/base1/34.webp",
+    "imageUrlSmall": "/images/cards/base1/34_sm.webp",
     "sellValue": 16,
     "types": [
       "Fighting"
@@ -551,8 +545,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Magikarp",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/35_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/35.png",
+    "imageUrl": "/images/cards/base1/35.webp",
+    "imageUrlSmall": "/images/cards/base1/35_sm.webp",
     "sellValue": 16,
     "types": [
       "Water"
@@ -566,8 +560,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Magmar",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/36_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/36.png",
+    "imageUrl": "/images/cards/base1/36.webp",
+    "imageUrlSmall": "/images/cards/base1/36_sm.webp",
     "sellValue": 16,
     "types": [
       "Fire"
@@ -581,8 +575,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Nidorino",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/37_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/37.png",
+    "imageUrl": "/images/cards/base1/37.webp",
+    "imageUrlSmall": "/images/cards/base1/37_sm.webp",
     "sellValue": 16,
     "types": [
       "Grass"
@@ -596,8 +590,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Poliwhirl",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/38_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/38.png",
+    "imageUrl": "/images/cards/base1/38.webp",
+    "imageUrlSmall": "/images/cards/base1/38_sm.webp",
     "sellValue": 16,
     "types": [
       "Water"
@@ -611,8 +605,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Porygon",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/39_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/39.png",
+    "imageUrl": "/images/cards/base1/39.webp",
+    "imageUrlSmall": "/images/cards/base1/39_sm.webp",
     "sellValue": 16,
     "types": [
       "Colorless"
@@ -626,8 +620,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Raticate",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/40_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/40.png",
+    "imageUrl": "/images/cards/base1/40.webp",
+    "imageUrlSmall": "/images/cards/base1/40_sm.webp",
     "sellValue": 16,
     "types": [
       "Colorless"
@@ -641,8 +635,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Seel",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/41_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/41.png",
+    "imageUrl": "/images/cards/base1/41.webp",
+    "imageUrlSmall": "/images/cards/base1/41_sm.webp",
     "sellValue": 16,
     "types": [
       "Water"
@@ -656,8 +650,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Wartortle",
     "supertype": "Pokémon",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/42_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/42.png",
+    "imageUrl": "/images/cards/base1/42.webp",
+    "imageUrlSmall": "/images/cards/base1/42_sm.webp",
     "sellValue": 24,
     "types": [
       "Water"
@@ -671,8 +665,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Abra",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/43_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/43.png",
+    "imageUrl": "/images/cards/base1/43.webp",
+    "imageUrlSmall": "/images/cards/base1/43_sm.webp",
     "sellValue": 7,
     "types": [
       "Psychic"
@@ -686,8 +680,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Bulbasaur",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/44_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/44.png",
+    "imageUrl": "/images/cards/base1/44.webp",
+    "imageUrlSmall": "/images/cards/base1/44_sm.webp",
     "sellValue": 10,
     "types": [
       "Grass"
@@ -701,8 +695,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Caterpie",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/45_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/45.png",
+    "imageUrl": "/images/cards/base1/45.webp",
+    "imageUrlSmall": "/images/cards/base1/45_sm.webp",
     "sellValue": 7,
     "types": [
       "Grass"
@@ -716,8 +710,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Charmander",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/46_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/46.png",
+    "imageUrl": "/images/cards/base1/46.webp",
+    "imageUrlSmall": "/images/cards/base1/46_sm.webp",
     "sellValue": 10,
     "types": [
       "Fire"
@@ -731,8 +725,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Diglett",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/47_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/47.png",
+    "imageUrl": "/images/cards/base1/47.webp",
+    "imageUrlSmall": "/images/cards/base1/47_sm.webp",
     "sellValue": 7,
     "types": [
       "Fighting"
@@ -746,8 +740,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Doduo",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/48_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/48.png",
+    "imageUrl": "/images/cards/base1/48.webp",
+    "imageUrlSmall": "/images/cards/base1/48_sm.webp",
     "sellValue": 7,
     "types": [
       "Colorless"
@@ -761,8 +755,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Drowzee",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/49_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/49.png",
+    "imageUrl": "/images/cards/base1/49.webp",
+    "imageUrlSmall": "/images/cards/base1/49_sm.webp",
     "sellValue": 7,
     "types": [
       "Psychic"
@@ -776,8 +770,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Gastly",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/50_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/50.png",
+    "imageUrl": "/images/cards/base1/50.webp",
+    "imageUrlSmall": "/images/cards/base1/50_sm.webp",
     "sellValue": 7,
     "types": [
       "Psychic"
@@ -791,8 +785,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Koffing",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/51_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/51.png",
+    "imageUrl": "/images/cards/base1/51.webp",
+    "imageUrlSmall": "/images/cards/base1/51_sm.webp",
     "sellValue": 7,
     "types": [
       "Grass"
@@ -806,8 +800,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Machop",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/52_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/52.png",
+    "imageUrl": "/images/cards/base1/52.webp",
+    "imageUrlSmall": "/images/cards/base1/52_sm.webp",
     "sellValue": 7,
     "types": [
       "Fighting"
@@ -821,8 +815,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Magnemite",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/53_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/53.png",
+    "imageUrl": "/images/cards/base1/53.webp",
+    "imageUrlSmall": "/images/cards/base1/53_sm.webp",
     "sellValue": 7,
     "types": [
       "Lightning"
@@ -836,8 +830,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Metapod",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/54_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/54.png",
+    "imageUrl": "/images/cards/base1/54.webp",
+    "imageUrlSmall": "/images/cards/base1/54_sm.webp",
     "sellValue": 7,
     "types": [
       "Grass"
@@ -851,8 +845,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Nidoran ♂",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/55_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/55.png",
+    "imageUrl": "/images/cards/base1/55.webp",
+    "imageUrlSmall": "/images/cards/base1/55_sm.webp",
     "sellValue": 7,
     "types": [
       "Grass"
@@ -866,8 +860,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Onix",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/56_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/56.png",
+    "imageUrl": "/images/cards/base1/56.webp",
+    "imageUrlSmall": "/images/cards/base1/56_sm.webp",
     "sellValue": 7,
     "types": [
       "Fighting"
@@ -881,8 +875,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pidgey",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/57_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/57.png",
+    "imageUrl": "/images/cards/base1/57.webp",
+    "imageUrlSmall": "/images/cards/base1/57_sm.webp",
     "sellValue": 7,
     "types": [
       "Colorless"
@@ -896,8 +890,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pikachu",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/58_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/58.png",
+    "imageUrl": "/images/cards/base1/58.webp",
+    "imageUrlSmall": "/images/cards/base1/58_sm.webp",
     "sellValue": 10,
     "types": [
       "Lightning"
@@ -911,8 +905,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Poliwag",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/59_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/59.png",
+    "imageUrl": "/images/cards/base1/59.webp",
+    "imageUrlSmall": "/images/cards/base1/59_sm.webp",
     "sellValue": 7,
     "types": [
       "Water"
@@ -926,8 +920,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Ponyta",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/60_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/60.png",
+    "imageUrl": "/images/cards/base1/60.webp",
+    "imageUrlSmall": "/images/cards/base1/60_sm.webp",
     "sellValue": 7,
     "types": [
       "Fire"
@@ -941,8 +935,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Rattata",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/61_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/61.png",
+    "imageUrl": "/images/cards/base1/61.webp",
+    "imageUrlSmall": "/images/cards/base1/61_sm.webp",
     "sellValue": 7,
     "types": [
       "Colorless"
@@ -956,8 +950,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Sandshrew",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/62_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/62.png",
+    "imageUrl": "/images/cards/base1/62.webp",
+    "imageUrlSmall": "/images/cards/base1/62_sm.webp",
     "sellValue": 7,
     "types": [
       "Fighting"
@@ -971,8 +965,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Squirtle",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/63_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/63.png",
+    "imageUrl": "/images/cards/base1/63.webp",
+    "imageUrlSmall": "/images/cards/base1/63_sm.webp",
     "sellValue": 10,
     "types": [
       "Water"
@@ -986,8 +980,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Starmie",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/64_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/64.png",
+    "imageUrl": "/images/cards/base1/64.webp",
+    "imageUrlSmall": "/images/cards/base1/64_sm.webp",
     "sellValue": 7,
     "types": [
       "Water"
@@ -1001,8 +995,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Staryu",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/65_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/65.png",
+    "imageUrl": "/images/cards/base1/65.webp",
+    "imageUrlSmall": "/images/cards/base1/65_sm.webp",
     "sellValue": 7,
     "types": [
       "Water"
@@ -1016,8 +1010,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Tangela",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/66_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/66.png",
+    "imageUrl": "/images/cards/base1/66.webp",
+    "imageUrlSmall": "/images/cards/base1/66_sm.webp",
     "sellValue": 7,
     "types": [
       "Grass"
@@ -1031,8 +1025,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Voltorb",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/67_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/67.png",
+    "imageUrl": "/images/cards/base1/67.webp",
+    "imageUrlSmall": "/images/cards/base1/67_sm.webp",
     "sellValue": 7,
     "types": [
       "Lightning"
@@ -1046,8 +1040,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Vulpix",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/68_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/68.png",
+    "imageUrl": "/images/cards/base1/68.webp",
+    "imageUrlSmall": "/images/cards/base1/68_sm.webp",
     "sellValue": 7,
     "types": [
       "Fire"
@@ -1061,8 +1055,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Weedle",
     "supertype": "Pokémon",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/69_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/69.png",
+    "imageUrl": "/images/cards/base1/69.webp",
+    "imageUrlSmall": "/images/cards/base1/69_sm.webp",
     "sellValue": 7,
     "types": [
       "Grass"
@@ -1076,8 +1070,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Clefairy Doll",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/70_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/70.png",
+    "imageUrl": "/images/cards/base1/70.webp",
+    "imageUrlSmall": "/images/cards/base1/70_sm.webp",
     "sellValue": 48,
     "hp": "10"
   },
@@ -1088,8 +1082,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Computer Search",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/71_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/71.png",
+    "imageUrl": "/images/cards/base1/71.webp",
+    "imageUrlSmall": "/images/cards/base1/71_sm.webp",
     "sellValue": 65
   },
   {
@@ -1099,8 +1093,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Devolution Spray",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/72_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/72.png",
+    "imageUrl": "/images/cards/base1/72.webp",
+    "imageUrlSmall": "/images/cards/base1/72_sm.webp",
     "sellValue": 48
   },
   {
@@ -1110,8 +1104,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Impostor Professor Oak",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/73_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/73.png",
+    "imageUrl": "/images/cards/base1/73.webp",
+    "imageUrlSmall": "/images/cards/base1/73_sm.webp",
     "sellValue": 48
   },
   {
@@ -1121,8 +1115,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Item Finder",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/74_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/74.png",
+    "imageUrl": "/images/cards/base1/74.webp",
+    "imageUrlSmall": "/images/cards/base1/74_sm.webp",
     "sellValue": 65
   },
   {
@@ -1132,8 +1126,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Lass",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/75_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/75.png",
+    "imageUrl": "/images/cards/base1/75.webp",
+    "imageUrlSmall": "/images/cards/base1/75_sm.webp",
     "sellValue": 48
   },
   {
@@ -1143,8 +1137,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pokémon Breeder",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/76_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/76.png",
+    "imageUrl": "/images/cards/base1/76.webp",
+    "imageUrlSmall": "/images/cards/base1/76_sm.webp",
     "sellValue": 65
   },
   {
@@ -1154,8 +1148,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pokémon Trader",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/77_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/77.png",
+    "imageUrl": "/images/cards/base1/77.webp",
+    "imageUrlSmall": "/images/cards/base1/77_sm.webp",
     "sellValue": 48
   },
   {
@@ -1165,8 +1159,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Scoop Up",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/78_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/78.png",
+    "imageUrl": "/images/cards/base1/78.webp",
+    "imageUrlSmall": "/images/cards/base1/78_sm.webp",
     "sellValue": 65
   },
   {
@@ -1176,8 +1170,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Super Energy Removal",
     "supertype": "Trainer",
     "rarity": "Rare",
-    "imageUrl": "https://images.pokemontcg.io/base1/79_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/79.png",
+    "imageUrl": "/images/cards/base1/79.webp",
+    "imageUrlSmall": "/images/cards/base1/79_sm.webp",
     "sellValue": 48
   },
   {
@@ -1187,8 +1181,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Defender",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/80_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/80.png",
+    "imageUrl": "/images/cards/base1/80.webp",
+    "imageUrlSmall": "/images/cards/base1/80_sm.webp",
     "sellValue": 16
   },
   {
@@ -1198,8 +1192,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Energy Retrieval",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/81_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/81.png",
+    "imageUrl": "/images/cards/base1/81.webp",
+    "imageUrlSmall": "/images/cards/base1/81_sm.webp",
     "sellValue": 16
   },
   {
@@ -1209,8 +1203,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Full Heal",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/82_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/82.png",
+    "imageUrl": "/images/cards/base1/82.webp",
+    "imageUrlSmall": "/images/cards/base1/82_sm.webp",
     "sellValue": 16
   },
   {
@@ -1220,8 +1214,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Maintenance",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/83_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/83.png",
+    "imageUrl": "/images/cards/base1/83.webp",
+    "imageUrlSmall": "/images/cards/base1/83_sm.webp",
     "sellValue": 16
   },
   {
@@ -1231,8 +1225,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "PlusPower",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/84_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/84.png",
+    "imageUrl": "/images/cards/base1/84.webp",
+    "imageUrlSmall": "/images/cards/base1/84_sm.webp",
     "sellValue": 16
   },
   {
@@ -1242,8 +1236,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pokémon Center",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/85_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/85.png",
+    "imageUrl": "/images/cards/base1/85.webp",
+    "imageUrlSmall": "/images/cards/base1/85_sm.webp",
     "sellValue": 16
   },
   {
@@ -1253,8 +1247,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pokémon Flute",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/86_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/86.png",
+    "imageUrl": "/images/cards/base1/86.webp",
+    "imageUrlSmall": "/images/cards/base1/86_sm.webp",
     "sellValue": 16
   },
   {
@@ -1264,8 +1258,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Pokédex",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/87_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/87.png",
+    "imageUrl": "/images/cards/base1/87.webp",
+    "imageUrlSmall": "/images/cards/base1/87_sm.webp",
     "sellValue": 16
   },
   {
@@ -1275,8 +1269,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Professor Oak",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/88_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/88.png",
+    "imageUrl": "/images/cards/base1/88.webp",
+    "imageUrlSmall": "/images/cards/base1/88_sm.webp",
     "sellValue": 24
   },
   {
@@ -1286,8 +1280,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Revive",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/89_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/89.png",
+    "imageUrl": "/images/cards/base1/89.webp",
+    "imageUrlSmall": "/images/cards/base1/89_sm.webp",
     "sellValue": 16
   },
   {
@@ -1297,8 +1291,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Super Potion",
     "supertype": "Trainer",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/90_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/90.png",
+    "imageUrl": "/images/cards/base1/90.webp",
+    "imageUrlSmall": "/images/cards/base1/90_sm.webp",
     "sellValue": 16
   },
   {
@@ -1308,8 +1302,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Bill",
     "supertype": "Trainer",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/91_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/91.png",
+    "imageUrl": "/images/cards/base1/91.webp",
+    "imageUrlSmall": "/images/cards/base1/91_sm.webp",
     "sellValue": 7
   },
   {
@@ -1319,8 +1313,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Energy Removal",
     "supertype": "Trainer",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/92_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/92.png",
+    "imageUrl": "/images/cards/base1/92.webp",
+    "imageUrlSmall": "/images/cards/base1/92_sm.webp",
     "sellValue": 7
   },
   {
@@ -1330,8 +1324,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Gust of Wind",
     "supertype": "Trainer",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/93_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/93.png",
+    "imageUrl": "/images/cards/base1/93.webp",
+    "imageUrlSmall": "/images/cards/base1/93_sm.webp",
     "sellValue": 7
   },
   {
@@ -1341,8 +1335,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Potion",
     "supertype": "Trainer",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/94_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/94.png",
+    "imageUrl": "/images/cards/base1/94.webp",
+    "imageUrlSmall": "/images/cards/base1/94_sm.webp",
     "sellValue": 7
   },
   {
@@ -1352,8 +1346,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Switch",
     "supertype": "Trainer",
     "rarity": "Common",
-    "imageUrl": "https://images.pokemontcg.io/base1/95_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/95.png",
+    "imageUrl": "/images/cards/base1/95.webp",
+    "imageUrlSmall": "/images/cards/base1/95_sm.webp",
     "sellValue": 7
   },
   {
@@ -1363,8 +1357,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Double Colorless Energy",
     "supertype": "Energy",
     "rarity": "Uncommon",
-    "imageUrl": "https://images.pokemontcg.io/base1/96_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/96.png",
+    "imageUrl": "/images/cards/base1/96.webp",
+    "imageUrlSmall": "/images/cards/base1/96_sm.webp",
     "sellValue": 24
   },
   {
@@ -1374,8 +1368,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Fighting Energy",
     "supertype": "Energy",
     "rarity": "Energy",
-    "imageUrl": "https://images.pokemontcg.io/base1/97_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/97.png",
+    "imageUrl": "/images/cards/base1/97.webp",
+    "imageUrlSmall": "/images/cards/base1/97_sm.webp",
     "sellValue": 5
   },
   {
@@ -1385,8 +1379,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Fire Energy",
     "supertype": "Energy",
     "rarity": "Energy",
-    "imageUrl": "https://images.pokemontcg.io/base1/98_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/98.png",
+    "imageUrl": "/images/cards/base1/98.webp",
+    "imageUrlSmall": "/images/cards/base1/98_sm.webp",
     "sellValue": 5
   },
   {
@@ -1396,8 +1390,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Grass Energy",
     "supertype": "Energy",
     "rarity": "Energy",
-    "imageUrl": "https://images.pokemontcg.io/base1/99_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/99.png",
+    "imageUrl": "/images/cards/base1/99.webp",
+    "imageUrlSmall": "/images/cards/base1/99_sm.webp",
     "sellValue": 5
   },
   {
@@ -1407,8 +1401,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Lightning Energy",
     "supertype": "Energy",
     "rarity": "Energy",
-    "imageUrl": "https://images.pokemontcg.io/base1/100_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/100.png",
+    "imageUrl": "/images/cards/base1/100.webp",
+    "imageUrlSmall": "/images/cards/base1/100_sm.webp",
     "sellValue": 5
   },
   {
@@ -1418,8 +1412,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Psychic Energy",
     "supertype": "Energy",
     "rarity": "Energy",
-    "imageUrl": "https://images.pokemontcg.io/base1/101_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/101.png",
+    "imageUrl": "/images/cards/base1/101.webp",
+    "imageUrlSmall": "/images/cards/base1/101_sm.webp",
     "sellValue": 5
   },
   {
@@ -1429,8 +1423,8 @@ export const BASE_SET_CONFIG: SetConfig = {
     "name": "Water Energy",
     "supertype": "Energy",
     "rarity": "Energy",
-    "imageUrl": "https://images.pokemontcg.io/base1/102_hires.png",
-    "imageUrlSmall": "https://images.pokemontcg.io/base1/102.png",
+    "imageUrl": "/images/cards/base1/102.webp",
+    "imageUrlSmall": "/images/cards/base1/102_sm.webp",
     "sellValue": 5
   }
 ],
