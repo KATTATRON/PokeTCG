@@ -8,6 +8,11 @@ import {
   loadGameState,
   saveGameState,
 } from './engine/storage';
+import {
+  loadSoundEnabled,
+  saveSoundEnabled,
+  unlockAudio,
+} from './engine/sound';
 import type { Card, GameState, PulledCard, SetConfig } from './types/tcg';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
@@ -26,6 +31,7 @@ interface ActivePackSession {
 
 export function App() {
   const [gameState, setGameState] = useState<GameState>(() => loadGameState());
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
   const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
   const [activePack, setActivePack] = useState<ActivePackSession | null>(null);
   const [inspectingCard, setInspectingCard] = useState<Card | null>(null);
@@ -34,6 +40,10 @@ export function App() {
   useEffect(() => {
     saveGameState(gameState);
   }, [gameState]);
+
+  useEffect(() => {
+    saveSoundEnabled(soundEnabled);
+  }, [soundEnabled]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -48,6 +58,7 @@ export function App() {
     isSoftLocked(gameState);
 
   const handleOpenPack = (set: SetConfig) => {
+    unlockAudio();
     const isFree = Boolean(set.alwaysFree || gameState.freePacksAvailable[set.id]);
     if (!isFree && gameState.coins < set.packPrice) return;
 
@@ -201,7 +212,14 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-[#0b1120] text-slate-100">
-      <TopBar coins={gameState.coins} />
+      <TopBar
+        coins={gameState.coins}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => {
+          unlockAudio();
+          setSoundEnabled((v) => !v);
+        }}
+      />
 
       {/* Toast Notification */}
       {toast && (
@@ -255,6 +273,7 @@ export function App() {
           pulls={activePack.pulls}
           isGodPack={activePack.isGodPack}
           ownedCollection={gameState.collection}
+          soundEnabled={soundEnabled}
           onComplete={handlePackComplete}
         />
       )}

@@ -1,11 +1,17 @@
 import React from 'react';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, Volume2, VolumeX } from 'lucide-react';
 
 interface TopBarProps {
   coins: number;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ coins }) => {
+export const TopBar: React.FC<TopBarProps> = ({
+  coins,
+  soundEnabled,
+  onToggleSound,
+}) => {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur-md pt-safe">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5">
@@ -26,8 +32,23 @@ export const TopBar: React.FC<TopBarProps> = ({ coins }) => {
           </div>
         </div>
 
-        {/* Balance Pill */}
+        {/* Sound Toggle + Balance Pill */}
         <div className="flex items-center gap-2">
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            onClick={onToggleSound}
+            aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            title={soundEnabled ? 'Sound On' : 'Sound Muted'}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/90 text-slate-300 transition hover:bg-slate-800 hover:text-white active:scale-95"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5 text-amber-400" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-slate-500" />
+            )}
+          </button>
+
           <div
             className="flex items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300 shadow-inner"
             title="Balance"

@@ -4,12 +4,19 @@ import { Check, DollarSign, FastForward, Sparkles, ChevronRight } from 'lucide-r
 import type { PulledCard, SetConfig } from '../types/tcg';
 import { CardBack } from './CardBack';
 import { CardArtwork } from './CardArtwork';
+import {
+  playCardSwipe,
+  playHitPull,
+  playPackRip,
+  unlockAudio,
+} from '../engine/sound';
 
 interface PackOpeningModalProps {
   set: SetConfig;
   pulls: PulledCard[];
   isGodPack: boolean;
   ownedCollection: Record<string, number>;
+  soundEnabled: boolean;
   onComplete: (keptPulls: PulledCard[], soldPulls: PulledCard[]) => void;
 }
 
@@ -20,6 +27,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   pulls,
   isGodPack,
   ownedCollection,
+  soundEnabled,
   onComplete,
 }) => {
   const [stage, setStage] = useState<Stage>('ripping');
@@ -45,6 +53,8 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
   const triggerRip = () => {
     if (isTearing) return;
+    unlockAudio();
+    playPackRip(soundEnabled);
     setIsTearing(true);
     setTearProgress(100);
     setTimeout(() => {
@@ -54,6 +64,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   };
 
   const handlePackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    unlockAudio();
     dragStartX.current = e.clientX;
   };
 
@@ -91,11 +102,12 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     }
   }, [currentIndex, isFlipped, card1FlipDone]);
 
-  // Fire confetti when revealing a Holo or Chase card
+  // Fire confetti & hit sound cues when revealing a Rare, Holo, or Chase card
   useEffect(() => {
     if (stage === 'revealing' && isFlipped && currentPull) {
       const { card } = currentPull;
       if (card.isChase || isGodPack) {
+        playHitPull('chase', soundEnabled);
         confetti({
           particleCount: 95,
           spread: 75,
@@ -103,18 +115,22 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
           colors: ['#f59e0b', '#fbbf24', '#ef4444', '#38bdf8', '#ffffff'],
         });
       } else if (card.rarity === 'Rare Holo') {
+        playHitPull('holo', soundEnabled);
         confetti({
           particleCount: 55,
           spread: 60,
           origin: { y: 0.58 },
           colors: ['#fbbf24', '#38bdf8', '#f472b6'],
         });
+      } else if (card.rarity === 'Rare') {
+        playHitPull('rare', soundEnabled);
       }
     }
-  }, [stage, isFlipped, currentIndex, currentPull, isGodPack]);
+  }, [stage, isFlipped, currentIndex, currentPull, isGodPack, soundEnabled]);
 
   const advanceToNextCard = (direction: -1 | 1 = -1) => {
     if (isSwipingOut) return;
+    playCardSwipe(soundEnabled);
     setIsSwipingOut(true);
     setCardDragX(direction * 380);
 
@@ -134,6 +150,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
   const handleCardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isSwipingOut) return;
+    unlockAudio();
     cardDragStartX.current = e.clientX;
     cardDidDrag.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -157,6 +174,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
     if (Math.abs(dx) >= 50) {
       if (!isFlipped) {
+        playCardSwipe(soundEnabled);
         setIsFlipped(true);
         setCardDragX(0);
       } else {
@@ -169,6 +187,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
     if (!cardDidDrag.current) {
       if (!isFlipped) {
+        playCardSwipe(soundEnabled);
         setIsFlipped(true);
       } else {
         advanceToNextCard(-1);
@@ -182,12 +201,20 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   };
 
   const handleRevealAll = () => {
+    unlockAudio();
     if (isGodPack || pulls.some((p) => p.card.isChase)) {
+      playHitPull('chase', soundEnabled);
       confetti({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.5 },
       });
+    } else if (pulls.some((p) => p.card.rarity === 'Rare Holo')) {
+      playHitPull('holo', soundEnabled);
+    } else if (pulls.some((p) => p.card.rarity === 'Rare')) {
+      playHitPull('rare', soundEnabled);
+    } else {
+      playCardSwipe(soundEnabled);
     }
     setStage('summary');
   };
@@ -452,8 +479,13 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               id="next-card-btn"
               type="button"
               onClick={() => {
-                if (!isFlipped) setIsFlipped(true);
-                else advanceToNextCard(-1);
+                unlockAudio();
+                if (!isFlipped) {
+                  playCardSwipe(soundEnabled);
+                  setIsFlipped(true);
+                } else {
+                  advanceToNextCard(-1);
+                }
               }}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-800/90 py-3.5 font-display text-sm font-bold text-white ring-1 ring-slate-700 transition hover:bg-slate-700 active:scale-[0.98]"
             >
