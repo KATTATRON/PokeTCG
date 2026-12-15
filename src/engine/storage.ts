@@ -2,6 +2,11 @@ import { CARDS_BY_ID, SETS } from '../data/sets';
 import type { GameState } from '../types/tcg';
 
 const STORAGE_KEY = 'pokevault_tcg_state_v1';
+const WIPE_VERSION_KEY = 'pokevault_wipe_version';
+const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
+
+const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
+export const CURRENT_UPDATE_VERSION = 'v1.4';
 
 export const STIPEND_AMOUNT = 120;
 
@@ -31,6 +36,16 @@ export function createInitialGameState(): GameState {
 
 export function loadGameState(): GameState {
   try {
+    // One-time forced wipe for all existing players on this version
+    const appliedWipe = localStorage.getItem(WIPE_VERSION_KEY);
+    if (appliedWipe !== CURRENT_WIPE_VERSION) {
+      localStorage.removeItem(STORAGE_KEY);
+      const fresh = createInitialGameState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      localStorage.setItem(WIPE_VERSION_KEY, CURRENT_WIPE_VERSION);
+      return fresh;
+    }
+
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialGameState();
     const parsed = JSON.parse(raw) as Partial<GameState>;
@@ -59,6 +74,22 @@ export function saveGameState(state: GameState): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors in private browsing
+  }
+}
+
+export function hasSeenLatestChangelog(): boolean {
+  try {
+    return localStorage.getItem(CHANGELOG_SEEN_KEY) === CURRENT_UPDATE_VERSION;
+  } catch {
+    return true;
+  }
+}
+
+export function markChangelogSeen(): void {
+  try {
+    localStorage.setItem(CHANGELOG_SEEN_KEY, CURRENT_UPDATE_VERSION);
+  } catch {
+    // Ignore storage quota errors
   }
 }
 

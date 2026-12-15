@@ -512,7 +512,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
       {/* STAGE 3: POST-PACK DECISION SUMMARY */}
       {stage === 'summary' && (
-        <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="px-4 pb-2 pt-1">
             <h2 className="font-display text-lg font-extrabold text-white">
               Pack Summary ({pulls.length} Cards)

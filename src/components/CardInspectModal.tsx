@@ -32,7 +32,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/90 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div

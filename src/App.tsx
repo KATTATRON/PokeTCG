@@ -4,8 +4,10 @@ import { generatePack } from './engine/packGenerator';
 import {
   STIPEND_AMOUNT,
   createInitialGameState,
+  hasSeenLatestChangelog,
   isSoftLocked,
   loadGameState,
+  markChangelogSeen,
   saveGameState,
 } from './engine/storage';
 import {
@@ -22,6 +24,7 @@ import { BinderView } from './components/BinderView';
 import { StatsView } from './components/StatsView';
 import { PackOpeningModal } from './components/PackOpeningModal';
 import { CardInspectModal } from './components/CardInspectModal';
+import { UpdateLogModal } from './components/UpdateLogModal';
 
 interface ActivePackSession {
   set: SetConfig;
@@ -32,6 +35,9 @@ interface ActivePackSession {
 export function App() {
   const [gameState, setGameState] = useState<GameState>(() => loadGameState());
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
+  const [showUpdateLog, setShowUpdateLog] = useState<boolean>(
+    () => !hasSeenLatestChangelog()
+  );
   const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
   const [activePack, setActivePack] = useState<ActivePackSession | null>(null);
   const [inspectingCard, setInspectingCard] = useState<Card | null>(null);
@@ -219,6 +225,7 @@ export function App() {
           unlockAudio();
           setSoundEnabled((v) => !v);
         }}
+        onOpenUpdateLog={() => setShowUpdateLog(true)}
       />
 
       {/* Toast Notification */}
@@ -285,6 +292,16 @@ export function App() {
           quantity={gameState.collection[inspectingCard.id] ?? 0}
           onClose={() => setInspectingCard(null)}
           onSellOne={handleSellOneCard}
+        />
+      )}
+
+      {/* Update Log Modal */}
+      {showUpdateLog && (
+        <UpdateLogModal
+          onClose={() => {
+            markChangelogSeen();
+            setShowUpdateLog(false);
+          }}
         />
       )}
     </div>

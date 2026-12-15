@@ -1,16 +1,18 @@
 import React from 'react';
-import { DollarSign, Volume2, VolumeX } from 'lucide-react';
+import { DollarSign, ScrollText, Volume2, VolumeX } from 'lucide-react';
 
 interface TopBarProps {
   coins: number;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  onOpenUpdateLog: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
   coins,
   soundEnabled,
   onToggleSound,
+  onOpenUpdateLog,
 }) => {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur-md pt-safe">
@@ -32,8 +34,20 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         </div>
 
-        {/* Sound Toggle + Balance Pill */}
+        {/* Update Log + Sound Toggle + Balance Pill */}
         <div className="flex items-center gap-2">
+          <button
+            id="update-log-btn"
+            type="button"
+            onClick={onOpenUpdateLog}
+            aria-label="View update log"
+            title="Update Log"
+            className="flex h-8 items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 text-[11px] font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white active:scale-95"
+          >
+            <ScrollText className="h-3.5 w-3.5 text-sky-400" />
+            <span className="hidden sm:inline">Updates</span>
+          </button>
+
           <button
             id="sound-toggle-btn"
             type="button"
