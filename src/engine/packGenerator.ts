@@ -66,15 +66,15 @@ function generateCelebration30Pack(
     rawCards.push(...pickUniqueFromPool(fallback3, 1, usedIds));
   }
 
-  // Slot 4: Main Hit Slot (RGB Rare 0.025% | Futuristic Rare 0.35% | SIR 2.50% | Double Rare 21.02% | Rare)
+  // Slot 4: Main Hit Slot (RGB Rare 0.05% [1/2,000] | Futuristic Rare 0.35% | SIR 2.50% | Double Rare 21.02% | Rare)
   const r4 = Math.random();
-  if (r4 < 0.00025) {
+  if (r4 < 0.0005) {
     rawCards.push(...pickUniqueFromPool(rgbs, 1, usedIds));
-  } else if (r4 < 0.00025 + 0.0035) {
+  } else if (r4 < 0.0005 + 0.0035) {
     rawCards.push(...pickUniqueFromPool(frs, 1, usedIds));
-  } else if (r4 < 0.00025 + 0.0035 + 0.025) {
+  } else if (r4 < 0.0005 + 0.0035 + 0.025) {
     rawCards.push(...pickUniqueFromPool(sirs, 1, usedIds));
-  } else if (r4 < 0.00025 + 0.0035 + 0.025 + 0.2102) {
+  } else if (r4 < 0.0005 + 0.0035 + 0.025 + 0.2102) {
     rawCards.push(...pickUniqueFromPool(doubleRares, 1, usedIds));
   } else {
     rawCards.push(...pickUniqueFromPool(rares, 1, usedIds));

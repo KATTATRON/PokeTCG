@@ -14,11 +14,14 @@ import { CardArtwork } from './CardArtwork';
 import { CardBack } from './CardBack';
 import { playCardSwipe } from '../engine/sound';
 
+import { applyMoneyBoost } from '../engine/storage';
+
 interface CardInspectModalProps {
   card: Card;
   quantity: number;
   ownedCards: Card[];
   soundEnabled?: boolean;
+  moneyMultiplier?: number;
   onSelectCard: (card: Card) => void;
   onClose: () => void;
   onSellOne: (card: Card) => void;
@@ -50,6 +53,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   quantity,
   ownedCards,
   soundEnabled = true,
+  moneyMultiplier = 1,
   onSelectCard,
   onClose,
   onSellOne,
@@ -384,10 +388,10 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
             </div>
             <div className="text-right">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Unit Value
+                Unit Value {moneyMultiplier > 1 ? `(+${Math.round((moneyMultiplier - 1) * 100)}%)` : ''}
               </p>
               <p className="font-display text-sm font-black text-amber-300">
-                ${card.sellValue.toLocaleString()}
+                ${applyMoneyBoost(card.sellValue, moneyMultiplier).toLocaleString()}
               </p>
             </div>
           </div>
@@ -399,7 +403,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               className="flex items-center justify-center gap-1 rounded-xl bg-emerald-500 px-3 py-2.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-md transition hover:bg-emerald-400 active:scale-95"
             >
               <DollarSign className="h-3.5 w-3.5" />
-              Sell 1 (+${card.sellValue.toLocaleString()})
+              Sell 1 (+${applyMoneyBoost(card.sellValue, moneyMultiplier).toLocaleString()})
             </button>
 
             {duplicateCount > 0 && (
@@ -410,7 +414,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               >
                 <Coins className="h-3.5 w-3.5" />
                 Sell {duplicateCount} {duplicateCount === 1 ? 'Dupe' : 'Dupes'} (+$
-                {duplicateValue.toLocaleString()})
+                {applyMoneyBoost(duplicateValue, moneyMultiplier).toLocaleString()})
               </button>
             )}
           </div>

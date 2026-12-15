@@ -6,7 +6,7 @@ const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.7';
+export const CURRENT_UPDATE_VERSION = 'v1.8';
 
 export const STIPEND_AMOUNT = 120;
 
@@ -148,3 +148,49 @@ export function isSoftLocked(state: GameState): boolean {
   const totalNetWorth = state.coins + getCollectionTotalValue(state.collection);
   return totalNetWorth < minPackPrice;
 }
+
+export const SET_COMPLETION_BONUS_PCT: Record<string, number> = {
+  base1: 25,
+  '30c': 50,
+};
+
+export interface MoneyBoostInfo {
+  completedSetIds: string[];
+  bonusPct: number;
+  multiplier: number;
+}
+
+export function getSetCompletionBonusPct(setId: string): number {
+  return SET_COMPLETION_BONUS_PCT[setId] ?? 25;
+}
+
+export function getMoneyBoostInfo(
+  collection: Record<string, number>,
+  gradedSlabs: GameState['gradedSlabs'] = []
+): MoneyBoostInfo {
+  const slabCardIds = new Set(gradedSlabs.map((s) => s.cardId));
+  const completedSetIds: string[] = [];
+  let bonusPct = 0;
+
+  for (const set of SETS) {
+    const isComplete = set.cards.every(
+      (c) => (collection[c.id] ?? 0) > 0 || slabCardIds.has(c.id)
+    );
+    if (isComplete) {
+      completedSetIds.push(set.id);
+      bonusPct += getSetCompletionBonusPct(set.id);
+    }
+  }
+
+  return {
+    completedSetIds,
+    bonusPct,
+    multiplier: 1 + bonusPct / 100,
+  };
+}
+
+export function applyMoneyBoost(amount: number, multiplier: number): number {
+  if (amount <= 0) return 0;
+  return Math.round(amount * multiplier);
+}
+

@@ -7,7 +7,9 @@ import {
 } from './engine/grading';
 import {
   STIPEND_AMOUNT,
+  applyMoneyBoost,
   createInitialGameState,
+  getMoneyBoostInfo,
   hasSeenLatestChangelog,
   isSoftLocked,
   loadGameState,
@@ -136,8 +138,20 @@ export function App() {
     });
   };
 
+  const moneyBoost = getMoneyBoostInfo(gameState.collection, gameState.gradedSlabs);
+
   const handlePackComplete = (keptPulls: PulledCard[], soldPulls: PulledCard[]) => {
-    const earned = soldPulls.reduce((sum, p) => sum + p.card.sellValue, 0);
+    const nextCollectionCheck = { ...gameState.collection };
+    for (const p of keptPulls) {
+      nextCollectionCheck[p.card.id] = (nextCollectionCheck[p.card.id] ?? 0) + 1;
+    }
+    const postKeepBoost = getMoneyBoostInfo(
+      nextCollectionCheck,
+      gameState.gradedSlabs
+    );
+    const newlyCompletedSet = postKeepBoost.bonusPct > moneyBoost.bonusPct;
+    const rawEarned = soldPulls.reduce((sum, p) => sum + p.card.sellValue, 0);
+    const earned = applyMoneyBoost(rawEarned, postKeepBoost.multiplier);
 
     setGameState((prev) => {
       const nextCollection = { ...prev.collection };
@@ -158,7 +172,11 @@ export function App() {
 
     setActivePack(null);
 
-    if (keptPulls.length > 0 && soldPulls.length > 0) {
+    if (newlyCompletedSet) {
+      showToast(
+        `Set Complete! +${postKeepBoost.bonusPct}% Money Boost Active!`
+      );
+    } else if (keptPulls.length > 0 && soldPulls.length > 0) {
       showToast(
         `Kept ${keptPulls.length} cards • Sold ${soldPulls.length} for +$${earned.toLocaleString()}`
       );
@@ -173,6 +191,8 @@ export function App() {
     const currentQty = gameState.collection[card.id] ?? 0;
     if (currentQty <= 0) return;
 
+    const earned = applyMoneyBoost(card.sellValue, moneyBoost.multiplier);
+
     setGameState((prev) => {
       const nextCollection = { ...prev.collection };
       const qty = nextCollection[card.id] ?? 0;
@@ -183,11 +203,11 @@ export function App() {
       }
       return {
         ...prev,
-        coins: prev.coins + card.sellValue,
+        coins: prev.coins + earned,
         collection: nextCollection,
         stats: {
           ...prev.stats,
-          totalCoinsEarned: prev.stats.totalCoinsEarned + card.sellValue,
+          totalCoinsEarned: prev.stats.totalCoinsEarned + earned,
         },
       };
     });
@@ -206,7 +226,7 @@ export function App() {
         setInspectOwnedList([]);
       }
     }
-    showToast(`Sold ${card.name} for +$${card.sellValue.toLocaleString()}`);
+    showToast(`Sold ${card.name} for +$${earned.toLocaleString()}`);
   };
 
   const handleSellCardDuplicates = (card: Card) => {
@@ -214,21 +234,21 @@ export function App() {
     if (currentQty <= 1) return;
 
     const dupesToSell = currentQty - 1;
-    const earned = dupesToSell * card.sellValue;
+    const earned = applyMoneyBoost(dupesToSell * card.sellValue, moneyBoost.multiplier);
 
     setGameState((prev) => {
       const qty = prev.collection[card.id] ?? 0;
       if (qty <= 1) return prev;
       return {
         ...prev,
-        coins: prev.coins + (qty - 1) * card.sellValue,
+        coins: prev.coins + earned,
         collection: {
           ...prev.collection,
           [card.id]: 1,
         },
         stats: {
           ...prev.stats,
-          totalCoinsEarned: prev.stats.totalCoinsEarned + (qty - 1) * card.sellValue,
+          totalCoinsEarned: prev.stats.totalCoinsEarned + earned,
         },
       };
     });
@@ -240,19 +260,25 @@ export function App() {
 
   const handleSellAllDuplicates = () => {
     let soldCount = 0;
-    let earned = 0;
+    let rawEarned = 0;
+
+    for (const [cardId, qty] of Object.entries(gameState.collection)) {
+      if (qty > 1) {
+        const card = CARDS_BY_ID[cardId];
+        if (card) {
+          soldCount += qty - 1;
+          rawEarned += card.sellValue * (qty - 1);
+        }
+      }
+    }
+    if (soldCount === 0) return;
+
+    const earned = applyMoneyBoost(rawEarned, moneyBoost.multiplier);
 
     setGameState((prev) => {
       const nextCollection: Record<string, number> = {};
       for (const [cardId, qty] of Object.entries(prev.collection)) {
-        if (qty > 1) {
-          const card = CARDS_BY_ID[cardId];
-          if (card) {
-            soldCount += qty - 1;
-            earned += card.sellValue * (qty - 1);
-          }
-          nextCollection[cardId] = 1;
-        } else if (qty === 1) {
+        if (qty >= 1) {
           nextCollection[cardId] = 1;
         }
       }
@@ -268,9 +294,7 @@ export function App() {
       };
     });
 
-    if (soldCount > 0) {
-      showToast(`Sold ${soldCount} duplicates for +$${earned.toLocaleString()}!`);
-    }
+    showToast(`Sold ${soldCount} duplicates for +$${earned.toLocaleString()}!`);
   };
 
   const handleClaimStipend = () => {
@@ -377,7 +401,8 @@ export function App() {
     soldSlabs: GradedSlab[]
   ) => {
     if (!activeSlabReturn) return;
-    const earned = soldSlabs.reduce((sum, s) => sum + s.gradedValue, 0);
+    const rawEarned = soldSlabs.reduce((sum, s) => sum + s.gradedValue, 0);
+    const earned = applyMoneyBoost(rawEarned, moneyBoost.multiplier);
     const totalProcessed = keptSlabs.length + soldSlabs.length;
     const tensCount = [...keptSlabs, ...soldSlabs].filter((s) => s.grade === 10).length;
 
@@ -411,13 +436,14 @@ export function App() {
 
   const handleSellSlab = (slab: GradedSlab) => {
     const card = CARDS_BY_ID[slab.cardId];
+    const earned = applyMoneyBoost(slab.gradedValue, moneyBoost.multiplier);
     setGameState((prev) => ({
       ...prev,
-      coins: prev.coins + slab.gradedValue,
+      coins: prev.coins + earned,
       gradedSlabs: prev.gradedSlabs.filter((s) => s.slabId !== slab.slabId),
       stats: {
         ...prev.stats,
-        totalCoinsEarned: prev.stats.totalCoinsEarned + slab.gradedValue,
+        totalCoinsEarned: prev.stats.totalCoinsEarned + earned,
       },
     }));
 
@@ -433,7 +459,7 @@ export function App() {
     }
 
     showToast(
-      `Sold Grade ${slab.grade} ${card?.name ?? 'Slab'} for +$${slab.gradedValue.toLocaleString()}`
+      `Sold Grade ${slab.grade} ${card?.name ?? 'Slab'} for +$${earned.toLocaleString()}`
     );
   };
 
@@ -441,6 +467,7 @@ export function App() {
     <div className="min-h-dvh bg-[#0b1120] text-slate-100">
       <TopBar
         coins={gameState.coins}
+        bonusPct={moneyBoost.bonusPct}
         soundEnabled={soundEnabled}
         onToggleSound={() => {
           unlockAudio();
@@ -476,6 +503,7 @@ export function App() {
             collection={gameState.collection}
             gradedSlabs={gameState.gradedSlabs}
             cardsById={CARDS_BY_ID}
+            moneyMultiplier={moneyBoost.multiplier}
             onSelectCard={(card, ownedContext) => {
               setInspectingCard(card);
               setInspectOwnedList(ownedContext ?? [card]);
@@ -528,6 +556,7 @@ export function App() {
           isGodPack={activePack.isGodPack}
           ownedCollection={gameState.collection}
           soundEnabled={soundEnabled}
+          moneyMultiplier={moneyBoost.multiplier}
           onComplete={handlePackComplete}
         />
       )}
@@ -538,6 +567,7 @@ export function App() {
           slabs={activeSlabReturn.slabs}
           cardsById={CARDS_BY_ID}
           soundEnabled={soundEnabled}
+          moneyMultiplier={moneyBoost.multiplier}
           onComplete={handleSlabReturnComplete}
         />
       )}
@@ -551,6 +581,7 @@ export function App() {
             (c) => (gameState.collection[c.id] ?? 0) > 0 || c.id === inspectingCard.id
           )}
           soundEnabled={soundEnabled}
+          moneyMultiplier={moneyBoost.multiplier}
           onSelectCard={(card) => setInspectingCard(card)}
           onClose={() => {
             setInspectingCard(null);
@@ -568,6 +599,7 @@ export function App() {
           card={CARDS_BY_ID[inspectingSlab.cardId]}
           slabsList={inspectSlabsList}
           soundEnabled={soundEnabled}
+          moneyMultiplier={moneyBoost.multiplier}
           onSelectSlab={(slab) => setInspectingSlab(slab)}
           onClose={() => {
             setInspectingSlab(null);

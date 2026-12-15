@@ -24,7 +24,7 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     { label: 'Classic Collection (30 Cards)', odds: '7.50% (~1 in 13)' },
     { label: 'Special Illustration Rare (10 Cards)', odds: '2.50% (~1 in 40)', highlight: true },
     { label: 'Futuristic Rare (Mewtwo / Mew ex)', odds: '0.35% (~1 in 285)', highlight: true },
-    { label: 'Hidden RGB Mews (R/G/B)', odds: '0.025% (~1 in 4,000)', highlight: true },
+    { label: 'Hidden RGB Mews (R/G/B)', odds: '0.05% (1 in 2,000)', highlight: true },
   ],
   slotRules: {
     commons: 2,

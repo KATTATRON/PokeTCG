@@ -14,10 +14,13 @@ import { getGradeMeta } from '../engine/grading';
 import { playCardSwipe, playHitPull, playPackRip } from '../engine/sound';
 import { GradedSlabCard } from './GradedSlabCard';
 
+import { applyMoneyBoost } from '../engine/storage';
+
 interface SlabReturnModalProps {
   slabs: GradedSlab[];
   cardsById: Record<string, Card>;
   soundEnabled?: boolean;
+  moneyMultiplier?: number;
   onComplete: (keptSlabs: GradedSlab[], soldSlabs: GradedSlab[]) => void;
 }
 
@@ -27,6 +30,7 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
   slabs,
   cardsById,
   soundEnabled = true,
+  moneyMultiplier = 1,
   onComplete,
 }) => {
   const [stage, setStage] = useState<ReturnStage>('box');
@@ -119,13 +123,19 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
 
   const summaryStats = useMemo(() => {
     const tens = slabs.filter((s) => s.grade === 10).length;
-    const totalGradedValue = slabs.reduce((sum, s) => sum + s.gradedValue, 0);
-    const selectedSellValue = slabs
-      .filter((s) => selectedToSellIds.has(s.slabId))
-      .reduce((sum, s) => sum + s.gradedValue, 0);
+    const totalGradedValue = applyMoneyBoost(
+      slabs.reduce((sum, s) => sum + s.gradedValue, 0),
+      moneyMultiplier
+    );
+    const selectedSellValue = applyMoneyBoost(
+      slabs
+        .filter((s) => selectedToSellIds.has(s.slabId))
+        .reduce((sum, s) => sum + s.gradedValue, 0),
+      moneyMultiplier
+    );
     const keptCount = slabs.length - selectedToSellIds.size;
     return { tens, totalGradedValue, selectedSellValue, keptCount };
-  }, [slabs, selectedToSellIds]);
+  }, [slabs, selectedToSellIds, moneyMultiplier]);
 
   const handleConfirmSelection = () => {
     const kept = slabs.filter((s) => !selectedToSellIds.has(s.slabId));

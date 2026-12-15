@@ -12,7 +12,12 @@ import {
   Trophy,
 } from 'lucide-react';
 import type { GameState, SetConfig } from '../types/tcg';
-import { STIPEND_AMOUNT, getCollectionTotalValue, isSoftLocked } from '../engine/storage';
+import {
+  STIPEND_AMOUNT,
+  getCollectionTotalValue,
+  getSetCompletionBonusPct,
+  isSoftLocked,
+} from '../engine/storage';
 
 interface ShopViewProps {
   sets: SetConfig[];
@@ -222,6 +227,26 @@ export const ShopView: React.FC<ShopViewProps> = ({
                     Released {selectedSet.releaseDate}
                   </span>
                 )}
+                {(() => {
+                  const ownedInSet = selectedSet.cards.filter(
+                    (c) => (gameState.collection[c.id] ?? 0) > 0
+                  ).length;
+                  const pctReward = getSetCompletionBonusPct(selectedSet.id);
+                  const isDone = ownedInSet >= selectedSet.totalCards;
+                  return (
+                    <span
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                        isDone
+                          ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                          : 'bg-amber-400/10 text-amber-300'
+                      }`}
+                    >
+                      {isDone
+                        ? `Set Complete • +${pctReward}% Cash Active`
+                        : `Complete Set: +${pctReward}% Cash`}
+                    </span>
+                  );
+                })()}
               </div>
             </div>
 

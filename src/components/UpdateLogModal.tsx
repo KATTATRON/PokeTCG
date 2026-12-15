@@ -15,6 +15,16 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.8',
+    date: 'Dec 15, 2026',
+    title: 'Set Completion Money Boosts & 1/2,000 RGB Mew Odds',
+    items: [
+      'Complete any standard set (Base Set 102/102) to unlock a permanent +25% Money Boost on all card & slab sales!',
+      'Complete 30th Celebration (all 191 cards including all 3 RGB Mews) to unlock a +50% Money Boost — stacks up to +75% total!',
+      'Adjusted Hidden RGB Rare Mew odds to 0.05% (1 in 2,000 packs).',
+    ],
+  },
+  {
     version: 'v1.7',
     date: 'Dec 15, 2026',
     title: 'PSA-Style Card Grading System & Slab Vault',

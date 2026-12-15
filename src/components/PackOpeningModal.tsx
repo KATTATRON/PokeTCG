@@ -11,12 +11,15 @@ import {
   unlockAudio,
 } from '../engine/sound';
 
+import { applyMoneyBoost } from '../engine/storage';
+
 interface PackOpeningModalProps {
   set: SetConfig;
   pulls: PulledCard[];
   isGodPack: boolean;
   ownedCollection: Record<string, number>;
   soundEnabled: boolean;
+  moneyMultiplier?: number;
   onComplete: (keptPulls: PulledCard[], soldPulls: PulledCard[]) => void;
 }
 
@@ -58,6 +61,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   isGodPack,
   ownedCollection,
   soundEnabled,
+  moneyMultiplier = 1,
   onComplete,
 }) => {
   const [stage, setStage] = useState<Stage>('ripping');
@@ -297,15 +301,24 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   };
 
   const duplicatePullIds = getDuplicatePullIds();
-  const duplicateValue = pulls
-    .filter((p) => duplicatePullIds.has(p.pullId))
-    .reduce((sum, p) => sum + p.card.sellValue, 0);
+  const duplicateValue = applyMoneyBoost(
+    pulls
+      .filter((p) => duplicatePullIds.has(p.pullId))
+      .reduce((sum, p) => sum + p.card.sellValue, 0),
+    moneyMultiplier
+  );
 
-  const totalPackValue = pulls.reduce((sum, p) => sum + p.card.sellValue, 0);
+  const totalPackValue = applyMoneyBoost(
+    pulls.reduce((sum, p) => sum + p.card.sellValue, 0),
+    moneyMultiplier
+  );
 
-  const selectedSellValue = pulls
-    .filter((p) => selectedToSell.has(p.pullId))
-    .reduce((sum, p) => sum + p.card.sellValue, 0);
+  const selectedSellValue = applyMoneyBoost(
+    pulls
+      .filter((p) => selectedToSell.has(p.pullId))
+      .reduce((sum, p) => sum + p.card.sellValue, 0),
+    moneyMultiplier
+  );
 
   const toggleSelect = (pullId: string) => {
     setSelectedToSell((prev) => {

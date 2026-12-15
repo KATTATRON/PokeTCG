@@ -12,7 +12,12 @@ import {
 import type { Card, GradedSlab, SetConfig } from '../types/tcg';
 import { CardArtwork } from './CardArtwork';
 import { GradedSlabCard } from './GradedSlabCard';
-import { getDuplicateSellInfo, getSlabsTotalValue } from '../engine/storage';
+import {
+  applyMoneyBoost,
+  getDuplicateSellInfo,
+  getSetCompletionBonusPct,
+  getSlabsTotalValue,
+} from '../engine/storage';
 import {
   CategoryComingSoon,
   CategorySelector,
@@ -26,6 +31,7 @@ interface BinderViewProps {
   collection: Record<string, number>;
   gradedSlabs: GradedSlab[];
   cardsById: Record<string, Card>;
+  moneyMultiplier?: number;
   onSelectCard: (card: Card, ownedContext?: Card[]) => void;
   onInspectSlab: (slab: GradedSlab, sortedSlabs: GradedSlab[]) => void;
   onGoToGrading: () => void;
@@ -43,6 +49,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
   collection,
   gradedSlabs,
   cardsById,
+  moneyMultiplier = 1,
   onSelectCard,
   onInspectSlab,
   onGoToGrading,
@@ -293,7 +300,8 @@ export const BinderView: React.FC<BinderViewProps> = ({
                   className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 font-display text-xs font-black text-slate-950 shadow transition hover:bg-emerald-400 active:scale-95"
                 >
                   <DollarSign className="h-3.5 w-3.5" />
-                  Sell {globalDupeInfo.count} Dupes (+${globalDupeInfo.value.toLocaleString()})
+                  Sell {globalDupeInfo.count} Dupes (+$
+                  {applyMoneyBoost(globalDupeInfo.value, moneyMultiplier).toLocaleString()})
                 </button>
               )}
             </div>
@@ -304,6 +312,28 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 className="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 transition-all duration-500"
                 style={{ width: `${progressPct}%` }}
               />
+            </div>
+
+            {/* Set Completion Money Boost Reward Callout */}
+            <div className="mt-2.5 flex items-center justify-between text-[11px]">
+              {uniqueOwned >= activeSet.totalCards ? (
+                <span className="inline-flex items-center gap-1 font-bold text-emerald-300">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  Set Complete! +{getSetCompletionBonusPct(activeSet.id)}% Money Boost Active
+                </span>
+              ) : (
+                <span className="text-slate-400">
+                  Completion Reward:{' '}
+                  <strong className="text-amber-300">
+                    +{getSetCompletionBonusPct(activeSet.id)}% Money Boost
+                  </strong>
+                </span>
+              )}
+              {moneyMultiplier > 1 && (
+                <span className="rounded-full bg-amber-400/15 px-2 py-0.5 font-display text-[10px] font-black text-amber-300">
+                  Total Boost: +{Math.round((moneyMultiplier - 1) * 100)}%
+                </span>
+              )}
             </div>
           </div>
 
