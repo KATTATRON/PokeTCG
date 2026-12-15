@@ -20,11 +20,11 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
   pullRateSummary: [
     { label: 'Pikachu Rare (30 Cards)', odds: '100% (1 per pack)' },
     { label: 'Double Rare ex (12 Cards)', odds: '21.02% (~1 in 5)' },
-    { label: 'Illustration Rare (18 Cards)', odds: '19.72% (~1 in 5)' },
-    { label: 'Classic Collection (30 Cards)', odds: '10.15% (~1 in 10)' },
-    { label: 'Special Illustration Rare (10 Cards)', odds: '4.88% (~1 in 21)', highlight: true },
-    { label: 'Futuristic Rare (Mewtwo / Mew ex)', odds: '0.83% (~1 in 120)', highlight: true },
-    { label: 'Hidden RGB Mews (R/G/B)', odds: '0.05% (~1 in 2,000)', highlight: true },
+    { label: 'Illustration Rare (18 Cards)', odds: '15.00% (~1 in 7)' },
+    { label: 'Classic Collection (30 Cards)', odds: '7.50% (~1 in 13)' },
+    { label: 'Special Illustration Rare (10 Cards)', odds: '2.50% (~1 in 40)', highlight: true },
+    { label: 'Futuristic Rare (Mewtwo / Mew ex)', odds: '0.35% (~1 in 285)', highlight: true },
+    { label: 'Hidden RGB Mews (R/G/B)', odds: '0.025% (~1 in 4,000)', highlight: true },
   ],
   slotRules: {
     commons: 2,
@@ -481,7 +481,7 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "subset": "pikachu",
     "imageUrl": "/images/cards/30c/32.webp",
     "imageUrlSmall": "/images/cards/30c/32_sm.webp",
-    "sellValue": 32,
+    "sellValue": 120,
     "isAllFoil": true
   },
   {
@@ -593,7 +593,7 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "subset": "pikachu",
     "imageUrl": "/images/cards/30c/40.webp",
     "imageUrlSmall": "/images/cards/30c/40_sm.webp",
-    "sellValue": 40,
+    "sellValue": 120,
     "isAllFoil": true
   },
   {
@@ -2124,7 +2124,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "sellValue": 1100,
     "isAllFoil": true,
     "subtitle": "Day",
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.5
   },
   {
     "id": "30c-150",
@@ -2140,7 +2141,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "sellValue": 1500,
     "isAllFoil": true,
     "subtitle": "Night",
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.4
   },
   {
     "id": "30c-151",
@@ -2169,7 +2171,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "imageUrlSmall": "/images/cards/30c/152_sm.webp",
     "sellValue": 2800,
     "isAllFoil": true,
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.25
   },
   {
     "id": "30c-153",
@@ -2198,7 +2201,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "imageUrlSmall": "/images/cards/30c/154_sm.webp",
     "sellValue": 1800,
     "isAllFoil": true,
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.35
   },
   {
     "id": "30c-155",
@@ -2325,7 +2329,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "imageUrlSmall": "/images/cards/30c/cc_1_sm.webp",
     "sellValue": 3800,
     "isAllFoil": true,
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.3
   },
   {
     "id": "30c-cc-2",
@@ -2581,7 +2586,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "imageUrlSmall": "/images/cards/30c/cc_18_sm.webp",
     "sellValue": 1250,
     "isAllFoil": true,
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.45
   },
   {
     "id": "30c-cc-19",
@@ -2747,7 +2753,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "imageUrlSmall": "/images/cards/30c/cc_29_sm.webp",
     "sellValue": 4500,
     "isAllFoil": true,
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.25
   },
   {
     "id": "30c-cc-30",
@@ -2763,7 +2770,8 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
     "imageUrlSmall": "/images/cards/30c/cc_30_sm.webp",
     "sellValue": 2200,
     "isAllFoil": true,
-    "isChase": true
+    "isChase": true,
+    "pullWeight": 0.35
   }
 ],
 };
