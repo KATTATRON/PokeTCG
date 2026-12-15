@@ -36,7 +36,7 @@ export const GradedSlabCard: React.FC<GradedSlabCardProps> = ({
 
   return (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-2xl border border-slate-300/25 bg-gradient-to-b from-slate-200/15 via-slate-900/95 to-slate-950 p-1.5 shadow-xl backdrop-blur-xs ${ringClass} ${className}`}
+      className={`relative flex flex-col overflow-hidden rounded-2xl border border-slate-300/25 bg-gradient-to-b from-slate-200/15 via-slate-900/95 to-slate-950 p-1.5 shadow-xl ${ringClass} ${className}`}
     >
       {/* Clear Acrylic Outer Edge Sheen */}
       <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/15" />

@@ -13,10 +13,9 @@ import type { Card, GradedSlab } from '../types/tcg';
 import { SETS_BY_ID } from '../data/sets';
 import { getGradeMeta } from '../engine/grading';
 import { playCardSwipe } from '../engine/sound';
+import { applyMoneyBoost } from '../engine/storage';
 import { GradedSlabCard } from './GradedSlabCard';
 import { CardBack } from './CardBack';
-
-import { applyMoneyBoost } from '../engine/storage';
 
 interface SlabInspectModalProps {
   slab: GradedSlab;
@@ -41,12 +40,13 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
 }) => {
   const [rotation, setRotation] = useState({ rx: 0, ry: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const dragStartRef = useRef<{
-    pointerId: number;
     x: number;
     y: number;
     startRx: number;
     startRy: number;
+    pointerId?: number;
   } | null>(null);
 
   const meta = getGradeMeta(slab.grade);
@@ -62,13 +62,26 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
     Math.abs(rotation.rx) > 0.5 || Math.abs(rotation.ry % 360) > 0.5;
 
   const glareX = 50 + Math.sin((rotation.ry * Math.PI) / 180) * 40;
-  const glareY = 50 - (rotation.rx / 32) * 35;
+  const glareY = 50 - (rotation.rx / 40) * 35;
 
   useEffect(() => {
     setRotation({ rx: 0, ry: 0 });
     setIsDragging(false);
     dragStartRef.current = null;
   }, [slab.slabId]);
+
+  // Prevent iOS Safari modal scroll from stealing touch-drag spins on the slab
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const preventTouchScroll = (e: TouchEvent) => {
+      if (dragStartRef.current) {
+        e.preventDefault();
+      }
+    };
+    el.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    return () => el.removeEventListener('touchmove', preventTouchScroll);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -113,6 +126,7 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return; // Handled smoothly via native touch listeners below
     e.currentTarget.setPointerCapture(e.pointerId);
     dragStartRef.current = {
       pointerId: e.pointerId,
@@ -125,17 +139,19 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     const drag = dragStartRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
     setRotation({
-      rx: Math.max(-32, Math.min(32, drag.startRx - dy * 0.45)),
-      ry: drag.startRy + dx * 0.9,
+      rx: Math.max(-40, Math.min(40, drag.startRx - dy * 0.55)),
+      ry: drag.startRy + dx * 1.25,
     });
   };
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     if (dragStartRef.current?.pointerId === e.pointerId) {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -143,6 +159,35 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
       dragStartRef.current = null;
       setIsDragging(false);
     }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    dragStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      startRx: rotation.rx,
+      startRy: rotation.ry,
+    };
+    setIsDragging(true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    const drag = dragStartRef.current;
+    if (!touch || !drag) return;
+    const dx = touch.clientX - drag.x;
+    const dy = touch.clientY - drag.y;
+    setRotation({
+      rx: Math.max(-40, Math.min(40, drag.startRx - dy * 0.55)),
+      ry: drag.startRy + dx * 1.35,
+    });
+  };
+
+  const handleTouchEnd = () => {
+    dragStartRef.current = null;
+    setIsDragging(false);
   };
 
   return (
@@ -210,7 +255,7 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
             onClick={goPrev}
             disabled={!hasPrev}
             aria-label="Previous slab"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-slate-200 shadow-lg transition hover:border-amber-400/50 hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-20"
+            className="z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-slate-200 shadow-lg transition hover:border-amber-400/50 hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-20"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -221,25 +266,44 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
             )}
 
             <div
-              className={`perspective-1200 relative w-56 touch-none select-none sm:w-64 ${
+              ref={stageRef}
+              className={`relative w-56 touch-none select-none sm:w-64 ${
                 isDragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerEnd}
               onPointerCancel={handlePointerEnd}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchEnd}
             >
               <div
-                className={`preserve-3d relative w-full will-change-transform ${
+                className={`relative w-full will-change-transform ${
                   isDragging ? '' : 'transition-transform duration-300 ease-out'
                 }`}
                 style={{
-                  transform: `rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg)`,
+                  transform: `perspective(1200px) rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg)`,
+                  transformStyle: 'preserve-3d',
+                  WebkitTransformStyle: 'preserve-3d',
                 }}
               >
                 {/* Slab Front Face */}
-                <div className="backface-hidden relative">
-                  <GradedSlabCard slab={slab} card={card} highRes interactiveHolo />
+                <div
+                  className="pointer-events-none relative"
+                  style={{
+                    transform: 'translateZ(2px)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                  }}
+                >
+                  <GradedSlabCard
+                    slab={slab}
+                    card={card}
+                    highRes
+                    interactiveHolo={!isDragging}
+                  />
                   <div
                     className="pointer-events-none absolute inset-0 rounded-2xl"
                     style={{
@@ -251,7 +315,14 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
                 </div>
 
                 {/* Slab Back Face */}
-                <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-slate-300/25 bg-gradient-to-b from-slate-200/15 via-slate-900/95 to-slate-950 p-1.5 shadow-xl">
+                <div
+                  className="pointer-events-none absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-slate-300/25 bg-gradient-to-b from-slate-200/15 via-slate-900/95 to-slate-950 p-1.5 shadow-xl"
+                  style={{
+                    transform: 'rotateY(180deg) translateZ(2px)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                  }}
+                >
                   <div className="mb-1.5 rounded-xl border border-white/20 bg-slate-900 px-2.5 py-2 text-center">
                     <p className="font-display text-[10px] font-black uppercase tracking-wider text-amber-300">
                       PokéVault Grading Authority
@@ -281,7 +352,7 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
             onClick={goNext}
             disabled={!hasNext}
             aria-label="Next slab"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-slate-200 shadow-lg transition hover:border-amber-400/50 hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-20"
+            className="z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-700/80 bg-slate-800/80 text-slate-200 shadow-lg transition hover:border-amber-400/50 hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-20"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

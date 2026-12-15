@@ -59,15 +59,16 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   onSellOne,
   onSellDuplicates,
 }) => {
-  // Continuous free-turn rotation: drag freely around Y (0-360+) and gentle X tilt (-32 to +32 deg)
+  // Continuous free-turn rotation: drag freely around Y (0-360+) and gentle X tilt (-40 to +40 deg)
   const [rotation, setRotation] = useState({ rx: 0, ry: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const dragStartRef = useRef<{
-    pointerId: number;
     x: number;
     y: number;
     startRx: number;
     startRy: number;
+    pointerId?: number;
   } | null>(null);
 
   const setConfig = SETS_BY_ID[card.setId];
@@ -88,7 +89,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   // Dynamic specular glare position driven smoothly by current card angle
   const glareX = 50 + Math.sin((rotation.ry * Math.PI) / 180) * 40;
-  const glareY = 50 - (rotation.rx / 32) * 35;
+  const glareY = 50 - (rotation.rx / 40) * 35;
 
   // Reset rotation whenever switching cards
   useEffect(() => {
@@ -96,6 +97,19 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
     setIsDragging(false);
     dragStartRef.current = null;
   }, [card.id]);
+
+  // Prevent iOS Safari modal scroll from stealing touch-drag spins on the card
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const preventTouchScroll = (e: TouchEvent) => {
+      if (dragStartRef.current) {
+        e.preventDefault();
+      }
+    };
+    el.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    return () => el.removeEventListener('touchmove', preventTouchScroll);
+  }, []);
 
   // Keyboard navigation (Left / Right / Escape)
   useEffect(() => {
@@ -141,6 +155,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragStartRef.current = {
       pointerId: e.pointerId,
@@ -153,21 +168,21 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     const drag = dragStartRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
 
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
 
-    // Gentle vertical tilt clamped to ±32° so it never flips wildly upside down,
-    // plus full 360° horizontal turn at a natural 1:1 pace
-    const nextRy = drag.startRy + dx * 0.9;
-    const nextRx = Math.max(-32, Math.min(32, drag.startRx - dy * 0.45));
+    const nextRy = drag.startRy + dx * 1.25;
+    const nextRx = Math.max(-40, Math.min(40, drag.startRx - dy * 0.55));
 
     setRotation({ rx: nextRx, ry: nextRy });
   };
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     if (dragStartRef.current?.pointerId === e.pointerId) {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -175,6 +190,35 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
       dragStartRef.current = null;
       setIsDragging(false);
     }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    dragStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      startRx: rotation.rx,
+      startRy: rotation.ry,
+    };
+    setIsDragging(true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    const drag = dragStartRef.current;
+    if (!touch || !drag) return;
+    const dx = touch.clientX - drag.x;
+    const dy = touch.clientY - drag.y;
+    setRotation({
+      rx: Math.max(-40, Math.min(40, drag.startRx - dy * 0.55)),
+      ry: drag.startRy + dx * 1.35,
+    });
+  };
+
+  const handleTouchEnd = () => {
+    dragStartRef.current = null;
+    setIsDragging(false);
   };
 
   const isSpecialBadge =
@@ -280,28 +324,42 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
             {/* Free-Turn 3D Container */}
             <div
-              className={`perspective-1200 relative w-56 touch-none select-none sm:w-64 ${
+              ref={stageRef}
+              className={`relative w-56 touch-none select-none sm:w-64 ${
                 isDragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerEnd}
               onPointerCancel={handlePointerEnd}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchEnd}
             >
               <div
-                className={`preserve-3d relative aspect-[2.5/3.5] w-full will-change-transform ${
+                className={`relative aspect-[2.5/3.5] w-full will-change-transform ${
                   isDragging ? '' : 'transition-transform duration-300 ease-out'
                 }`}
                 style={{
-                  transform: `rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg)`,
+                  transform: `perspective(1200px) rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg)`,
+                  transformStyle: 'preserve-3d',
+                  WebkitTransformStyle: 'preserve-3d',
                 }}
               >
                 {/* Front Face */}
-                <div className="backface-hidden absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20">
+                <div
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20"
+                  style={{
+                    transform: 'translateZ(2px)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                  }}
+                >
                   <CardArtwork
                     card={card}
                     highRes
-                    interactiveHolo
+                    interactiveHolo={!isDragging}
                     className="h-full w-full"
                   />
                   {/* Angle-Driven Specular Glare */}
@@ -316,7 +374,14 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                 </div>
 
                 {/* Back Face (Official Pokémon Card Back) */}
-                <div className="backface-hidden rotate-y-180 absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20">
+                <div
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20"
+                  style={{
+                    transform: 'rotateY(180deg) translateZ(2px)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                  }}
+                >
                   <CardBack className="h-full w-full" />
                   <div
                     className="pointer-events-none absolute inset-0"
