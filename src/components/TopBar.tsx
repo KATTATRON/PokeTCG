@@ -47,7 +47,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="flex h-8 items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 text-[11px] font-bold text-slate-200 transition hover:bg-slate-800 hover:text-white active:scale-95"
           >
             <ScrollText className="h-3.5 w-3.5 text-sky-400" />
-            <span className="hidden xs:inline sm:inline">Updates</span>
+            <span className="sm:hidden">Log</span>
+            <span className="hidden sm:inline">Updates</span>
           </button>
 
           <button
