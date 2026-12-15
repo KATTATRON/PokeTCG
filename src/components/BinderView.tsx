@@ -14,7 +14,7 @@ interface BinderViewProps {
   sets: SetConfig[];
   initialSetId?: string;
   collection: Record<string, number>;
-  onSelectCard: (card: Card) => void;
+  onSelectCard: (card: Card, ownedContext?: Card[]) => void;
   onSellAllDuplicates: () => void;
 }
 
@@ -105,6 +105,11 @@ export const BinderView: React.FC<BinderViewProps> = ({
       return true;
     });
   }, [activeSet.cards, activeSet.id, baseFilter, c30Filter, collection, search]);
+
+  const ownedFilteredCards = useMemo(
+    () => filteredCards.filter((c) => (collection[c.id] ?? 0) > 0),
+    [filteredCards, collection]
+  );
 
   const totalPages = Math.max(1, Math.ceil(filteredCards.length / CARDS_PER_PAGE));
   const safePage = Math.min(page, totalPages - 1);
@@ -394,7 +399,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                     <button
                       key={card.id}
                       type="button"
-                      onClick={() => onSelectCard(card)}
+                      onClick={() => onSelectCard(card, ownedFilteredCards)}
                       className={`group relative aspect-[2.5/3.5] w-full overflow-hidden rounded-xl transition hover:scale-[1.02] active:scale-95 ${getCardRingClass(
                         card,
                         isOwned

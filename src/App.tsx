@@ -41,6 +41,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
   const [activePack, setActivePack] = useState<ActivePackSession | null>(null);
   const [inspectingCard, setInspectingCard] = useState<Card | null>(null);
+  const [inspectOwnedList, setInspectOwnedList] = useState<Card[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -168,9 +169,49 @@ export function App() {
     });
 
     if (currentQty <= 1) {
-      setInspectingCard(null);
+      const remaining = inspectOwnedList.filter(
+        (c) => c.id !== card.id && (gameState.collection[c.id] ?? 0) > 0
+      );
+      if (remaining.length > 0) {
+        const oldIdx = inspectOwnedList.findIndex((c) => c.id === card.id);
+        const nextIdx = Math.min(Math.max(0, oldIdx), remaining.length - 1);
+        setInspectingCard(remaining[nextIdx]);
+        setInspectOwnedList(remaining);
+      } else {
+        setInspectingCard(null);
+        setInspectOwnedList([]);
+      }
     }
     showToast(`Sold ${card.name} for +$${card.sellValue.toLocaleString()}`);
+  };
+
+  const handleSellCardDuplicates = (card: Card) => {
+    const currentQty = gameState.collection[card.id] ?? 0;
+    if (currentQty <= 1) return;
+
+    const dupesToSell = currentQty - 1;
+    const earned = dupesToSell * card.sellValue;
+
+    setGameState((prev) => {
+      const qty = prev.collection[card.id] ?? 0;
+      if (qty <= 1) return prev;
+      return {
+        ...prev,
+        coins: prev.coins + (qty - 1) * card.sellValue,
+        collection: {
+          ...prev.collection,
+          [card.id]: 1,
+        },
+        stats: {
+          ...prev.stats,
+          totalCoinsEarned: prev.stats.totalCoinsEarned + (qty - 1) * card.sellValue,
+        },
+      };
+    });
+
+    showToast(
+      `Sold ${dupesToSell} duplicate ${card.name} for +$${earned.toLocaleString()}`
+    );
   };
 
   const handleSellAllDuplicates = () => {
@@ -266,7 +307,10 @@ export function App() {
           <BinderView
             sets={SETS}
             collection={gameState.collection}
-            onSelectCard={(card) => setInspectingCard(card)}
+            onSelectCard={(card, ownedContext) => {
+              setInspectingCard(card);
+              setInspectOwnedList(ownedContext ?? [card]);
+            }}
             onSellAllDuplicates={handleSellAllDuplicates}
           />
         )}
@@ -303,8 +347,17 @@ export function App() {
         <CardInspectModal
           card={inspectingCard}
           quantity={gameState.collection[inspectingCard.id] ?? 0}
-          onClose={() => setInspectingCard(null)}
+          ownedCards={inspectOwnedList.filter(
+            (c) => (gameState.collection[c.id] ?? 0) > 0 || c.id === inspectingCard.id
+          )}
+          soundEnabled={soundEnabled}
+          onSelectCard={(card) => setInspectingCard(card)}
+          onClose={() => {
+            setInspectingCard(null);
+            setInspectOwnedList([]);
+          }}
           onSellOne={handleSellOneCard}
+          onSellDuplicates={handleSellCardDuplicates}
         />
       )}
 
