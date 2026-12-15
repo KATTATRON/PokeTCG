@@ -15,12 +15,23 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.6',
+    date: 'Dec 15, 2026',
+    title: 'Free-Turn 3D Card Inspector, Official Card Back & Audio Fix',
+    items: [
+      'Added the official Pokémon TCG card back artwork across Pack Opening and Card Inspection.',
+      'Upgraded the Binder Card Inspector: freely drag to turn any card 360° around at your own pace, flip Front/Back, reset angle, browse Prev/Next owned cards, and Sell 1 or Sell Duplicates directly.',
+      '30th Celebration rebalance: slots updated (IR/Classic 3rd, Main Hit 4th, Pikachu Rare 5th), top-10 chase odds tuned, Illustration Rare odds set to 15%, and Pikachu #10 & #18 doubled in value ($120 each).',
+      'Fixed mobile sound dropping out after switching browser tabs or leaving and returning to the app.',
+    ],
+  },
+  {
     version: 'v1.5',
     date: 'Dec 15, 2026',
     title: '30th Celebration Expansion (191 All-Foil Cards)',
     items: [
       'Added Pokémon TCG: 30th Celebration (Set 30C) — $100 per pack, 5 all-foil cards with 1 guaranteed Pikachu Rare per pack.',
-      'Full 191-card set including 30 Pikachu Rares, 18 Illustration Rares, 10 SIRs, 2 Futuristic Rares, 30 Classic Collection reprints, and 3 hidden RGB Rare Mews ($25,000 each, 0.05%).',
+      'Full 191-card set including 30 Pikachu Rares, 18 Illustration Rares, 10 SIRs, 2 Futuristic Rares, 30 Classic Collection reprints, and 3 hidden RGB Rare Mews ($25,000 each).',
       'Added Shop Pack Selector carousel with Pull Rates & Chase Cards preview, plus dedicated 30th Celebration Binder & RGB Mew Vault.',
       'Your existing Base Set collection and balance are safely preserved.',
     ],

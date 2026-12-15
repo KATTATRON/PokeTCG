@@ -29,7 +29,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               Poké<span className="text-amber-400">Vault</span>
             </h1>
             <p className="text-[11px] font-medium text-slate-400 leading-tight">
-              Base Set Unlimited
+              Pack Simulator &amp; Binder
             </p>
           </div>
         </div>
@@ -42,10 +42,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             onClick={onOpenUpdateLog}
             aria-label="View update log"
             title="Update Log"
-            className="flex h-8 items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 text-[11px] font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white active:scale-95"
+            className="flex h-8 items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 text-[11px] font-bold text-slate-200 transition hover:bg-slate-800 hover:text-white active:scale-95"
           >
             <ScrollText className="h-3.5 w-3.5 text-sky-400" />
-            <span className="hidden sm:inline">Updates</span>
+            <span>Updates</span>
           </button>
 
           <button

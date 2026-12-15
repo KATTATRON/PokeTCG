@@ -4,9 +4,8 @@ import {
   ChevronRight,
   Coins,
   DollarSign,
-  RefreshCw,
+  RotateCcw,
   RotateCw,
-  Sparkles,
   X,
 } from 'lucide-react';
 import type { Card } from '../types/tcg';
@@ -56,10 +55,16 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   onSellOne,
   onSellDuplicates,
 }) => {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, glareX: 50, glareY: 50, active: false });
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [isSpinning, setIsSpinning] = useState(false);
-  const spinTimeoutRef = useRef<number | null>(null);
+  // Continuous free-turn rotation: drag freely around Y (0-360+) and gentle X tilt (-32 to +32 deg)
+  const [rotation, setRotation] = useState({ rx: 0, ry: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    startRx: number;
+    startRy: number;
+  } | null>(null);
 
   const setConfig = SETS_BY_ID[card.setId];
   const setTotal = setConfig?.totalCards ?? 102;
@@ -68,28 +73,27 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   const currentIndex = ownedCards.findIndex((c) => c.id === card.id);
   const hasPrev = ownedCards.length > 1 && currentIndex > 0;
-  const hasNext = ownedCards.length > 1 && currentIndex >= 0 && currentIndex < ownedCards.length - 1;
+  const hasNext =
+    ownedCards.length > 1 && currentIndex >= 0 && currentIndex < ownedCards.length - 1;
 
-  // Reset flip/spin/tilt whenever switching cards
+  // Compute normalized yaw in [0, 360) so we know whether Front or Back is facing the viewer
+  const normalizedRy = ((rotation.ry % 360) + 360) % 360;
+  const isShowingBack = normalizedRy > 90 && normalizedRy < 270;
+  const isRotatedFromDefault =
+    Math.abs(rotation.rx) > 0.5 || Math.abs(rotation.ry % 360) > 0.5;
+
+  // Dynamic specular glare position driven smoothly by current card angle
+  const glareX = 50 + Math.sin((rotation.ry * Math.PI) / 180) * 40;
+  const glareY = 50 - (rotation.rx / 32) * 35;
+
+  // Reset rotation whenever switching cards
   useEffect(() => {
-    setIsFlipped(false);
-    setIsSpinning(false);
-    setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 50, active: false });
-    if (spinTimeoutRef.current !== null) {
-      window.clearTimeout(spinTimeoutRef.current);
-      spinTimeoutRef.current = null;
-    }
+    setRotation({ rx: 0, ry: 0 });
+    setIsDragging(false);
+    dragStartRef.current = null;
   }, [card.id]);
 
-  useEffect(() => {
-    return () => {
-      if (spinTimeoutRef.current !== null) {
-        window.clearTimeout(spinTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  // Keyboard navigation (Left / Right / Flip with F or Space / Escape)
+  // Keyboard navigation (Left / Right / Escape)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -118,43 +122,56 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
     onSelectCard(ownedCards[currentIndex + 1]);
   };
 
-  const handleToggleFlip = () => {
+  const handleFlipFrontBack = () => {
     playCardSwipe(soundEnabled);
-    setIsFlipped((prev) => !prev);
+    setRotation((prev) => {
+      const currentTurns = Math.round(prev.ry / 360) * 360;
+      const targetRy = isShowingBack ? currentTurns : currentTurns + 180;
+      return { rx: 0, ry: targetRy };
+    });
   };
 
-  const handleTriggerSpin = () => {
-    if (spinTimeoutRef.current !== null) {
-      window.clearTimeout(spinTimeoutRef.current);
-    }
+  const handleResetAngle = () => {
     playCardSwipe(soundEnabled);
-    setIsSpinning(false);
-    window.requestAnimationFrame(() => {
-      setIsSpinning(true);
-      spinTimeoutRef.current = window.setTimeout(() => {
-        setIsSpinning(false);
-        spinTimeoutRef.current = null;
-      }, 1150);
-    });
+    setRotation({ rx: 0, ry: 0 });
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStartRef.current = {
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      startRx: rotation.rx,
+      startRy: rotation.ry,
+    };
+    setIsDragging(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const normX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const normY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const px = normX - 0.5;
-    const py = normY - 0.5;
-    setTilt({
-      rx: -py * 24,
-      ry: px * 24,
-      glareX: normX * 100,
-      glareY: normY * 100,
-      active: true,
-    });
+    const drag = dragStartRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+
+    // Gentle vertical tilt clamped to ±32° so it never flips wildly upside down,
+    // plus full 360° horizontal turn at a natural 1:1 pace
+    const nextRy = drag.startRy + dx * 0.9;
+    const nextRx = Math.max(-32, Math.min(32, drag.startRx - dy * 0.45));
+
+    setRotation({ rx: nextRx, ry: nextRy });
   };
 
-  const resetTilt = () =>
-    setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 50, active: false });
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartRef.current?.pointerId === e.pointerId) {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      dragStartRef.current = null;
+      setIsDragging(false);
+    }
+  };
 
   const isSpecialBadge =
     card.rarity === 'Rare Holo' ||
@@ -176,7 +193,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
         className="relative my-auto flex w-full max-w-md flex-col items-center rounded-3xl border border-slate-700/80 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 p-4 shadow-2xl sm:p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Bar: Counter + Close */}
+        {/* Top Bar: Set Badge, Counter & Close */}
         <div className="mb-2 flex w-full items-center justify-between">
           <div className="flex items-center gap-1.5">
             <span className="rounded-lg border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
@@ -211,7 +228,9 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                   ? 'bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500 text-slate-950'
                   : isSpecialBadge
                     ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/30'
-                    : card.rarity === 'Rare' || card.rarity === 'Illustration Rare' || card.rarity === 'Pikachu Rare'
+                    : card.rarity === 'Rare' ||
+                        card.rarity === 'Illustration Rare' ||
+                        card.rarity === 'Pikachu Rare'
                       ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/25'
                       : 'bg-slate-800 text-slate-300'
               }`}
@@ -235,7 +254,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
           </h3>
         </div>
 
-        {/* Interactive Stage: Prev Button + 3D Tilt Card + Next Button */}
+        {/* Interactive Stage: Prev Button + Free-Turn 3D Card + Next Button */}
         <div className="relative flex w-full items-center justify-center gap-2 sm:gap-3">
           <button
             type="button"
@@ -255,70 +274,54 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               )}`}
             />
 
-            {/* Interactive 3D Tilt + Flip Container */}
+            {/* Free-Turn 3D Container */}
             <div
-              className="perspective-1200 relative w-56 touch-none select-none sm:w-64"
-              onPointerDown={handlePointerMove}
+              className={`perspective-1200 relative w-56 touch-none select-none sm:w-64 ${
+                isDragging ? 'cursor-grabbing' : 'cursor-grab'
+              }`}
+              onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
-              onPointerUp={resetTilt}
-              onPointerCancel={resetTilt}
-              onPointerLeave={resetTilt}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
             >
               <div
-                className={`relative aspect-[2.5/3.5] w-full will-change-transform ${
-                  isSpinning
-                    ? card.rarity === 'RGB Rare'
-                      ? 'animate-rgb-reveal'
-                      : 'animate-holo-spin'
-                    : tilt.active
-                      ? 'transition-transform duration-75 ease-out'
-                      : 'transition-transform duration-300 ease-out'
+                className={`preserve-3d relative aspect-[2.5/3.5] w-full will-change-transform ${
+                  isDragging ? '' : 'transition-transform duration-300 ease-out'
                 }`}
-                style={
-                  isSpinning
-                    ? undefined
-                    : {
-                        transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                        transformStyle: 'preserve-3d',
-                      }
-                }
+                style={{
+                  transform: `rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg)`,
+                }}
               >
-                <div
-                  className={`preserve-3d relative h-full w-full transition-transform duration-500 ease-out ${
-                    isFlipped ? 'rotate-y-180' : 'rotate-y-0'
-                  }`}
-                >
-                  {/* Front Face */}
-                  <div className="backface-hidden absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20">
-                    <CardArtwork
-                      card={card}
-                      highRes
-                      interactiveHolo
-                      className="h-full w-full"
-                    />
-                    {/* Dynamic Specular Glare */}
-                    <div
-                      className="pointer-events-none absolute inset-0 transition-opacity duration-200"
-                      style={{
-                        opacity: tilt.active ? 0.5 : 0.14,
-                        background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 28%, transparent 62%)`,
-                        mixBlendMode: 'overlay',
-                      }}
-                    />
-                  </div>
+                {/* Front Face */}
+                <div className="backface-hidden absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20">
+                  <CardArtwork
+                    card={card}
+                    highRes
+                    interactiveHolo
+                    className="h-full w-full"
+                  />
+                  {/* Angle-Driven Specular Glare */}
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      opacity: isDragging || isRotatedFromDefault ? 0.42 : 0.14,
+                      background: `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 28%, transparent 62%)`,
+                      mixBlendMode: 'overlay',
+                    }}
+                  />
+                </div>
 
-                  {/* Back Face */}
-                  <div className="backface-hidden rotate-y-180 absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20">
-                    <CardBack className="h-full w-full" />
-                    <div
-                      className="pointer-events-none absolute inset-0 transition-opacity duration-200"
-                      style={{
-                        opacity: tilt.active ? 0.45 : 0.1,
-                        background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.4) 0%, transparent 60%)`,
-                        mixBlendMode: 'overlay',
-                      }}
-                    />
-                  </div>
+                {/* Back Face (Official Pokémon Card Back) */}
+                <div className="backface-hidden rotate-y-180 absolute inset-0 overflow-hidden rounded-xl shadow-[0_22px_45px_rgba(0,0,0,0.85)] ring-1 ring-white/20">
+                  <CardBack className="h-full w-full" />
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      opacity: isDragging || isRotatedFromDefault ? 0.35 : 0.1,
+                      background: `radial-gradient(circle at ${100 - glareX}% ${glareY}%, rgba(255,255,255,0.38) 0%, transparent 60%)`,
+                      mixBlendMode: 'overlay',
+                    }}
+                  />
                 </div>
               </div>
             </div>
@@ -339,33 +342,30 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
         <div className="mt-3 flex items-center justify-center gap-2">
           <button
             type="button"
-            onClick={handleToggleFlip}
+            onClick={handleFlipFrontBack}
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition active:scale-95 ${
-              isFlipped
+              isShowingBack
                 ? 'border-amber-400/60 bg-amber-400/15 text-amber-300'
                 : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700'
             }`}
           >
             <RotateCw className="h-3.5 w-3.5" />
-            {isFlipped ? 'Show Front' : 'Flip Card'}
+            {isShowingBack ? 'Show Front' : 'Flip Card'}
           </button>
 
           <button
             type="button"
-            onClick={handleTriggerSpin}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-sky-400/50 hover:bg-slate-700 active:scale-95"
+            onClick={handleResetAngle}
+            disabled={!isRotatedFromDefault}
+            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-sky-400/50 hover:bg-slate-700 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
           >
-            {isSpinning ? (
-              <RefreshCw className="h-3.5 w-3.5 animate-spin text-sky-300" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            )}
-            360° Spin
+            <RotateCcw className="h-3.5 w-3.5 text-sky-300" />
+            Reset Angle
           </button>
         </div>
 
         <p className="mt-2 text-center text-[11px] text-slate-400">
-          Drag over card for 3D tilt &amp; foil glare
+          Drag left/right to turn 360° &amp; inspect front or back at any angle
         </p>
 
         {/* Valuation & Sell Actions */}
