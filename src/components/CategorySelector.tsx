@@ -11,7 +11,7 @@ export interface VaultCategory {
 }
 
 export const VAULT_CATEGORIES: VaultCategory[] = [
-  { id: 'graded', label: 'Graded', available: false },
+  { id: 'graded', label: 'Graded', available: true },
   { id: 'base1', label: 'Base Set', available: true },
   { id: '30c', label: '30th Celebration', available: true },
   { id: 'jungle', label: 'Jungle', available: false },
@@ -22,12 +22,14 @@ interface CategorySelectorProps {
   activeCategory: VaultCategoryId;
   onSelect: (id: VaultCategoryId) => void;
   collection?: Record<string, number>;
+  gradedCount?: number;
 }
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
   activeCategory,
   onSelect,
   collection,
+  gradedCount,
 }) => {
   const getIcon = (id: VaultCategoryId) => {
     switch (id) {
@@ -86,6 +88,17 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
                 }`}
               >
                 {ownedCount}/{setObj.totalCards}
+              </span>
+            )}
+            {cat.id === 'graded' && typeof gradedCount === 'number' && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
+                  isActive
+                    ? 'bg-slate-950/15 text-slate-950'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {gradedCount}
               </span>
             )}
           </button>

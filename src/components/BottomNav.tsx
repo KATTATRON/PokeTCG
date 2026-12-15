@@ -1,18 +1,20 @@
 import React from 'react';
-import { BookOpen, ShoppingBag, BarChart3 } from 'lucide-react';
+import { BarChart3, BookOpen, ShieldCheck, ShoppingBag } from 'lucide-react';
 
-export type ActiveTab = 'shop' | 'binder' | 'stats';
+export type ActiveTab = 'shop' | 'binder' | 'grading' | 'stats';
 
 interface BottomNavProps {
   activeTab: ActiveTab;
   onChangeTab: (tab: ActiveTab) => void;
   hasFreePackOrStipend: boolean;
+  hasReadyGrading?: boolean;
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
   onChangeTab,
   hasFreePackOrStipend,
+  hasReadyGrading = false,
 }) => {
   const tabs: Array<{
     id: ActiveTab;
@@ -22,6 +24,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   }> = [
     { id: 'shop', label: 'Shop', icon: ShoppingBag, badge: hasFreePackOrStipend },
     { id: 'binder', label: 'Binder', icon: BookOpen },
+    { id: 'grading', label: 'Grading', icon: ShieldCheck, badge: hasReadyGrading },
     { id: 'stats', label: 'Stats', icon: BarChart3 },
   ];
 

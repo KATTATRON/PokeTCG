@@ -15,6 +15,17 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.7',
+    date: 'Dec 15, 2026',
+    title: 'PSA-Style Card Grading System & Slab Vault',
+    items: [
+      'Added a new Grading tab in the bottom navigation bar with a live notification badge whenever your graded return is ready.',
+      'Submit up to 30 cards ($30/card) across Base Set & 30th Celebration with real-time turnaround timers (5m, 7m 30s, 10m, 15m) that persist even when closed or locked.',
+      'Realistic weighted grading scale from Grade 1 to Grade 10 (Gem Mint 10 = 12% odds & 5x value, Grade 9 = 3.5x, Grade 8 = 2x, plus rare PSA 1 novelty badges!).',
+      'Added Graded Return Box unboxing reveals, 3D free-turn Slab Inspector, and My Slabs vault in both Grading and Binder tabs.',
+    ],
+  },
+  {
     version: 'v1.6',
     date: 'Dec 15, 2026',
     title: 'Free-Turn 3D Card Inspector, Official Card Back & Audio Fix',

@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { Award, DollarSign, Layers, PackageOpen, RotateCcw, Sparkles } from 'lucide-react';
-import type { CardRarity, GameState, SetConfig } from '../types/tcg';
-import { getCollectionTotalValue, getDuplicateSellInfo } from '../engine/storage';
+import { Award, DollarSign, Layers, PackageOpen, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import type { CardRarity, GameState, GradingScale, SetConfig } from '../types/tcg';
+import {
+  getCollectionTotalValue,
+  getDuplicateSellInfo,
+  getSlabsTotalValue,
+} from '../engine/storage';
+import { getGradeMeta } from '../engine/grading';
 import {
   CategoryComingSoon,
   CategorySelector,
@@ -55,7 +60,8 @@ export const StatsView: React.FC<StatsViewProps> = ({
     (sum, c) => sum + (gameState.collection[c.id] ?? 0),
     0
   );
-  const totalBinderValue = getCollectionTotalValue(gameState.collection);
+  const slabsVaultValue = getSlabsTotalValue(gameState.gradedSlabs);
+  const totalBinderValue = getCollectionTotalValue(gameState.collection) + slabsVaultValue;
   const setBinderValue = activeSet.cards.reduce(
     (sum, c) => sum + c.sellValue * (gameState.collection[c.id] ?? 0),
     0
@@ -69,6 +75,12 @@ export const StatsView: React.FC<StatsViewProps> = ({
     const owned = inSet.filter((c) => (gameState.collection[c.id] ?? 0) > 0).length;
     return { rarity, owned, total: inSet.length };
   });
+
+  const gradeDistribution = ([10, 9, 8, 7, 6, 5, 4, 3, 2, 1] as GradingScale[]).map((g) => ({
+    grade: g,
+    meta: getGradeMeta(g),
+    count: gameState.gradedSlabs.filter((s) => s.grade === g).length,
+  }));
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 pb-28 pt-4">
@@ -85,11 +97,89 @@ export const StatsView: React.FC<StatsViewProps> = ({
       <CategorySelector
         activeCategory={activeCategory}
         collection={gameState.collection}
+        gradedCount={gameState.gradedSlabs.length}
         onSelect={setActiveCategory}
       />
 
       {!selectedCategoryObj.available ? (
         <CategoryComingSoon category={selectedCategoryObj} context="stats" />
+      ) : activeCategory === 'graded' ? (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                <ShieldCheck className="h-4 w-4 text-amber-400" />
+                Active Slabs
+              </div>
+              <p className="mt-1 font-display text-2xl font-black text-white tabular-nums">
+                {gameState.gradedSlabs.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                <Sparkles className="h-4 w-4 text-red-400" />
+                Gem Mint 10s
+              </div>
+              <p className="mt-1 font-display text-2xl font-black text-amber-300 tabular-nums">
+                {gameState.stats.gemMintTensPulled}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                <Award className="h-4 w-4 text-sky-400" />
+                Cards Graded
+              </div>
+              <p className="mt-1 font-display text-2xl font-black text-sky-300 tabular-nums">
+                {gameState.stats.cardsGraded}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                <DollarSign className="h-4 w-4 text-emerald-400" />
+                Slab Vault
+              </div>
+              <p className="mt-1 font-display text-2xl font-black text-emerald-300 tabular-nums">
+                ${slabsVaultValue.toLocaleString()}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-2.5">
+            <h3 className="font-display text-sm font-extrabold text-white">
+              Slab Vault Grade Distribution
+            </h3>
+            {gradeDistribution.map(({ grade, meta, count }) => {
+              const pct =
+                gameState.gradedSlabs.length > 0
+                  ? Math.round((count / gameState.gradedSlabs.length) * 100)
+                  : 0;
+              return (
+                <div key={grade}>
+                  <div className="mb-1 flex justify-between text-xs">
+                    <span className={`font-bold ${meta.badgeTextClass}`}>
+                      {meta.label} ({meta.multiplier}x)
+                    </span>
+                    <span className="font-bold text-slate-400 tabular-nums">{count}</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        grade === 10
+                          ? 'bg-gradient-to-r from-red-500 to-amber-400'
+                          : grade >= 8
+                            ? 'bg-sky-400'
+                            : grade === 1
+                              ? 'bg-fuchsia-500'
+                              : 'bg-slate-500'
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : (
         <>
           {/* Key Metrics */}

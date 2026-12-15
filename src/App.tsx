@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { CARDS_BY_ID, SETS } from './data/sets';
 import { generatePack } from './engine/packGenerator';
 import {
+  createGradingSubmission,
+  gradeSubmissionCards,
+} from './engine/grading';
+import {
   STIPEND_AMOUNT,
   createInitialGameState,
   hasSeenLatestChangelog,
@@ -15,21 +19,36 @@ import {
   saveSoundEnabled,
   unlockAudio,
 } from './engine/sound';
-import type { Card, GameState, PulledCard, SetConfig } from './types/tcg';
+import type {
+  Card,
+  GameState,
+  GradedSlab,
+  GradingSubmission,
+  PulledCard,
+  SetConfig,
+} from './types/tcg';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
 import type { ActiveTab } from './components/BottomNav';
 import { ShopView } from './components/ShopView';
 import { BinderView } from './components/BinderView';
+import { GradingView } from './components/GradingView';
 import { StatsView } from './components/StatsView';
 import { PackOpeningModal } from './components/PackOpeningModal';
 import { CardInspectModal } from './components/CardInspectModal';
+import { SlabReturnModal } from './components/SlabReturnModal';
+import { SlabInspectModal } from './components/SlabInspectModal';
 import { UpdateLogModal } from './components/UpdateLogModal';
 
 interface ActivePackSession {
   set: SetConfig;
   pulls: PulledCard[];
   isGodPack: boolean;
+}
+
+interface ActiveSlabReturnSession {
+  submissionId: string;
+  slabs: GradedSlab[];
 }
 
 export function App() {
@@ -40,8 +59,13 @@ export function App() {
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
   const [activePack, setActivePack] = useState<ActivePackSession | null>(null);
+  const [activeSlabReturn, setActiveSlabReturn] =
+    useState<ActiveSlabReturnSession | null>(null);
   const [inspectingCard, setInspectingCard] = useState<Card | null>(null);
   const [inspectOwnedList, setInspectOwnedList] = useState<Card[]>([]);
+  const [inspectingSlab, setInspectingSlab] = useState<GradedSlab | null>(null);
+  const [inspectSlabsList, setInspectSlabsList] = useState<GradedSlab[]>([]);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -262,12 +286,155 @@ export function App() {
     showToast(`Claimed +$${STIPEND_AMOUNT} Trainer Stipend!`);
   };
 
+  useEffect(() => {
+    if (gameState.gradingSubmissions.length === 0) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') {
+        setNowMs(Date.now());
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [gameState.gradingSubmissions.length]);
+
+  const hasReadyGrading = gameState.gradingSubmissions.some(
+    (s) => nowMs >= s.completesAt
+  );
+
   const handleResetSave = () => {
     const fresh = createInitialGameState();
     setGameState(fresh);
     saveGameState(fresh);
     setActiveTab('shop');
     showToast('Save data reset! Your free Base Set pack is ready.');
+  };
+
+  const handleSubmitForGrading = (selectedCounts: Record<string, number>) => {
+    unlockAudio();
+    const cardsToGrade: Card[] = [];
+    for (const [cardId, count] of Object.entries(selectedCounts)) {
+      const owned = gameState.collection[cardId] ?? 0;
+      const card = CARDS_BY_ID[cardId];
+      if (!card || owned <= 0 || count <= 0) continue;
+      const qty = Math.min(count, owned);
+      for (let i = 0; i < qty; i++) {
+        cardsToGrade.push(card);
+      }
+    }
+
+    if (cardsToGrade.length === 0) return;
+    const submission = createGradingSubmission(cardsToGrade);
+    if (gameState.coins < submission.totalFee) {
+      showToast('Not enough balance for grading fee!');
+      return;
+    }
+
+    setGameState((prev) => {
+      const nextCollection = { ...prev.collection };
+      for (const item of submission.cards) {
+        const cur = nextCollection[item.cardId] ?? 0;
+        if (cur <= 1) {
+          delete nextCollection[item.cardId];
+        } else {
+          nextCollection[item.cardId] = cur - 1;
+        }
+      }
+      return {
+        ...prev,
+        coins: prev.coins - submission.totalFee,
+        collection: nextCollection,
+        gradingSubmissions: [submission, ...prev.gradingSubmissions],
+        stats: {
+          ...prev.stats,
+          totalCoinsSpent: prev.stats.totalCoinsSpent + submission.totalFee,
+        },
+      };
+    });
+
+    showToast(
+      `Submitted ${submission.cards.length} ${
+        submission.cards.length === 1 ? 'card' : 'cards'
+      } for grading!`
+    );
+  };
+
+  const handleOpenReturnBox = (submission: GradingSubmission) => {
+    unlockAudio();
+    const slabs = gradeSubmissionCards(submission, CARDS_BY_ID);
+    setActiveSlabReturn({
+      submissionId: submission.submissionId,
+      slabs,
+    });
+  };
+
+  const handleSlabReturnComplete = (
+    keptSlabs: GradedSlab[],
+    soldSlabs: GradedSlab[]
+  ) => {
+    if (!activeSlabReturn) return;
+    const earned = soldSlabs.reduce((sum, s) => sum + s.gradedValue, 0);
+    const totalProcessed = keptSlabs.length + soldSlabs.length;
+    const tensCount = [...keptSlabs, ...soldSlabs].filter((s) => s.grade === 10).length;
+
+    setGameState((prev) => ({
+      ...prev,
+      coins: prev.coins + earned,
+      gradingSubmissions: prev.gradingSubmissions.filter(
+        (s) => s.submissionId !== activeSlabReturn.submissionId
+      ),
+      gradedSlabs: [...keptSlabs, ...prev.gradedSlabs],
+      stats: {
+        ...prev.stats,
+        totalCoinsEarned: prev.stats.totalCoinsEarned + earned,
+        cardsGraded: prev.stats.cardsGraded + totalProcessed,
+        gemMintTensPulled: prev.stats.gemMintTensPulled + tensCount,
+      },
+    }));
+
+    setActiveSlabReturn(null);
+
+    if (keptSlabs.length > 0 && soldSlabs.length > 0) {
+      showToast(
+        `Vaulted ${keptSlabs.length} slabs • Sold ${soldSlabs.length} for +$${earned.toLocaleString()}`
+      );
+    } else if (soldSlabs.length > 0) {
+      showToast(`Sold all ${soldSlabs.length} slabs for +$${earned.toLocaleString()}!`);
+    } else {
+      showToast(`Added ${keptSlabs.length} graded slabs to your Vault!`);
+    }
+  };
+
+  const handleSellSlab = (slab: GradedSlab) => {
+    const card = CARDS_BY_ID[slab.cardId];
+    setGameState((prev) => ({
+      ...prev,
+      coins: prev.coins + slab.gradedValue,
+      gradedSlabs: prev.gradedSlabs.filter((s) => s.slabId !== slab.slabId),
+      stats: {
+        ...prev.stats,
+        totalCoinsEarned: prev.stats.totalCoinsEarned + slab.gradedValue,
+      },
+    }));
+
+    const remaining = inspectSlabsList.filter((s) => s.slabId !== slab.slabId);
+    if (remaining.length > 0) {
+      const oldIdx = inspectSlabsList.findIndex((s) => s.slabId === slab.slabId);
+      const nextIdx = Math.min(Math.max(0, oldIdx), remaining.length - 1);
+      setInspectingSlab(remaining[nextIdx]);
+      setInspectSlabsList(remaining);
+    } else {
+      setInspectingSlab(null);
+      setInspectSlabsList([]);
+    }
+
+    showToast(
+      `Sold Grade ${slab.grade} ${card?.name ?? 'Slab'} for +$${slab.gradedValue.toLocaleString()}`
+    );
   };
 
   return (
@@ -307,11 +474,33 @@ export function App() {
           <BinderView
             sets={SETS}
             collection={gameState.collection}
+            gradedSlabs={gameState.gradedSlabs}
+            cardsById={CARDS_BY_ID}
             onSelectCard={(card, ownedContext) => {
               setInspectingCard(card);
               setInspectOwnedList(ownedContext ?? [card]);
             }}
+            onInspectSlab={(slab, sortedList) => {
+              setInspectingSlab(slab);
+              setInspectSlabsList(sortedList);
+            }}
+            onGoToGrading={() => setActiveTab('grading')}
             onSellAllDuplicates={handleSellAllDuplicates}
+          />
+        )}
+
+        {activeTab === 'grading' && (
+          <GradingView
+            gameState={gameState}
+            sets={SETS}
+            cardsById={CARDS_BY_ID}
+            onSubmitForGrading={handleSubmitForGrading}
+            onOpenReturnBox={handleOpenReturnBox}
+            onInspectSlab={(slab, sortedList) => {
+              setInspectingSlab(slab);
+              setInspectSlabsList(sortedList);
+            }}
+            onGoToShop={() => setActiveTab('shop')}
           />
         )}
 
@@ -328,6 +517,7 @@ export function App() {
         activeTab={activeTab}
         onChangeTab={setActiveTab}
         hasFreePackOrStipend={hasFreePackOrStipend}
+        hasReadyGrading={hasReadyGrading}
       />
 
       {/* Pack Opening Fullscreen Modal */}
@@ -339,6 +529,16 @@ export function App() {
           ownedCollection={gameState.collection}
           soundEnabled={soundEnabled}
           onComplete={handlePackComplete}
+        />
+      )}
+
+      {/* Graded Return Unboxing Modal */}
+      {activeSlabReturn && (
+        <SlabReturnModal
+          slabs={activeSlabReturn.slabs}
+          cardsById={CARDS_BY_ID}
+          soundEnabled={soundEnabled}
+          onComplete={handleSlabReturnComplete}
         />
       )}
 
@@ -358,6 +558,22 @@ export function App() {
           }}
           onSellOne={handleSellOneCard}
           onSellDuplicates={handleSellCardDuplicates}
+        />
+      )}
+
+      {/* Graded Slab 3D Inspect Modal */}
+      {inspectingSlab && CARDS_BY_ID[inspectingSlab.cardId] && (
+        <SlabInspectModal
+          slab={inspectingSlab}
+          card={CARDS_BY_ID[inspectingSlab.cardId]}
+          slabsList={inspectSlabsList}
+          soundEnabled={soundEnabled}
+          onSelectSlab={(slab) => setInspectingSlab(slab)}
+          onClose={() => {
+            setInspectingSlab(null);
+            setInspectSlabsList([]);
+          }}
+          onSellSlab={handleSellSlab}
         />
       )}
 

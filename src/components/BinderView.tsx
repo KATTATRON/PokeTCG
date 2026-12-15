@@ -1,8 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, DollarSign, Search, Layers, Grid3X3, Sparkles } from 'lucide-react';
-import type { Card, SetConfig } from '../types/tcg';
+import {
+  ChevronLeft,
+  ChevronRight,
+  DollarSign,
+  Grid3X3,
+  Layers,
+  Search,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import type { Card, GradedSlab, SetConfig } from '../types/tcg';
 import { CardArtwork } from './CardArtwork';
-import { getDuplicateSellInfo } from '../engine/storage';
+import { GradedSlabCard } from './GradedSlabCard';
+import { getDuplicateSellInfo, getSlabsTotalValue } from '../engine/storage';
 import {
   CategoryComingSoon,
   CategorySelector,
@@ -14,7 +24,11 @@ interface BinderViewProps {
   sets: SetConfig[];
   initialSetId?: string;
   collection: Record<string, number>;
+  gradedSlabs: GradedSlab[];
+  cardsById: Record<string, Card>;
   onSelectCard: (card: Card, ownedContext?: Card[]) => void;
+  onInspectSlab: (slab: GradedSlab, sortedSlabs: GradedSlab[]) => void;
+  onGoToGrading: () => void;
   onSellAllDuplicates: () => void;
 }
 
@@ -27,7 +41,11 @@ export const BinderView: React.FC<BinderViewProps> = ({
   sets,
   initialSetId,
   collection,
+  gradedSlabs,
+  cardsById,
   onSelectCard,
+  onInspectSlab,
+  onGoToGrading,
   onSellAllDuplicates,
 }) => {
   const [activeCategory, setActiveCategory] = useState<VaultCategoryId>(
@@ -168,6 +186,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
       <CategorySelector
         activeCategory={activeCategory}
         collection={collection}
+        gradedCount={gradedSlabs.length}
         onSelect={(id) => {
           setActiveCategory(id);
           setPage(0);
@@ -177,6 +196,78 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
       {!selectedCategoryObj.available ? (
         <CategoryComingSoon category={selectedCategoryObj} context="binder" />
+      ) : activeCategory === 'graded' ? (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-lg">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="flex items-center gap-2 font-display text-lg font-black text-white">
+                  <ShieldCheck className="h-5 w-5 text-amber-400" />
+                  Graded Slab Vault
+                </h2>
+                <p className="text-xs text-slate-400">
+                  {gradedSlabs.length} {gradedSlabs.length === 1 ? 'slab' : 'slabs'} • Portfolio Value:{' '}
+                  <span className="font-bold text-emerald-300">
+                    ${getSlabsTotalValue(gradedSlabs).toLocaleString()}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onGoToGrading}
+                className="rounded-xl bg-amber-400 px-3.5 py-2 font-display text-xs font-black text-slate-950 shadow transition hover:bg-amber-300 active:scale-95"
+              >
+                Open Grading Lab
+              </button>
+            </div>
+          </div>
+
+          {gradedSlabs.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-800 bg-slate-900/50 px-6 py-14 text-center">
+              <ShieldCheck className="h-10 w-10 text-slate-600" />
+              <h3 className="mt-3 font-display text-base font-extrabold text-white">
+                No Graded Slabs Yet
+              </h3>
+              <p className="mt-1 max-w-xs text-xs text-slate-400">
+                Submit cards in the Grading Lab to encase them in PSA-style slabs and multiply their value up to 5x!
+              </p>
+              <button
+                type="button"
+                onClick={onGoToGrading}
+                className="mt-4 rounded-xl bg-amber-400 px-4 py-2 font-display text-xs font-black uppercase text-slate-950 shadow"
+              >
+                Submit Cards to Grade
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {[...gradedSlabs]
+                .sort((a, b) => b.gradedValue - a.gradedValue || b.grade - a.grade)
+                .map((slab, _, sorted) => {
+                  const card = cardsById[slab.cardId];
+                  if (!card) return null;
+                  return (
+                    <button
+                      key={slab.slabId}
+                      type="button"
+                      onClick={() => onInspectSlab(slab, sorted)}
+                      className="flex flex-col text-left transition hover:scale-[1.02] active:scale-95"
+                    >
+                      <GradedSlabCard slab={slab} card={card} compact interactiveHolo />
+                      <div className="mt-1.5 flex items-center justify-between px-1 text-xs">
+                        <span className="font-display font-black text-emerald-400">
+                          ${slab.gradedValue.toLocaleString()}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          Tap to inspect
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+            </div>
+          )}
+        </div>
       ) : (
         <>
           {/* Binder Header & Progress */}

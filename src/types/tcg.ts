@@ -81,6 +81,36 @@ export interface PulledCard {
   isBonusHit?: boolean;
 }
 
+export type GradingScale = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+export interface GradingSubmissionCard {
+  itemId: string;
+  cardId: string;
+  setId: string;
+}
+
+export interface GradingSubmission {
+  submissionId: string;
+  cards: GradingSubmissionCard[];
+  feePerCard: number;
+  totalFee: number;
+  tierLabel: string;
+  durationMs: number;
+  submittedAt: number;
+  completesAt: number;
+}
+
+export interface GradedSlab {
+  slabId: string;
+  certNumber: string;
+  cardId: string;
+  setId: string;
+  grade: GradingScale;
+  multiplier: number;
+  gradedValue: number;
+  gradedAt: number;
+}
+
 export interface PlayerStats {
   packsOpened: number;
   totalCardsPulled: number;
@@ -90,6 +120,8 @@ export interface PlayerStats {
   totalCoinsEarned: number;
   totalCoinsSpent: number;
   stipendsClaimed: number;
+  cardsGraded: number;
+  gemMintTensPulled: number;
 }
 
 export interface GameState {
@@ -98,4 +130,6 @@ export interface GameState {
   collection: Record<string, number>;
   stats: PlayerStats;
   lastStipendAt: number | null;
+  gradingSubmissions: GradingSubmission[];
+  gradedSlabs: GradedSlab[];
 }

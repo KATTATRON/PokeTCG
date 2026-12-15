@@ -6,7 +6,7 @@ const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.6';
+export const CURRENT_UPDATE_VERSION = 'v1.7';
 
 export const STIPEND_AMOUNT = 120;
 
@@ -29,8 +29,12 @@ export function createInitialGameState(): GameState {
       totalCoinsEarned: 0,
       totalCoinsSpent: 0,
       stipendsClaimed: 0,
+      cardsGraded: 0,
+      gemMintTensPulled: 0,
     },
     lastStipendAt: null,
+    gradingSubmissions: [],
+    gradedSlabs: [],
   };
 }
 
@@ -63,6 +67,10 @@ export function loadGameState(): GameState {
         ...(parsed.stats ?? {}),
       },
       lastStipendAt: parsed.lastStipendAt ?? null,
+      gradingSubmissions: Array.isArray(parsed.gradingSubmissions)
+        ? parsed.gradingSubmissions
+        : [],
+      gradedSlabs: Array.isArray(parsed.gradedSlabs) ? parsed.gradedSlabs : [],
     };
   } catch {
     return createInitialGameState();
@@ -102,6 +110,10 @@ export function getCollectionTotalValue(collection: Record<string, number>): num
     }
   }
   return total;
+}
+
+export function getSlabsTotalValue(slabs: GameState['gradedSlabs']): number {
+  return slabs.reduce((sum, slab) => sum + slab.gradedValue, 0);
 }
 
 export function getDuplicateSellInfo(collection: Record<string, number>): {
