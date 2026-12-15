@@ -9,7 +9,6 @@ interface PackOpeningModalProps {
   set: SetConfig;
   pulls: PulledCard[];
   isGodPack: boolean;
-  hasDoubleHit: boolean;
   ownedCollection: Record<string, number>;
   onComplete: (keptPulls: PulledCard[], soldPulls: PulledCard[]) => void;
 }
@@ -20,7 +19,6 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   set,
   pulls,
   isGodPack,
-  hasDoubleHit,
   ownedCollection,
   onComplete,
 }) => {
@@ -31,6 +29,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [card1FlipDone, setCard1FlipDone] = useState(false);
 
   // Card swipe gesture state
   const cardDragStartX = useRef<number | null>(null);
@@ -42,6 +41,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   const [selectedToSell, setSelectedToSell] = useState<Set<string>>(new Set());
 
   const currentPull = pulls[currentIndex];
+  const isHolo = currentPull?.card.rarity === 'Rare Holo';
 
   const triggerRip = () => {
     if (isTearing) return;
@@ -50,7 +50,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     setTimeout(() => {
       setStage('revealing');
       setIsTearing(false);
-    }, 450);
+    }, 420);
   };
 
   const handlePackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -83,6 +83,14 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     }
   }, [pulls]);
 
+  // Mark Card 1 flip transition complete so CardBack unmounts cleanly (prevents WebKit bleed-through)
+  useEffect(() => {
+    if (currentIndex === 0 && isFlipped && !card1FlipDone) {
+      const t = window.setTimeout(() => setCard1FlipDone(true), 520);
+      return () => window.clearTimeout(t);
+    }
+  }, [currentIndex, isFlipped, card1FlipDone]);
+
   // Fire confetti when revealing a Holo or Chase card
   useEffect(() => {
     if (stage === 'revealing' && isFlipped && currentPull) {
@@ -108,7 +116,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   const advanceToNextCard = (direction: -1 | 1 = -1) => {
     if (isSwipingOut) return;
     setIsSwipingOut(true);
-    setCardDragX(direction * 360);
+    setCardDragX(direction * 380);
 
     setTimeout(() => {
       setIsSwipingOut(false);
@@ -116,6 +124,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
       if (currentIndex < pulls.length - 1) {
         // Only Card 1 starts flipped over; Cards 2+ are already revealed for fast swiping
         setIsFlipped(true);
+        setCard1FlipDone(true);
         setCurrentIndex((i) => i + 1);
       } else {
         setStage('summary');
@@ -158,7 +167,6 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
     setCardDragX(0);
 
-    // Treat short touch/click as tap
     if (!cardDidDrag.current) {
       if (!isFlipped) {
         setIsFlipped(true);
@@ -227,7 +235,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#070b14]/98 backdrop-blur-xl">
       {/* Top Bar inside Modal */}
-      <div className="flex items-center justify-between px-4 py-3 pt-safe">
+      <div className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2">
           <span className="font-display text-sm font-extrabold text-white">
             {set.shortName}
@@ -235,11 +243,6 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
           {isGodPack && (
             <span className="rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
               GOD PACK!
-            </span>
-          )}
-          {!isGodPack && hasDoubleHit && stage !== 'ripping' && (
-            <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300 ring-1 ring-sky-400/40">
-              Double Hit!
             </span>
           )}
         </div>
@@ -257,13 +260,13 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
         )}
       </div>
 
-      {/* STAGE 1: RIP PACK */}
+      {/* STAGE 1: RIP PACK (Dead-centered) */}
       {stage === 'ripping' && (
         <div className="flex flex-1 flex-col items-center justify-center px-6 pb-10">
           <p className="mb-2 font-display text-lg font-extrabold text-amber-400">
             Ready to Rip!
           </p>
-          <p className="mb-6 text-center text-xs text-slate-400">
+          <p className="mb-6 max-w-xs text-center text-xs text-slate-400">
             Swipe across the top foil strip or tap the pack to tear it open
           </p>
 
@@ -273,20 +276,20 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
             onPointerMove={handlePackPointerMove}
             onPointerUp={handlePackPointerUp}
             onClick={triggerRip}
-            className={`relative cursor-pointer touch-none select-none ${
-              isTearing ? 'animate-pack-shake scale-105 opacity-0 transition-all duration-300' : ''
+            className={`relative mx-auto flex cursor-pointer touch-none select-none flex-col items-center justify-center ${
+              isTearing ? 'animate-pack-tear' : ''
             }`}
           >
             {/* Glowing aura */}
-            <div className="absolute -inset-6 rounded-full bg-amber-500/20 blur-3xl" />
+            <div className="pointer-events-none absolute inset-0 rounded-full bg-amber-500/20 blur-3xl" />
 
             {/* Tear strip indicator */}
-            <div className="relative z-20 mx-auto mb-1 flex h-8 w-52 items-center justify-center overflow-hidden rounded-t-xl border border-dashed border-amber-400/70 bg-amber-400/15 backdrop-blur-sm">
+            <div className="relative z-20 mx-auto mb-1.5 flex h-8 w-44 items-center justify-center overflow-hidden rounded-t-xl border border-dashed border-amber-400/75 bg-amber-400/15 backdrop-blur-sm sm:w-48">
               <div
-                className="absolute inset-y-0 left-0 bg-amber-400/40 transition-all duration-75"
+                className="absolute inset-y-0 left-0 bg-amber-400/45 transition-all duration-75"
                 style={{ width: `${tearProgress}%` }}
               />
-              <span className="relative z-10 font-display text-[11px] font-black uppercase tracking-widest text-amber-300">
+              <span className="relative z-10 font-display text-[10px] font-black uppercase tracking-widest text-amber-300">
                 ✂ Swipe or Tap to Tear
               </span>
             </div>
@@ -295,13 +298,13 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               src={set.packImage}
               alt={set.name}
               draggable={false}
-              className="relative z-10 h-72 w-auto object-contain drop-shadow-[0_22px_35px_rgba(0,0,0,0.85)] sm:h-80"
+              className="animate-pack-float relative z-10 mx-auto block h-72 w-auto object-contain drop-shadow-[0_22px_35px_rgba(0,0,0,0.85)] sm:h-80"
             />
           </div>
         </div>
       )}
 
-      {/* STAGE 2: CARD-BY-CARD REVEAL WITH SWIPE */}
+      {/* STAGE 2: CARD-BY-CARD REVEAL WITH SWIPE & HOLO SPIN */}
       {stage === 'revealing' && currentPull && (
         <div className="flex flex-1 flex-col items-center justify-between overflow-hidden px-4 pb-8 pt-2">
           {/* Progress Dots */}
@@ -313,7 +316,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
               {pulls.map((p, idx) => (
                 <span
                   key={p.pullId}
-                  className={`h-1.5 rounded-full transition-all ${
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx < currentIndex
                       ? 'w-2.5 bg-amber-400'
                       : idx === currentIndex
@@ -341,12 +344,13 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                       CHASE HOLO!
                     </span>
                   )}
-                  {currentPull.isBonusHit && (
-                    <span className="rounded-full bg-sky-400 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow">
-                      BONUS HIT!
-                    </span>
-                  )}
-                  <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                      isHolo
+                        ? 'border-amber-400/60 bg-amber-400/15 text-amber-300'
+                        : 'border-slate-700 bg-slate-800 text-emerald-300'
+                    }`}
+                  >
                     {currentPull.card.rarity} • ${currentPull.card.sellValue.toLocaleString()}
                   </span>
                 </>
@@ -378,35 +382,63 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                 transition:
                   cardDragStartX.current !== null && !isSwipingOut
                     ? 'none'
-                    : 'transform 0.2s ease-out, opacity 0.2s ease-out',
+                    : 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out',
               }}
               className="perspective-1200 relative aspect-[2.5/3.5] w-64 cursor-grab touch-none select-none focus:outline-none active:cursor-grabbing sm:w-72"
             >
-              <div
-                className={`preserve-3d relative h-full w-full transition-transform duration-500 ${
-                  isFlipped ? 'rotate-y-180' : 'hover:scale-[1.02]'
-                }`}
-              >
-                {/* Front (Unflipped Card Back) */}
-                <div className="backface-hidden absolute inset-0">
-                  <CardBack />
-                </div>
+              {/* Holo celebratory aura */}
+              {isFlipped && isHolo && (
+                <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-amber-400/25 blur-2xl" />
+              )}
 
-                {/* Back (Revealed Card) */}
-                <div className="backface-hidden rotate-y-180 absolute inset-0">
+              {currentIndex === 0 && !card1FlipDone ? (
+                <div
+                  className={`preserve-3d relative h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isFlipped ? 'rotate-y-180' : 'hover:scale-[1.02]'
+                  }`}
+                >
+                  {/* Front (Unflipped Card Back) */}
+                  <div className="backface-hidden rotate-y-0 absolute inset-0">
+                    <CardBack />
+                  </div>
+
+                  {/* Back (Revealed Card 1) */}
+                  <div className="backface-hidden rotate-y-180 absolute inset-0">
+                    <div className={`h-full w-full ${isFlipped && isHolo ? 'animate-holo-spin' : ''}`}>
+                      <CardArtwork
+                        key={currentPull.pullId}
+                        card={currentPull.card}
+                        highRes
+                        interactiveHolo
+                        className={`h-full w-full shadow-2xl ${
+                          isHolo
+                            ? 'ring-2 ring-amber-400/90 shadow-amber-500/35'
+                            : 'ring-1 ring-white/15'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* Cards 2-6 (and Card 1 after flip completes): CardBack unmounted completely so WebKit can never bleed through */
+                <div
+                  key={currentPull.pullId}
+                  className={`h-full w-full ${
+                    isHolo ? 'animate-holo-spin' : currentIndex > 0 ? 'animate-card-enter' : ''
+                  }`}
+                >
                   <CardArtwork
-                    key={currentPull.pullId}
                     card={currentPull.card}
                     highRes
                     interactiveHolo
                     className={`h-full w-full shadow-2xl ${
-                      currentPull.card.rarity === 'Rare Holo'
-                        ? 'ring-2 ring-amber-400/80 shadow-amber-500/25'
+                      isHolo
+                        ? 'ring-2 ring-amber-400/90 shadow-amber-500/35'
                         : 'ring-1 ring-white/15'
                     }`}
                   />
                 </div>
-              </div>
+              )}
             </div>
 
             <p className="mt-3 text-xs font-semibold text-slate-400">
@@ -463,7 +495,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
               {pulls.map((p) => {
                 const isSelected = selectedToSell.has(p.pullId);
-                const isHolo = p.card.rarity === 'Rare Holo';
+                const cardIsHolo = p.card.rarity === 'Rare Holo';
                 return (
                   <button
                     key={p.pullId}
@@ -472,7 +504,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     className={`animate-card-pop group relative flex flex-col overflow-hidden rounded-xl border text-left transition active:scale-95 ${
                       isSelected
                         ? 'border-emerald-400 bg-emerald-500/15 ring-2 ring-emerald-400'
-                        : isHolo
+                        : cardIsHolo
                           ? 'border-amber-400/50 bg-slate-900'
                           : 'border-slate-800 bg-slate-900/80'
                     }`}
@@ -480,7 +512,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     <div className="relative aspect-[2.5/3.5] w-full">
                       <CardArtwork
                         card={p.card}
-                        interactiveHolo={isHolo}
+                        interactiveHolo={cardIsHolo}
                         className="h-full w-full rounded-none"
                       />
 

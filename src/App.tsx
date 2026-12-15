@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CARDS_BY_ID, SETS } from './data/sets';
 import { generatePack } from './engine/packGenerator';
 import {
@@ -22,7 +22,6 @@ interface ActivePackSession {
   set: SetConfig;
   pulls: PulledCard[];
   isGodPack: boolean;
-  hasDoubleHit: boolean;
 }
 
 export function App() {
@@ -42,12 +41,6 @@ export function App() {
       setToast((prev) => (prev === msg ? null : prev));
     }, 3000);
   };
-
-  const baseSet = SETS[0];
-  const uniqueOwned = useMemo(
-    () => baseSet.cards.filter((c) => (gameState.collection[c.id] ?? 0) > 0).length,
-    [baseSet.cards, gameState.collection]
-  );
 
   const hasFreePackOrStipend =
     SETS.some((s) => s.alwaysFree) ||
@@ -85,7 +78,6 @@ export function App() {
       set,
       pulls: result.cards,
       isGodPack: result.isGodPack,
-      hasDoubleHit: result.hasDoubleHit,
     });
   };
 
@@ -209,11 +201,7 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-[#0b1120] text-slate-100">
-      <TopBar
-        coins={gameState.coins}
-        uniqueOwned={uniqueOwned}
-        totalCards={baseSet.totalCards}
-      />
+      <TopBar coins={gameState.coins} />
 
       {/* Toast Notification */}
       {toast && (
@@ -266,7 +254,6 @@ export function App() {
           set={activePack.set}
           pulls={activePack.pulls}
           isGodPack={activePack.isGodPack}
-          hasDoubleHit={activePack.hasDoubleHit}
           ownedCollection={gameState.collection}
           onComplete={handlePackComplete}
         />

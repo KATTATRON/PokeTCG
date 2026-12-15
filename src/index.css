@@ -33,21 +33,27 @@
 }
 
 .pt-safe {
-  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* 3D Card Flip */
+/* 3D Card Flip (Safari WebKit hardened) */
 .perspective-1200 {
   perspective: 1200px;
+  -webkit-perspective: 1200px;
 }
 
 .preserve-3d {
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
 }
 
 .backface-hidden {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-0 {
+  transform: rotateY(0deg);
 }
 
 .rotate-y-180 {
@@ -59,7 +65,7 @@
   background:
     radial-gradient(
       circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.48) 0%,
       rgba(255, 255, 255, 0.08) 38%,
       transparent 70%
     ),
@@ -111,10 +117,10 @@
 @keyframes packFloat {
   0%,
   100% {
-    transform: translateY(0px) rotate(-0.5deg);
+    transform: translateY(0px) rotate(-0.4deg);
   }
   50% {
-    transform: translateY(-6px) rotate(0.5deg);
+    transform: translateY(-6px) rotate(0.4deg);
   }
 }
 
@@ -122,22 +128,63 @@
   animation: packFloat 3.4s ease-in-out infinite;
 }
 
-@keyframes packShake {
-  0%, 100% { transform: translateX(0) rotate(0deg); }
-  20% { transform: translateX(-5px) rotate(-2deg); }
-  40% { transform: translateX(5px) rotate(2deg); }
-  60% { transform: translateX(-4px) rotate(-1.5deg); }
-  80% { transform: translateX(4px) rotate(1.5deg); }
+@keyframes packTearBurst {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  35% {
+    transform: scale(1.06) translateY(-4px);
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+  100% {
+    transform: scale(1.18) translateY(-16px);
+    opacity: 0;
+    filter: brightness(1.6);
+  }
 }
 
-.animate-pack-shake {
-  animation: packShake 0.4s ease-in-out;
+.animate-pack-tear {
+  animation: packTearBurst 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cardSlideEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(46px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-card-enter {
+  animation: cardSlideEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes holoSpin {
+  0% {
+    transform: perspective(1200px) rotateY(0deg) scale(0.92);
+  }
+  45% {
+    transform: perspective(1200px) rotateY(190deg) scale(1.06);
+  }
+  100% {
+    transform: perspective(1200px) rotateY(360deg) scale(1);
+  }
+}
+
+.animate-holo-spin {
+  animation: holoSpin 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes cardPopIn {
   0% {
     opacity: 0;
-    transform: scale(0.86) translateY(14px);
+    transform: scale(0.88) translateY(12px);
   }
   100% {
     opacity: 1;

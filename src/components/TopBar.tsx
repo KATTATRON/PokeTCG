@@ -1,13 +1,11 @@
 import React from 'react';
-import { DollarSign, Sparkles } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 
 interface TopBarProps {
   coins: number;
-  uniqueOwned: number;
-  totalCards: number;
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ coins, uniqueOwned, totalCards }) => {
+export const TopBar: React.FC<TopBarProps> = ({ coins }) => {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur-md pt-safe">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5">
@@ -28,19 +26,8 @@ export const TopBar: React.FC<TopBarProps> = ({ coins, uniqueOwned, totalCards }
           </div>
         </div>
 
-        {/* Status Pills */}
+        {/* Balance Pill */}
         <div className="flex items-center gap-2">
-          <div
-            className="flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-xs font-semibold text-slate-200"
-            title="Binder Completion"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-sky-400" />
-            <span>
-              {uniqueOwned}
-              <span className="text-slate-500">/{totalCards}</span>
-            </span>
-          </div>
-
           <div
             className="flex items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300 shadow-inner"
             title="Balance"
