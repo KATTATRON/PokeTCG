@@ -22,6 +22,7 @@ const UPDATE_ENTRIES: UpdateEntry[] = [
       'Complete any standard set (Base Set 102/102) to unlock a permanent +25% Money Boost on all card & slab sales!',
       'Complete 30th Celebration (all 191 cards including all 3 RGB Mews) to unlock a +50% Money Boost — stacks up to +75% total!',
       'Adjusted Hidden RGB Rare Mew odds to 0.05% (1 in 2,000 packs).',
+      'Graded Return unboxing now covers the grade at the top of each slab — press the ? seal at the top to peel and reveal your grade!',
     ],
   },
   {

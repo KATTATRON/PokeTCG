@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Award,
   Check,
   ChevronRight,
   DollarSign,
+  Eye,
   PackageCheck,
   ShieldCheck,
   Sparkles,
@@ -12,9 +13,8 @@ import {
 import type { Card, GradedSlab } from '../types/tcg';
 import { getGradeMeta } from '../engine/grading';
 import { playCardSwipe, playHitPull, playPackRip } from '../engine/sound';
-import { GradedSlabCard } from './GradedSlabCard';
-
 import { applyMoneyBoost } from '../engine/storage';
+import { GradedSlabCard } from './GradedSlabCard';
 
 interface SlabReturnModalProps {
   slabs: GradedSlab[];
@@ -36,17 +36,19 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
   const [stage, setStage] = useState<ReturnStage>('box');
   const [isOpeningBox, setIsOpeningBox] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [revealedSlabIds, setRevealedSlabIds] = useState<Set<string>>(() => new Set());
   const [selectedToSellIds, setSelectedToSellIds] = useState<Set<string>>(() => new Set());
   const dragStartX = useRef<number | null>(null);
 
   const currentSlab = slabs[currentIndex];
   const currentCard = currentSlab ? cardsById[currentSlab.cardId] : undefined;
   const currentMeta = currentSlab ? getGradeMeta(currentSlab.grade) : undefined;
+  const isCurrentGradeRevealed = Boolean(
+    currentSlab && revealedSlabIds.has(currentSlab.slabId)
+  );
 
-  // Trigger grade-tiered audio & confetti on each slab reveal
-  useEffect(() => {
-    if (stage !== 'reveal' || !currentSlab) return;
-    if (currentSlab.grade === 10) {
+  const triggerRevealEffects = (slab: GradedSlab) => {
+    if (slab.grade === 10) {
       playHitPull('chase', soundEnabled);
       confetti({
         particleCount: 110,
@@ -54,7 +56,7 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
         origin: { y: 0.55 },
         colors: ['#ef4444', '#fbbf24', '#ffffff', '#f59e0b'],
       });
-    } else if (currentSlab.grade === 9) {
+    } else if (slab.grade === 9) {
       playHitPull('holo', soundEnabled);
       confetti({
         particleCount: 50,
@@ -62,14 +64,14 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
         origin: { y: 0.6 },
         colors: ['#38bdf8', '#22d3ee', '#fbbf24'],
       });
-    } else if (currentSlab.grade === 8) {
+    } else if (slab.grade === 8) {
       playHitPull('rare', soundEnabled);
-    } else if (currentSlab.grade === 1) {
+    } else if (slab.grade === 1) {
       playHitPull('holo', soundEnabled);
     } else {
       playCardSwipe(soundEnabled);
     }
-  }, [stage, currentIndex, currentSlab, soundEnabled]);
+  };
 
   const handleOpenBox = () => {
     if (isOpeningBox) return;
@@ -77,12 +79,25 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
     setIsOpeningBox(true);
     window.setTimeout(() => {
       setIsOpeningBox(false);
-      setStage('reveal');
+      setRevealedSlabIds(new Set());
       setCurrentIndex(0);
+      setStage('reveal');
     }, 420);
   };
 
+  const handleRevealCurrentGrade = () => {
+    if (!currentSlab || isCurrentGradeRevealed) return;
+    setRevealedSlabIds((prev) => {
+      const next = new Set(prev);
+      next.add(currentSlab.slabId);
+      return next;
+    });
+    triggerRevealEffects(currentSlab);
+  };
+
   const handleNextSlab = () => {
+    if (!isCurrentGradeRevealed) return;
+    playCardSwipe(soundEnabled);
     if (currentIndex < slabs.length - 1) {
       setCurrentIndex((i) => i + 1);
     } else {
@@ -91,6 +106,7 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
   };
 
   const handleRevealAll = () => {
+    setRevealedSlabIds(new Set(slabs.map((s) => s.slabId)));
     const hasTen = slabs.some((s) => s.grade === 10);
     const hasNine = slabs.some((s) => s.grade === 9);
     if (hasTen) {
@@ -157,8 +173,8 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
             Your Graded Slabs Are Back!
           </h2>
           <p className="mt-1.5 max-w-xs text-xs text-slate-400">
-            Tap the sealed return box below to reveal your {slabs.length} freshly graded{' '}
-            {slabs.length === 1 ? 'slab' : 'slabs'}.
+            Tap the sealed return box below to inspect your {slabs.length}{' '}
+            {slabs.length === 1 ? 'slab' : 'slabs'} and reveal each hidden grade.
           </p>
 
           <button
@@ -185,7 +201,7 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
         </div>
       )}
 
-      {/* Stage 2: One-by-One Slab Reveal */}
+      {/* Stage 2: One-by-One Slab Reveal (Grade Covered Until Tapped!) */}
       {stage === 'reveal' && currentSlab && currentCard && currentMeta && (
         <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-between p-4 pb-6 pt-5">
           {/* Top Progress Bar */}
@@ -204,7 +220,7 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
             </button>
           </div>
 
-          {/* Center Revealed Slab */}
+          {/* Center Slab */}
           <div
             className="my-auto flex w-full flex-col items-center py-4"
             onPointerDown={(e) => {
@@ -214,28 +230,33 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
               if (dragStartX.current !== null) {
                 const dx = e.clientX - dragStartX.current;
                 dragStartX.current = null;
-                if (Math.abs(dx) > 40) {
+                if (isCurrentGradeRevealed && Math.abs(dx) > 40) {
                   handleNextSlab();
                 }
               }
             }}
           >
-            {/* Grade Callout */}
-            <div className="mb-3 flex flex-col items-center text-center">
-              {currentMeta.isGemMint && (
-                <span className="mb-1.5 inline-flex animate-bounce items-center gap-1 rounded-full bg-gradient-to-r from-red-500 via-amber-400 to-red-500 px-3 py-1 font-display text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg">
+            {/* Grade Callout (Hidden until tapped!) */}
+            <div className="mb-3 flex min-h-[32px] flex-col items-center justify-center text-center">
+              {!isCurrentGradeRevealed ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-400/10 px-3 py-1 font-display text-xs font-bold text-amber-300">
+                  <Eye className="h-3.5 w-3.5" />
+                  Press the ? grade at top to reveal
+                </span>
+              ) : currentMeta.isGemMint ? (
+                <span className="inline-flex animate-bounce items-center gap-1 rounded-full bg-gradient-to-r from-red-500 via-amber-400 to-red-500 px-3 py-1 font-display text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg">
                   <Sparkles className="h-3.5 w-3.5" />
                   GEM MINT 10! (5x VALUE)
                 </span>
-              )}
-              {currentMeta.isPsaOne && (
-                <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-fuchsia-600 px-3 py-1 font-display text-xs font-black uppercase tracking-wider text-white shadow-lg">
+              ) : currentMeta.isPsaOne ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-fuchsia-600 px-3 py-1 font-display text-xs font-black uppercase tracking-wider text-white shadow-lg">
                   <Award className="h-3.5 w-3.5" />
                   RARE PSA 1 COLLECTOR!
                 </span>
-              )}
-              {!currentMeta.isGemMint && !currentMeta.isPsaOne && (
-                <span className={`mb-1 font-display text-sm font-black ${currentMeta.badgeTextClass}`}>
+              ) : (
+                <span
+                  className={`font-display text-sm font-black ${currentMeta.badgeTextClass}`}
+                >
                   {currentMeta.label} • {currentMeta.multiplier}x Value
                 </span>
               )}
@@ -243,36 +264,52 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
 
             <div
               key={currentSlab.slabId}
-              className={`w-64 sm:w-72 ${
-                currentMeta.isGemMint ? 'animate-holo-spin' : 'animate-card-pop'
-              }`}
+              className="animate-card-pop w-64 sm:w-72"
             >
               <GradedSlabCard
                 slab={currentSlab}
                 card={currentCard}
                 highRes
                 interactiveHolo
+                gradeRevealed={isCurrentGradeRevealed}
+                onRevealGrade={handleRevealCurrentGrade}
               />
             </div>
 
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-4 py-2 text-xs">
               <span className="text-slate-400">
-                Raw: <strong className="text-slate-200">${currentCard.sellValue.toLocaleString()}</strong>
+                Raw:{' '}
+                <strong className="text-slate-200">
+                  ${currentCard.sellValue.toLocaleString()}
+                </strong>
               </span>
               <span className="text-slate-600">→</span>
-              <span className="font-display text-sm font-black text-emerald-400">
-                Graded: ${currentSlab.gradedValue.toLocaleString()}
-              </span>
+              {isCurrentGradeRevealed ? (
+                <span className="font-display text-sm font-black text-emerald-400">
+                  Graded: $
+                  {applyMoneyBoost(
+                    currentSlab.gradedValue,
+                    moneyMultiplier
+                  ).toLocaleString()}
+                </span>
+              ) : (
+                <span className="font-display text-sm font-black text-amber-300">
+                  Graded: ???
+                </span>
+              )}
             </div>
           </div>
 
           <button
             id="next-slab-reveal-btn"
             type="button"
+            disabled={!isCurrentGradeRevealed}
             onClick={handleNextSlab}
-            className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 py-3.5 font-display text-sm font-black uppercase tracking-wide text-slate-950 shadow-lg transition hover:brightness-105 active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 py-3.5 font-display text-sm font-black uppercase tracking-wide text-slate-950 shadow-lg transition hover:brightness-105 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-400 active:scale-[0.98]"
           >
-            {currentIndex < slabs.length - 1 ? (
+            {!isCurrentGradeRevealed ? (
+              'Tap ? Grade Above to Reveal'
+            ) : currentIndex < slabs.length - 1 ? (
               <>
                 Next Slab <ChevronRight className="h-4 w-4" />
               </>
@@ -291,7 +328,8 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
               Graded Return Summary
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              {slabs.length} slabs graded • {summaryStats.tens} Gem Mint 10s • Total Graded Value{' '}
+              {slabs.length} slabs graded • {summaryStats.tens} Gem Mint 10s • Total
+              Graded Value{' '}
               <span className="font-bold text-emerald-400">
                 ${summaryStats.totalGradedValue.toLocaleString()}
               </span>
@@ -307,6 +345,10 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
               const card = cardsById[slab.cardId];
               if (!card) return null;
               const isMarkedSell = selectedToSellIds.has(slab.slabId);
+              const boostedSlabVal = applyMoneyBoost(
+                slab.gradedValue,
+                moneyMultiplier
+              );
               return (
                 <button
                   key={slab.slabId}
@@ -316,10 +358,15 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
                     isMarkedSell ? 'opacity-65 ring-2 ring-emerald-400' : ''
                   }`}
                 >
-                  <GradedSlabCard slab={slab} card={card} compact interactiveHolo={false} />
+                  <GradedSlabCard
+                    slab={slab}
+                    card={card}
+                    compact
+                    interactiveHolo={false}
+                  />
                   <div className="mt-1.5 flex items-center justify-between px-1 text-[11px]">
                     <span className="font-display font-black text-emerald-400">
-                      ${slab.gradedValue.toLocaleString()}
+                      ${boostedSlabVal.toLocaleString()}
                     </span>
                     <span
                       className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
