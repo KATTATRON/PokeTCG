@@ -5,14 +5,13 @@
 // - playHitPull: celebratory chime scaled by hit tier (rare / holo / chase)
 //
 // Hardened for iOS Safari, iOS Standalone Web App, and Android Chrome across
-// switching apps, returning from background, and phone screen lock/unlock:
-// 1. Pre-encodes 16-bit PCM WAV data URIs into dedicated preloaded HTMLAudioElement pools
-//    (avoids URL.createObjectURL blob revocation & iOS InvalidStateError on currentTime = 0).
-// 2. Only treats touchend / click / keydown as WebKit user activations (never wastes
-//    recovery flags during touchstart / pointerdown / pointerup).
-// 3. Proactively disposes pre-background AudioContexts and verifies currentTime ticks
-//    after resume; plays immediately via preloaded HTMLAudioElement whenever Web Audio
-//    isn't verified ticking.
+// switching browser tabs, switching apps, and locking/unlocking the phone:
+// 1. Registered at startup via attachGlobalAudioUnlock() in main.tsx.
+// 2. Disposes stale pre-background AudioContexts on hidden/pagehide/freeze and
+//    recreates a fresh AudioContext cleanly on the next user interaction.
+// 3. Never stalls newly recreated AudioContexts behind a 110ms verification delay;
+//    schedules immediately when running or right as resume() resolves, with preloaded
+//    PCM WAV HTMLAudioElement fallback if Web Audio cannot resume.
 
 const SOUND_ENABLED_KEY = 'poketcg_sound_enabled';
 
@@ -20,7 +19,10 @@ type CueName = 'rip' | 'swipe' | 'rare' | 'holo' | 'chase';
 
 let audioCtx: AudioContext | null = null;
 let noiseBuffer: AudioBuffer | null = null;
+let activeResumePromise: Promise<void> | null = null;
 let audioVerifiedTicking = false;
+let audioTrustedFromGesture = false;
+let createdAfterForeground = false;
 let verifyTimerId: number | null = null;
 let needsAudioRecovery = false;
 let wasBackgrounded = false;
@@ -293,7 +295,9 @@ function closeStaleContext(): void {
     window.clearTimeout(verifyTimerId);
     verifyTimerId = null;
   }
+  activeResumePromise = null;
   audioVerifiedTicking = false;
+  audioTrustedFromGesture = false;
   if (!audioCtx) return;
   const stale = audioCtx;
   audioCtx = null;
@@ -322,6 +326,7 @@ function scheduleClockVerification(ctx: AudioContext): void {
       wasBackgrounded = false;
     } else {
       audioVerifiedTicking = false;
+      audioTrustedFromGesture = false;
       needsAudioRecovery = true;
     }
   }, 110);
@@ -334,11 +339,19 @@ function createFreshAudioContext(): AudioContext | null {
   configureAudioSession();
   const ctx = new AudioCtx();
   audioVerifiedTicking = false;
+  createdAfterForeground = true;
+  activeResumePromise = null;
   ctx.onstatechange = () => {
+    if (audioCtx !== ctx) return;
     const state = ctx.state as string;
     if (state === 'interrupted' || state === 'suspended' || state === 'closed') {
       audioVerifiedTicking = false;
+      audioTrustedFromGesture = false;
       needsAudioRecovery = true;
+      if (state === 'interrupted' || state === 'closed') {
+        wasBackgrounded = true;
+        createdAfterForeground = false;
+      }
     } else if (state === 'running') {
       scheduleClockVerification(ctx);
     }
@@ -353,11 +366,14 @@ function getAudioContext(recreateIfNeeded = false): AudioContext | null {
 
   if (audioCtx) {
     const state = audioCtx.state as string;
-    if (
+    const shouldDisposeStale =
       state === 'closed' ||
       state === 'interrupted' ||
-      (recreateIfNeeded && (wasBackgrounded || (needsAudioRecovery && !audioVerifiedTicking)))
-    ) {
+      (recreateIfNeeded &&
+        (!createdAfterForeground ||
+          wasBackgrounded ||
+          (needsAudioRecovery && !audioVerifiedTicking && state !== 'running')));
+    if (shouldDisposeStale) {
       closeStaleContext();
     }
   }
@@ -402,7 +418,6 @@ function playSilentBuffer(ctx: AudioContext): void {
 function primeHtmlAudioElements(): void {
   if (typeof Audio === 'undefined') return;
   try {
-    // Pre-build pooled cues right inside first user activation
     getPooledAudioElement('swipe');
     getPooledAudioElement('rip');
 
@@ -445,6 +460,35 @@ function primeHtmlAudioElements(): void {
   }
 }
 
+function ensureResumeStarted(ctx: AudioContext): Promise<void> {
+  if ((ctx.state as string) === 'running') {
+    return Promise.resolve();
+  }
+  if (activeResumePromise) {
+    return activeResumePromise;
+  }
+  try {
+    const p = ctx
+      .resume()
+      .then(() => {
+        if (audioCtx === ctx && (ctx.state as string) === 'running') {
+          playSilentBuffer(ctx);
+          scheduleClockVerification(ctx);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (activeResumePromise === p) {
+          activeResumePromise = null;
+        }
+      });
+    activeResumePromise = p;
+    return p;
+  } catch {
+    return Promise.resolve();
+  }
+}
+
 export function loadSoundEnabled(): boolean {
   try {
     const saved = localStorage.getItem(SOUND_ENABLED_KEY);
@@ -464,44 +508,38 @@ export function saveSoundEnabled(enabled: boolean): void {
 }
 
 /**
- * Unlock / recover audio inside WebKit-valid user activations (touchend / click / keydown).
- * Recreates dead/interrupted AudioContexts and re-primes HTMLAudioElement channels after app switch.
+ * Unlock / recover audio inside user activations (pointerdown / pointerup / touchend / click / keydown).
+ * Recreates dead/interrupted AudioContexts after tab or app switches and primes fallback audio channels.
  */
-export function unlockAudio(fromUserActivation = true): AudioContext | null {
+export function unlockAudio(
+  fromUserActivation = true,
+  primeFallbackMedia = true
+): AudioContext | null {
   configureAudioSession();
 
-  if (fromUserActivation && (!hitAudioUnlocked || needsAudioRecovery || wasBackgrounded)) {
+  if (
+    fromUserActivation &&
+    primeFallbackMedia &&
+    (!hitAudioUnlocked || needsAudioRecovery || wasBackgrounded)
+  ) {
     primeHtmlAudioElements();
   }
 
-  const shouldRecreate = fromUserActivation && (wasBackgrounded || needsAudioRecovery);
+  const shouldRecreate =
+    fromUserActivation && (wasBackgrounded || needsAudioRecovery);
   const ctx = getAudioContext(shouldRecreate);
   if (!ctx) return null;
 
   const state = ctx.state as string;
-  if (fromUserActivation && (state !== 'running' || !audioVerifiedTicking || needsAudioRecovery)) {
+  if (fromUserActivation) {
+    audioTrustedFromGesture = true;
+    wasBackgrounded = false;
     if (state !== 'running') {
-      try {
-        void ctx
-          .resume()
-          .then(() => {
-            if (audioCtx === ctx && (ctx.state as string) === 'running') {
-              playSilentBuffer(ctx);
-              scheduleClockVerification(ctx);
-            }
-          })
-          .catch(() => {});
-      } catch {
-        // Ignore resume errors
-      }
-    } else {
+      void ensureResumeStarted(ctx);
+    } else if (!audioVerifiedTicking || needsAudioRecovery) {
       playSilentBuffer(ctx);
       scheduleClockVerification(ctx);
     }
-  }
-
-  if (fromUserActivation) {
-    wasBackgrounded = false;
   }
 
   return ctx;
@@ -509,36 +547,59 @@ export function unlockAudio(fromUserActivation = true): AudioContext | null {
 
 /**
  * Attaches lifecycle and gesture listeners once so audio recovers reliably after
- * switching apps on mobile, switching browser tabs, or locking/reopening the screen.
+ * switching browser tabs, switching apps on mobile, or locking/reopening the screen.
  */
 export function attachGlobalAudioUnlock(): void {
   if (typeof window === 'undefined' || listenersAttached) return;
   listenersAttached = true;
 
-  const handleActivation = () => {
-    unlockAudio(true);
+  const handleLightActivation = () => {
+    unlockAudio(true, false);
+  };
+
+  const handleFullActivation = () => {
+    unlockAudio(true, true);
   };
 
   const markBackgroundedOrSwitched = () => {
     audioVerifiedTicking = false;
+    audioTrustedFromGesture = false;
+    createdAfterForeground = false;
     hitAudioUnlocked = false;
     needsAudioRecovery = true;
     wasBackgrounded = true;
-    // Proactively dispose pre-background AudioContext so next tap builds a clean CoreAudio graph
+    // Dispose pre-background AudioContext so next tap builds a fresh CoreAudio/AudioTrack graph
     closeStaleContext();
+  };
+
+  const handleSoftBlur = () => {
+    audioVerifiedTicking = false;
+    audioTrustedFromGesture = false;
+    createdAfterForeground = false;
+    needsAudioRecovery = true;
   };
 
   const handleForegroundReturn = () => {
     needsAudioRecovery = true;
     audioVerifiedTicking = false;
+    audioTrustedFromGesture = false;
+    createdAfterForeground = false;
     hitAudioUnlocked = false;
     configureAudioSession();
+    // On Android Chrome & Desktop, proactively attempt resume if a context exists
+    if (audioCtx && (audioCtx.state as string) === 'suspended') {
+      void ensureResumeStarted(audioCtx);
+    }
   };
 
-  // Only bind WebKit-valid user activation events (NOT touchstart/pointerdown/pointerup)
-  window.addEventListener('touchend', handleActivation, { passive: true, capture: true });
-  window.addEventListener('click', handleActivation, { passive: true, capture: true });
-  window.addEventListener('keydown', handleActivation, { passive: true, capture: true });
+  // Capture-phase listeners run BEFORE React handlers (covering taps, card drags, swipes, and key presses)
+  window.addEventListener('pointerdown', handleLightActivation, { passive: true, capture: true });
+  window.addEventListener('touchstart', handleLightActivation, { passive: true, capture: true });
+  window.addEventListener('pointerup', handleFullActivation, { passive: true, capture: true });
+  window.addEventListener('touchend', handleFullActivation, { passive: true, capture: true });
+  window.addEventListener('mousedown', handleFullActivation, { passive: true, capture: true });
+  window.addEventListener('click', handleFullActivation, { passive: true, capture: true });
+  window.addEventListener('keydown', handleFullActivation, { passive: true, capture: true });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
@@ -553,10 +614,7 @@ export function attachGlobalAudioUnlock(): void {
   window.addEventListener('pageshow', handleForegroundReturn);
   window.addEventListener('resume' as keyof WindowEventMap, handleForegroundReturn);
   window.addEventListener('focus', handleForegroundReturn);
-  window.addEventListener('blur', () => {
-    // Switching apps on iOS/Android often triggers blur before or instead of pagehide
-    markBackgroundedOrSwitched();
-  });
+  window.addEventListener('blur', handleSoftBlur);
 }
 
 function schedulePackRipWebAudio(ctx: AudioContext): void {
@@ -701,23 +759,56 @@ function scheduleHitPullWebAudio(
   }
 }
 
+function playCue(
+  cue: CueName,
+  fromUserActivation: boolean,
+  isDelayedEffect: boolean,
+  scheduleWebAudio: (ctx: AudioContext) => void
+): void {
+  const ctx = unlockAudio(fromUserActivation);
+  if (ctx) {
+    const state = ctx.state as string;
+    if (state === 'running' && (audioVerifiedTicking || audioTrustedFromGesture)) {
+      try {
+        scheduleWebAudio(ctx);
+        return;
+      } catch {
+        // Fallback below
+      }
+    } else if (state === 'suspended' && (fromUserActivation || audioTrustedFromGesture || activeResumePromise)) {
+      let played = false;
+      const fallbackTimer = window.setTimeout(() => {
+        if (!played) {
+          played = true;
+          playCueViaHtmlAudio(cue, isDelayedEffect);
+        }
+      }, 75);
+
+      void ensureResumeStarted(ctx).then(() => {
+        if (played) return;
+        if (audioCtx === ctx && (ctx.state as string) === 'running') {
+          window.clearTimeout(fallbackTimer);
+          played = true;
+          try {
+            scheduleWebAudio(ctx);
+          } catch {
+            playCueViaHtmlAudio(cue, isDelayedEffect);
+          }
+        }
+      });
+      return;
+    }
+  }
+
+  playCueViaHtmlAudio(cue, isDelayedEffect);
+}
+
 /**
  * Plays a realistic foil booster pack rip & metallic crinkle cue.
  */
 export function playPackRip(enabled = true): void {
   if (!enabled) return;
-  const ctx = unlockAudio(true);
-
-  if (ctx && (ctx.state as string) === 'running' && audioVerifiedTicking) {
-    try {
-      schedulePackRipWebAudio(ctx);
-      return;
-    } catch {
-      // Fallback below
-    }
-  }
-
-  playCueViaHtmlAudio('rip', false);
+  playCue('rip', true, false, schedulePackRipWebAudio);
 }
 
 /**
@@ -725,18 +816,10 @@ export function playPackRip(enabled = true): void {
  */
 export function playCardSwipe(enabled = true): void {
   if (!enabled) return;
-  const ctx = unlockAudio(true);
-
-  if (ctx && (ctx.state as string) === 'running' && audioVerifiedTicking) {
-    try {
-      scheduleCardSwipeWebAudio(ctx);
-      return;
-    } catch {
-      // Fallback below
-    }
-  }
-
-  playCueViaHtmlAudio('swipe', false);
+  const nowMs = Date.now();
+  if (nowMs - lastSwipePlayedAt < 45) return;
+  lastSwipePlayedAt = nowMs;
+  playCue('swipe', true, false, scheduleCardSwipeWebAudio);
 }
 
 /**
@@ -747,16 +830,5 @@ export function playHitPull(
   enabled = true
 ): void {
   if (!enabled) return;
-  const ctx = unlockAudio(false);
-
-  if (ctx && (ctx.state as string) === 'running' && audioVerifiedTicking) {
-    try {
-      scheduleHitPullWebAudio(ctx, tier);
-      return;
-    } catch {
-      // Fallback below
-    }
-  }
-
-  playCueViaHtmlAudio(tier, true);
+  playCue(tier, false, true, (ctx) => scheduleHitPullWebAudio(ctx, tier));
 }

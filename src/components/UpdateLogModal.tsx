@@ -22,6 +22,7 @@ const UPDATE_ENTRIES: UpdateEntry[] = [
       'Added dedicated Hit Card sub-sets inside Binder -> Graded for Base Set (16 Holos), Jungle (16 Holos), and 30th Celebration (61 Hits: IR, SIR, Classic Collection & RGB Mews — normal ex & non-hits go in Vault while hits still appear in Vault too).',
       'New Graded Hit Binder Money Boosts: Grade every hit 8+ for +10% Cash on Base Set or Jungle (+1% extra per Grade 10, up to +26% each), and +100% Cash on 30th Celebration (+1% per Grade 10 and +10% per RGB Mew 10, up to +188%)!',
       'Doubled card grading submission fee to $60 per card.',
+      'Fixed mobile sound dropping out when switching browser tabs or switching between apps (global visibility & AudioContext recovery wired at app startup).',
     ],
   },
   {
