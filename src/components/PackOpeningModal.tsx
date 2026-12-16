@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Check, ChevronRight, DollarSign, FastForward, RotateCw, Sparkles } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  DollarSign,
+  FastForward,
+  Repeat,
+  RotateCw,
+  Sparkles,
+  Square,
+} from 'lucide-react';
 import type { Card, PulledCard, SetConfig } from '../types/tcg';
 import { CardBack } from './CardBack';
 import { CardArtwork } from './CardArtwork';
@@ -21,6 +30,9 @@ interface PackOpeningModalProps {
   soundEnabled: boolean;
   moneyMultiplier?: number;
   userCoins?: number;
+  autoOpen?: boolean;
+  autoOpenIntervalMs?: number;
+  onStopAutoOpen?: () => void;
   onComplete: (
     keptPulls: PulledCard[],
     soldPulls: PulledCard[],
@@ -68,6 +80,9 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   soundEnabled,
   moneyMultiplier = 1,
   userCoins = 0,
+  autoOpen = false,
+  autoOpenIntervalMs = 8000,
+  onStopAutoOpen,
   onComplete,
 }) => {
   const modalRef = useRef<HTMLDivElement | null>(null);
@@ -88,6 +103,11 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
   // Set of pullIds selected to SELL in summary stage
   const [selectedToSell, setSelectedToSell] = useState<Set<string>>(new Set());
+
+  // Auto Open countdown tracking
+  const autoCycleEndRef = useRef<number>(Date.now() + autoOpenIntervalMs);
+  const [autoRemainingMs, setAutoRemainingMs] = useState<number>(autoOpenIntervalMs);
+  const autoCompletedRef = useRef(false);
 
   const currentPull = pulls[currentIndex];
   const isRgbRare = currentPull?.card.rarity === 'RGB Rare';
@@ -353,6 +373,52 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     return () => el.removeEventListener('touchmove', blockTouchScroll);
   }, [stage]);
 
+  // Auto Open: auto-rip -> reveal summary -> wait remainder of cycle -> Open Again (keep all) or stop if out of cash
+  useEffect(() => {
+    if (!autoOpen) return;
+
+    autoCycleEndRef.current = Date.now() + autoOpenIntervalMs;
+    setAutoRemainingMs(autoOpenIntervalMs);
+    autoCompletedRef.current = false;
+
+    const ripTimer = window.setTimeout(() => {
+      if (stage !== 'ripping') return;
+      unlockAudio();
+      playPackRip(soundEnabled);
+      setIsTearing(true);
+      setTearProgress(100);
+      window.setTimeout(() => {
+        setIsTearing(false);
+        handleRevealAll();
+      }, 420);
+    }, 160);
+
+    const intervalId = window.setInterval(() => {
+      if (autoCompletedRef.current) return;
+      const rem = Math.max(0, autoCycleEndRef.current - Date.now());
+      setAutoRemainingMs(rem);
+      if (rem <= 0) {
+        autoCompletedRef.current = true;
+        window.clearInterval(intervalId);
+        const isPackFree = Boolean(set.alwaysFree || set.packPrice === 0);
+        const canAffordNext = isPackFree || userCoins >= set.packPrice;
+        if (canAffordNext) {
+          onComplete(pulls, [], true);
+        } else {
+          onStopAutoOpen?.();
+          onComplete(pulls, [], false);
+        }
+      }
+    }, 100);
+
+    return () => {
+      window.clearTimeout(ripTimer);
+      window.clearInterval(intervalId);
+    };
+    // Intentionally scoped to autoOpen + pack mount; pulls/set are stable per packSessionId
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpen]);
+
   const getCardRing = (card: Card): string => {
     if (card.rarity === 'RGB Rare') {
       if (card.rgbChannel === 'R') return 'ring-2 ring-red-500 shadow-red-500/50';
@@ -379,6 +445,12 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
           <span className="font-display text-sm font-extrabold text-white">
             {set.shortName}
           </span>
+          {autoOpen && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-sky-300 ring-1 ring-sky-400/50">
+              <Repeat className="h-3 w-3 animate-spin" style={{ animationDuration: '3s' }} />
+              AUTO • {Math.round(autoOpenIntervalMs / 1000)}s
+            </span>
+          )}
           {isGodPack && (
             <span className="rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
               GOD PACK!
@@ -715,72 +787,114 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
           {/* Sticky Decision Bar */}
           <div className="border-t border-slate-800 bg-[#0b1120]/95 p-4 pb-safe">
-            <div className="mx-auto max-w-2xl space-y-2">
-              <div className="grid grid-cols-2 gap-2">
-                {duplicatePullIds.size > 0 && (
+            {autoOpen ? (
+              <div className="mx-auto max-w-2xl space-y-2.5">
+                {(() => {
+                  const isPackFree = Boolean(set.alwaysFree || set.packPrice === 0);
+                  const canAffordNext = isPackFree || userCoins >= set.packPrice;
+                  const pct = Math.max(
+                    0,
+                    Math.min(100, (autoRemainingMs / Math.max(1, autoOpenIntervalMs)) * 100)
+                  );
+                  return (
+                    <>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-sky-300">
+                          {canAffordNext
+                            ? 'Auto-keeping all cards • Opening next pack…'
+                            : 'Last affordable pack • Auto-keeping & stopping…'}
+                        </span>
+                        <span className="font-display font-black tabular-nums text-amber-300">
+                          {(autoRemainingMs / 1000).toFixed(1)}s
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400 transition-[width] duration-100"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <button
+                        id="stop-auto-open-btn"
+                        type="button"
+                        onClick={() => onStopAutoOpen?.()}
+                        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-400/50 bg-rose-500 px-4 py-3.5 font-display text-sm font-black uppercase tracking-wide text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-400 active:scale-[0.98]"
+                      >
+                        <Square className="h-4 w-4 fill-current" />
+                        Stop Auto Open
+                      </button>
+                    </>
+                  );
+                })()}
+              </div>
+            ) : (
+              <div className="mx-auto max-w-2xl space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  {duplicatePullIds.size > 0 && (
+                    <button
+                      id="sell-dupes-pack-btn"
+                      type="button"
+                      onClick={() => handleConfirmDecision(duplicatePullIds)}
+                      className="flex items-center justify-center gap-1 rounded-xl border border-sky-500/40 bg-sky-500/15 py-2.5 font-display text-xs font-bold text-sky-300 transition hover:bg-sky-500/25 active:scale-95"
+                    >
+                      <DollarSign className="h-3.5 w-3.5" />
+                      Sell Dupes (+${duplicateValue.toLocaleString()})
+                    </button>
+                  )}
+
                   <button
-                    id="sell-dupes-pack-btn"
+                    id="sell-all-pack-btn"
                     type="button"
-                    onClick={() => handleConfirmDecision(duplicatePullIds)}
-                    className="flex items-center justify-center gap-1 rounded-xl border border-sky-500/40 bg-sky-500/15 py-2.5 font-display text-xs font-bold text-sky-300 transition hover:bg-sky-500/25 active:scale-95"
+                    onClick={() =>
+                      handleConfirmDecision(new Set(pulls.map((p) => p.pullId)))
+                    }
+                    className={`flex items-center justify-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 py-2.5 font-display text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95 ${
+                      duplicatePullIds.size === 0 ? 'col-span-2' : ''
+                    }`}
                   >
                     <DollarSign className="h-3.5 w-3.5" />
-                    Sell Dupes (+${duplicateValue.toLocaleString()})
+                    Sell All (+${totalPackValue.toLocaleString()})
                   </button>
-                )}
+                </div>
 
-                <button
-                  id="sell-all-pack-btn"
-                  type="button"
-                  onClick={() =>
-                    handleConfirmDecision(new Set(pulls.map((p) => p.pullId)))
-                  }
-                  className={`flex items-center justify-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 py-2.5 font-display text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95 ${
-                    duplicatePullIds.size === 0 ? 'col-span-2' : ''
-                  }`}
-                >
-                  <DollarSign className="h-3.5 w-3.5" />
-                  Sell All (+${totalPackValue.toLocaleString()})
-                </button>
+                {(() => {
+                  const postBalance = userCoins + selectedSellValue;
+                  const isPackFree = Boolean(set.alwaysFree || set.packPrice === 0);
+                  const canOpenAgain = isPackFree || postBalance >= set.packPrice;
+                  const needed = Math.max(0, set.packPrice - postBalance);
+
+                  return (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        id="confirm-pack-decision-btn"
+                        type="button"
+                        onClick={() => handleConfirmDecision(selectedToSell, false)}
+                        className="flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 px-3 py-3.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-105 active:scale-[0.98]"
+                      >
+                        {selectedToSell.size === 0
+                          ? 'Keep All'
+                          : `Keep ${pulls.length - selectedToSell.size} & Sell ${selectedToSell.size}`}
+                      </button>
+
+                      <button
+                        id="open-again-pack-btn"
+                        type="button"
+                        disabled={!canOpenAgain}
+                        onClick={() => handleConfirmDecision(selectedToSell, true)}
+                        className="flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-3.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-105 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 active:scale-[0.98]"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                        {isPackFree
+                          ? 'Open Again'
+                          : canOpenAgain
+                            ? `Open Again ($${set.packPrice})`
+                            : `Need $${needed}`}
+                      </button>
+                    </div>
+                  );
+                })()}
               </div>
-
-              {(() => {
-                const postBalance = userCoins + selectedSellValue;
-                const isPackFree = Boolean(set.alwaysFree || set.packPrice === 0);
-                const canOpenAgain = isPackFree || postBalance >= set.packPrice;
-                const needed = Math.max(0, set.packPrice - postBalance);
-
-                return (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      id="confirm-pack-decision-btn"
-                      type="button"
-                      onClick={() => handleConfirmDecision(selectedToSell, false)}
-                      className="flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 px-3 py-3.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-105 active:scale-[0.98]"
-                    >
-                      {selectedToSell.size === 0
-                        ? 'Keep All'
-                        : `Keep ${pulls.length - selectedToSell.size} & Sell ${selectedToSell.size}`}
-                    </button>
-
-                    <button
-                      id="open-again-pack-btn"
-                      type="button"
-                      disabled={!canOpenAgain}
-                      onClick={() => handleConfirmDecision(selectedToSell, true)}
-                      className="flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-3.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-105 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 active:scale-[0.98]"
-                    >
-                      <RotateCw className="h-3.5 w-3.5" />
-                      {isPackFree
-                        ? 'Open Again'
-                        : canOpenAgain
-                          ? `Open Again ($${set.packPrice})`
-                          : `Need $${needed}`}
-                    </button>
-                  </div>
-                );
-              })()}
-            </div>
+            )}
           </div>
         </div>
       )}

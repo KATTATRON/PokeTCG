@@ -124,6 +124,8 @@ export interface PlayerStats {
   gemMintTensPulled: number;
 }
 
+export type AutoOpenSpeedTier = 0 | 1 | 2 | 3;
+
 export interface GameState {
   coins: number;
   freePacksAvailable: Record<string, boolean>;
@@ -132,4 +134,6 @@ export interface GameState {
   lastStipendAt: number | null;
   gradingSubmissions: GradingSubmission[];
   gradedSlabs: GradedSlab[];
+  autoOpenUnlocked: boolean;
+  autoOpenSpeedTier: AutoOpenSpeedTier;
 }

@@ -1,19 +1,26 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   DollarSign,
   Gift,
+  Lock,
+  Repeat,
   ShieldAlert,
   Sparkles,
   Trophy,
+  Zap,
 } from 'lucide-react';
 import type { GameState, SetConfig } from '../types/tcg';
 import {
+  AUTO_OPEN_TIERS,
+  AUTO_OPEN_UNLOCK_PRICE,
   STIPEND_AMOUNT,
+  getAutoOpenSeconds,
   getCollectionTotalValue,
   getSetCompletionBonusPct,
   isSoftLocked,
@@ -23,6 +30,9 @@ interface ShopViewProps {
   sets: SetConfig[];
   gameState: GameState;
   onOpenPack: (set: SetConfig) => void;
+  onStartAutoOpen: (set: SetConfig) => void;
+  onUnlockAutoOpen: () => void;
+  onUpgradeAutoOpen: () => void;
   onClaimStipend: () => void;
   onGoToBinder: (setId?: string) => void;
 }
@@ -31,6 +41,9 @@ export const ShopView: React.FC<ShopViewProps> = ({
   sets,
   gameState,
   onOpenPack,
+  onStartAutoOpen,
+  onUnlockAutoOpen,
+  onUpgradeAutoOpen,
   onClaimStipend,
   onGoToBinder,
 }) => {
@@ -41,6 +54,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
   const selectedSet = sets[selectedIndex] ?? sets[0];
   const softLocked = isSoftLocked(gameState);
   const collectionValue = getCollectionTotalValue(gameState.collection);
+  const autoOpenSeconds = getAutoOpenSeconds(gameState.autoOpenSpeedTier);
 
   const isFree = Boolean(
     selectedSet.alwaysFree ||
@@ -276,6 +290,39 @@ export const ShopView: React.FC<ShopViewProps> = ({
                     : `Need $${selectedSet.packPrice - gameState.coins} More`}
               </button>
 
+              {gameState.autoOpenUnlocked ? (
+                <button
+                  id={`auto-open-pack-${selectedSet.id}`}
+                  type="button"
+                  disabled={!canAfford}
+                  onClick={() => onStartAutoOpen(selectedSet)}
+                  className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 font-display text-xs font-black uppercase tracking-wide transition active:scale-[0.97] ${
+                    canAfford
+                      ? 'border-sky-400/50 bg-sky-500/15 text-sky-300 shadow-md shadow-sky-500/10 hover:bg-sky-500/25'
+                      : 'cursor-not-allowed border-slate-800 bg-slate-900/60 text-slate-500'
+                  }`}
+                >
+                  <Repeat className="h-3.5 w-3.5" />
+                  {canAfford
+                    ? `Auto Open ${selectedSet.shortName} (${autoOpenSeconds}s)`
+                    : `Auto Open • Need $${selectedSet.packPrice - gameState.coins} More`}
+                </button>
+              ) : (
+                <button
+                  id="locked-auto-open-hint"
+                  type="button"
+                  onClick={() => {
+                    document
+                      .getElementById('auto-open-shop-card')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-[11px] font-bold text-slate-400 transition hover:border-slate-700 hover:text-slate-200"
+                >
+                  <Lock className="h-3 w-3 text-amber-400" />
+                  Auto Open Locked • Unlock for ${AUTO_OPEN_UNLOCK_PRICE.toLocaleString()} below
+                </button>
+              )}
+
               {!canAfford && (
                 <div className="flex flex-col gap-1.5 sm:flex-row">
                   <button
@@ -363,6 +410,155 @@ export const ShopView: React.FC<ShopViewProps> = ({
             )}
           </div>
         )}
+      </div>
+
+      {/* Auto Pack Opener & Speed Upgrades Shop Card */}
+      <div
+        id="auto-open-shop-card"
+        className="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-[#0f172a] to-[#0b1120] p-5 shadow-xl"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                gameState.autoOpenUnlocked
+                  ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/40'
+                  : 'bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/35'
+              }`}
+            >
+              <Zap className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-display text-base font-black text-white">
+                  Auto Pack Opener
+                </h3>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                    gameState.autoOpenUnlocked
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {gameState.autoOpenUnlocked
+                    ? `Active • ${autoOpenSeconds}s / Pack`
+                    : 'One-Time Unlock'}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                Automatically rips packs, reveals all cards, and presses Open Again (keeping every card) until you tap Stop Auto Open or run out of money.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Speed Tiers Breakdown */}
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {AUTO_OPEN_TIERS.map((t) => {
+            const unlockedTier =
+              gameState.autoOpenUnlocked && gameState.autoOpenSpeedTier >= t.tier;
+            const isCurrent =
+              gameState.autoOpenUnlocked && gameState.autoOpenSpeedTier === t.tier;
+            const costLabel =
+              t.tier === 0
+                ? 'Base ($50k unlock)'
+                : t.tier === 1
+                  ? 'Tier 1 ($25k)'
+                  : t.tier === 2
+                    ? 'Tier 2 ($50k)'
+                    : 'Tier 3 ($75k)';
+            return (
+              <div
+                key={t.tier}
+                className={`rounded-xl border px-3 py-2 text-xs ${
+                  isCurrent
+                    ? 'border-sky-400/70 bg-sky-500/15 text-white'
+                    : unlockedTier
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                      : 'border-slate-800 bg-slate-950/60 text-slate-400'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-display font-black">{t.seconds}s / Pack</span>
+                  {unlockedTier && (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  )}
+                </div>
+                <p className="mt-0.5 text-[10px] font-semibold opacity-80">
+                  {costLabel}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Purchase or Upgrade CTA */}
+        <div className="mt-4">
+          {!gameState.autoOpenUnlocked ? (
+            <button
+              id="buy-auto-open-btn"
+              type="button"
+              disabled={gameState.coins < AUTO_OPEN_UNLOCK_PRICE}
+              onClick={onUnlockAutoOpen}
+              className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
+                gameState.coins >= AUTO_OPEN_UNLOCK_PRICE
+                  ? 'bg-gradient-to-r from-sky-400 via-cyan-400 to-sky-500 text-slate-950 shadow-sky-500/25 hover:brightness-105'
+                  : 'cursor-not-allowed border border-slate-700 bg-slate-800/70 text-slate-500 shadow-none'
+              }`}
+            >
+              <Zap className="h-4 w-4" />
+              {gameState.coins >= AUTO_OPEN_UNLOCK_PRICE
+                ? `Unlock Auto Open • $${AUTO_OPEN_UNLOCK_PRICE.toLocaleString()}`
+                : `Unlock Auto Open • Need $${(
+                    AUTO_OPEN_UNLOCK_PRICE - gameState.coins
+                  ).toLocaleString()} More`}
+            </button>
+          ) : (
+            (() => {
+              const currentMeta = AUTO_OPEN_TIERS.find(
+                (t) => t.tier === gameState.autoOpenSpeedTier
+              );
+              const nextMeta = AUTO_OPEN_TIERS.find(
+                (t) => t.tier === gameState.autoOpenSpeedTier + 1
+              );
+              const upgradeCost = currentMeta?.upgradeCost ?? null;
+
+              if (!nextMeta || upgradeCost === null) {
+                return (
+                  <div
+                    id="auto-open-maxed-badge"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-5 py-3 font-display text-xs font-black uppercase tracking-wide text-emerald-300"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Max Speed Unlocked • {autoOpenSeconds}s per Pack
+                  </div>
+                );
+              }
+
+              const canUpgrade = gameState.coins >= upgradeCost;
+              return (
+                <button
+                  id="upgrade-auto-open-btn"
+                  type="button"
+                  disabled={!canUpgrade}
+                  onClick={onUpgradeAutoOpen}
+                  className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
+                    canUpgrade
+                      ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 shadow-amber-500/25 hover:brightness-105'
+                      : 'cursor-not-allowed border border-slate-700 bg-slate-800/70 text-slate-500 shadow-none'
+                  }`}
+                >
+                  <Zap className="h-4 w-4" />
+                  {canUpgrade
+                    ? `Upgrade Speed to ${nextMeta.seconds}s • $${upgradeCost.toLocaleString()}`
+                    : `Upgrade to ${nextMeta.seconds}s • Need $${(
+                        upgradeCost - gameState.coins
+                      ).toLocaleString()} More`}
+                </button>
+              );
+            })()
+          )}
+        </div>
       </div>
     </div>
   );

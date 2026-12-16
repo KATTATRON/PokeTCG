@@ -6,9 +6,27 @@ const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.11';
+export const CURRENT_UPDATE_VERSION = 'v1.12';
 
 export const STIPEND_AMOUNT = 120;
+
+export const AUTO_OPEN_UNLOCK_PRICE = 50000;
+export const AUTO_OPEN_TIERS: Array<{
+  tier: 0 | 1 | 2 | 3;
+  seconds: number;
+  upgradeCost: number | null;
+  label: string;
+}> = [
+  { tier: 0, seconds: 8, upgradeCost: 25000, label: 'Base (8s)' },
+  { tier: 1, seconds: 7, upgradeCost: 50000, label: 'Tier 1 (7s)' },
+  { tier: 2, seconds: 6, upgradeCost: 75000, label: 'Tier 2 (6s)' },
+  { tier: 3, seconds: 5, upgradeCost: null, label: 'Max (5s)' },
+];
+
+export function getAutoOpenSeconds(tier: number): number {
+  const found = AUTO_OPEN_TIERS.find((t) => t.tier === tier);
+  return found ? found.seconds : 8;
+}
 
 export function createInitialGameState(): GameState {
   const freePacksAvailable: Record<string, boolean> = {};
@@ -35,6 +53,8 @@ export function createInitialGameState(): GameState {
     lastStipendAt: null,
     gradingSubmissions: [],
     gradedSlabs: [],
+    autoOpenUnlocked: false,
+    autoOpenSpeedTier: 0,
   };
 }
 
@@ -54,6 +74,8 @@ export function loadGameState(): GameState {
     if (!raw) return createInitialGameState();
     const parsed = JSON.parse(raw) as Partial<GameState>;
     const initial = createInitialGameState();
+    const rawTier = typeof parsed.autoOpenSpeedTier === 'number' ? parsed.autoOpenSpeedTier : 0;
+    const clampedTier = Math.max(0, Math.min(3, Math.floor(rawTier))) as 0 | 1 | 2 | 3;
 
     return {
       coins: typeof parsed.coins === 'number' ? Math.max(0, parsed.coins) : initial.coins,
@@ -71,6 +93,8 @@ export function loadGameState(): GameState {
         ? parsed.gradingSubmissions
         : [],
       gradedSlabs: Array.isArray(parsed.gradedSlabs) ? parsed.gradedSlabs : [],
+      autoOpenUnlocked: Boolean(parsed.autoOpenUnlocked),
+      autoOpenSpeedTier: clampedTier,
     };
   } catch {
     return createInitialGameState();

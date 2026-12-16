@@ -7,9 +7,12 @@ import {
   gradeSubmissionCards,
 } from './engine/grading';
 import {
+  AUTO_OPEN_TIERS,
+  AUTO_OPEN_UNLOCK_PRICE,
   STIPEND_AMOUNT,
   applyMoneyBoost,
   createInitialGameState,
+  getAutoOpenSeconds,
   getGradedHitCardsForSet,
   getMoneyBoostInfo,
   hasSeenLatestChangelog,
@@ -24,6 +27,7 @@ import {
   unlockAudio,
 } from './engine/sound';
 import type {
+  AutoOpenSpeedTier,
   Card,
   GameState,
   GradedSlab,
@@ -66,6 +70,7 @@ export function App() {
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
   const [activePack, setActivePack] = useState<ActivePackSession | null>(null);
+  const [autoOpenActive, setAutoOpenActive] = useState(false);
   const [activeSlabReturn, setActiveSlabReturn] =
     useState<ActiveSlabReturnSession | null>(null);
   const [inspectingCard, setInspectingCard] = useState<Card | null>(null);
@@ -205,6 +210,7 @@ export function App() {
 
   const handleOpenPack = (set: SetConfig) => {
     unlockAudio();
+    setAutoOpenActive(false);
     const session = launchPack(
       set,
       gameState.coins,
@@ -216,6 +222,60 @@ export function App() {
     }
   };
 
+  const handleStartAutoOpen = (set: SetConfig) => {
+    if (!gameState.autoOpenUnlocked) return;
+    unlockAudio();
+    const session = launchPack(
+      set,
+      gameState.coins,
+      gameState.collection,
+      gameState.freePacksAvailable
+    );
+    if (session) {
+      setAutoOpenActive(true);
+      setActivePack(session);
+    }
+  };
+
+  const handleUnlockAutoOpen = () => {
+    unlockAudio();
+    if (gameState.autoOpenUnlocked || gameState.coins < AUTO_OPEN_UNLOCK_PRICE) return;
+    setGameState((prev) => ({
+      ...prev,
+      coins: prev.coins - AUTO_OPEN_UNLOCK_PRICE,
+      autoOpenUnlocked: true,
+      autoOpenSpeedTier: 0,
+      stats: {
+        ...prev.stats,
+        totalCoinsSpent: prev.stats.totalCoinsSpent + AUTO_OPEN_UNLOCK_PRICE,
+      },
+    }));
+    showToast('Auto Pack Opener unlocked (8s / pack)!');
+  };
+
+  const handleUpgradeAutoOpen = () => {
+    unlockAudio();
+    if (!gameState.autoOpenUnlocked || gameState.autoOpenSpeedTier >= 3) return;
+    const curTierMeta = AUTO_OPEN_TIERS.find(
+      (t) => t.tier === gameState.autoOpenSpeedTier
+    );
+    const nextTier = (gameState.autoOpenSpeedTier + 1) as AutoOpenSpeedTier;
+    const nextTierMeta = AUTO_OPEN_TIERS.find((t) => t.tier === nextTier);
+    const cost = curTierMeta?.upgradeCost ?? null;
+    if (!nextTierMeta || cost === null || gameState.coins < cost) return;
+
+    setGameState((prev) => ({
+      ...prev,
+      coins: prev.coins - cost,
+      autoOpenSpeedTier: nextTier,
+      stats: {
+        ...prev.stats,
+        totalCoinsSpent: prev.stats.totalCoinsSpent + cost,
+      },
+    }));
+    showToast(`Auto Open upgraded to ${nextTierMeta.seconds}s / pack!`);
+  };
+
   const moneyBoost = getMoneyBoostInfo(gameState.collection, gameState.gradedSlabs);
 
   const handlePackComplete = (
@@ -223,6 +283,7 @@ export function App() {
     soldPulls: PulledCard[],
     openAgain = false
   ) => {
+    const wasAuto = autoOpenActive;
     const nextCollectionCheck = { ...gameState.collection };
     for (const p of keptPulls) {
       nextCollectionCheck[p.card.id] = (nextCollectionCheck[p.card.id] ?? 0) + 1;
@@ -272,9 +333,14 @@ export function App() {
       }
     }
 
+    setAutoOpenActive(false);
     setActivePack(null);
 
-    if (newlyCompletedSet) {
+    if (wasAuto && !openAgain) {
+      showToast(`Auto Open stopped — out of cash! Kept ${keptPulls.length} cards.`);
+    } else if (wasAuto && openAgain) {
+      showToast(`Auto Open stopped — out of cash! Kept ${keptPulls.length} cards.`);
+    } else if (newlyCompletedSet) {
       showToast(
         `Set Complete! +${postKeepBoost.bonusPct}% Money Boost Active!`
       );
@@ -714,6 +780,9 @@ export function App() {
             sets={SETS}
             gameState={gameState}
             onOpenPack={handleOpenPack}
+            onStartAutoOpen={handleStartAutoOpen}
+            onUnlockAutoOpen={handleUnlockAutoOpen}
+            onUpgradeAutoOpen={handleUpgradeAutoOpen}
             onClaimStipend={handleClaimStipend}
             onGoToBinder={() => setActiveTab('binder')}
           />
@@ -781,6 +850,12 @@ export function App() {
           soundEnabled={soundEnabled}
           moneyMultiplier={moneyBoost.multiplier}
           userCoins={gameState.coins}
+          autoOpen={autoOpenActive}
+          autoOpenIntervalMs={getAutoOpenSeconds(gameState.autoOpenSpeedTier) * 1000}
+          onStopAutoOpen={() => {
+            setAutoOpenActive(false);
+            showToast('Auto Open stopped — keep or sell this pack!');
+          }}
           onComplete={handlePackComplete}
         />
       )}

@@ -15,6 +15,15 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.12',
+    date: 'Dec 16, 2026',
+    title: 'Auto Pack Opener & Speed Upgrades',
+    items: [
+      'Added Auto Pack Opener in the Shop ($50,000 one-time unlock)! Once unlocked, tap Auto Open under any pack to automatically rip, reveal, and keep all cards while pressing Open Again until you tap Stop Auto Open or run out of money.',
+      'Starts at 8s per pack with 3 purchasable speed upgrade tiers right in the Shop: Tier 1 ($25,000 -> 7s), Tier 2 ($50,000 -> 6s), and Tier 3 ($75,000 -> 5s).',
+    ],
+  },
+  {
     version: 'v1.11',
     date: 'Dec 16, 2026',
     title: 'Graded Hit Binders, Boost Tiers & Grading Fee Update',
