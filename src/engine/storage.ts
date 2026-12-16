@@ -1,12 +1,12 @@
 import { CARDS_BY_ID, SETS } from '../data/sets';
-import type { GameState } from '../types/tcg';
+import type { Card, GameState, SetConfig } from '../types/tcg';
 
 const STORAGE_KEY = 'pokevault_tcg_state_v1';
 const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.10';
+export const CURRENT_UPDATE_VERSION = 'v1.11';
 
 export const STIPEND_AMOUNT = 120;
 
@@ -160,8 +160,114 @@ export const SET_COMPLETION_BONUS_PCT: Record<string, number> = {
   '30c': 50,
 };
 
+export const GRADED_HIT_BASE_BONUS_PCT: Record<string, number> = {
+  base1: 10,
+  base2: 10,
+  '30c': 100,
+};
+
+export function isGradedHitCard(card: Card): boolean {
+  if (card.setId === '30c') {
+    return (
+      card.rarity === 'Illustration Rare' ||
+      card.rarity === 'Special Illustration Rare' ||
+      card.rarity === 'RGB Rare' ||
+      card.rarity === 'Classic Collection'
+    );
+  }
+  return card.rarity === 'Rare Holo';
+}
+
+export function getGradedHitCardsForSet(set: SetConfig): Card[] {
+  return set.cards.filter(isGradedHitCard);
+}
+
+export interface GradedBinderSetStatus {
+  setId: string;
+  setName: string;
+  shortName: string;
+  hitCards: Card[];
+  totalHits: number;
+  gradedAnyCount: number;
+  qualifiedCount: number;
+  tenCount: number;
+  rgbTenCount: number;
+  isAllEightPlus: boolean;
+  baseBonusPct: number;
+  tenBonusPct: number;
+  activeBonusPct: number;
+  potentialBonusPct: number;
+  maxPossibleBonusPct: number;
+}
+
+export function getGradedBinderStatus(
+  gradedSlabs: GameState['gradedSlabs'] = []
+): GradedBinderSetStatus[] {
+  const bestGradeByCardId: Record<string, number> = {};
+  for (const slab of gradedSlabs) {
+    const prev = bestGradeByCardId[slab.cardId] ?? 0;
+    if (slab.grade > prev) {
+      bestGradeByCardId[slab.cardId] = slab.grade;
+    }
+  }
+
+  return SETS.map((set) => {
+    const hitCards = getGradedHitCardsForSet(set);
+    let gradedAnyCount = 0;
+    let qualifiedCount = 0;
+    let tenCount = 0;
+    let rgbTenCount = 0;
+
+    for (const card of hitCards) {
+      const best = bestGradeByCardId[card.id] ?? 0;
+      if (best >= 1) gradedAnyCount += 1;
+      if (best >= 8) qualifiedCount += 1;
+      if (best === 10) {
+        tenCount += 1;
+        if (card.rarity === 'RGB Rare') {
+          rgbTenCount += 1;
+        }
+      }
+    }
+
+    const totalHits = hitCards.length;
+    const isAllEightPlus = totalHits > 0 && qualifiedCount >= totalHits;
+    const baseBonusPct = GRADED_HIT_BASE_BONUS_PCT[set.id] ?? 10;
+    const nonRgbTens = tenCount - rgbTenCount;
+    const tenBonusPct = nonRgbTens * 1 + rgbTenCount * 10;
+    const activeBonusPct = isAllEightPlus ? baseBonusPct + tenBonusPct : 0;
+
+    const totalRgbInSet = hitCards.filter((c) => c.rarity === 'RGB Rare').length;
+    const totalNonRgbInSet = totalHits - totalRgbInSet;
+    const maxPossibleBonusPct =
+      baseBonusPct + totalNonRgbInSet * 1 + totalRgbInSet * 10;
+
+    return {
+      setId: set.id,
+      setName: set.name,
+      shortName: set.shortName,
+      hitCards,
+      totalHits,
+      gradedAnyCount,
+      qualifiedCount,
+      tenCount,
+      rgbTenCount,
+      isAllEightPlus,
+      baseBonusPct,
+      tenBonusPct,
+      activeBonusPct,
+      potentialBonusPct: baseBonusPct + tenBonusPct,
+      maxPossibleBonusPct,
+    };
+  });
+}
+
 export interface MoneyBoostInfo {
   completedSetIds: string[];
+  gradedCompletedSetIds: string[];
+  ungradedBonusPct: number;
+  gradedBonusPct: number;
+  gradedSets: GradedBinderSetStatus[];
   bonusPct: number;
   multiplier: number;
 }
@@ -176,7 +282,7 @@ export function getMoneyBoostInfo(
 ): MoneyBoostInfo {
   const slabCardIds = new Set(gradedSlabs.map((s) => s.cardId));
   const completedSetIds: string[] = [];
-  let bonusPct = 0;
+  let ungradedBonusPct = 0;
 
   for (const set of SETS) {
     const isComplete = set.cards.every(
@@ -184,12 +290,26 @@ export function getMoneyBoostInfo(
     );
     if (isComplete) {
       completedSetIds.push(set.id);
-      bonusPct += getSetCompletionBonusPct(set.id);
+      ungradedBonusPct += getSetCompletionBonusPct(set.id);
     }
   }
 
+  const gradedSets = getGradedBinderStatus(gradedSlabs);
+  const gradedCompletedSetIds = gradedSets
+    .filter((s) => s.isAllEightPlus)
+    .map((s) => s.setId);
+  const gradedBonusPct = gradedSets.reduce(
+    (sum, s) => sum + s.activeBonusPct,
+    0
+  );
+  const bonusPct = ungradedBonusPct + gradedBonusPct;
+
   return {
     completedSetIds,
+    gradedCompletedSetIds,
+    ungradedBonusPct,
+    gradedBonusPct,
+    gradedSets,
     bonusPct,
     multiplier: 1 + bonusPct / 100,
   };
@@ -199,4 +319,3 @@ export function applyMoneyBoost(amount: number, multiplier: number): number {
   if (amount <= 0) return 0;
   return Math.round(amount * multiplier);
 }
-

@@ -10,6 +10,7 @@ import {
   STIPEND_AMOUNT,
   applyMoneyBoost,
   createInitialGameState,
+  getGradedHitCardsForSet,
   getMoneyBoostInfo,
   hasSeenLatestChangelog,
   isSoftLocked,
@@ -508,8 +509,11 @@ export function App() {
     soldSlabs: GradedSlab[]
   ) => {
     if (!activeSlabReturn) return;
+    const nextSlabsCheck = [...keptSlabs, ...gameState.gradedSlabs];
+    const postKeepBoost = getMoneyBoostInfo(gameState.collection, nextSlabsCheck);
+    const unlockedHigherBoost = postKeepBoost.bonusPct > moneyBoost.bonusPct;
     const rawEarned = soldSlabs.reduce((sum, s) => sum + s.gradedValue, 0);
-    const earned = applyMoneyBoost(rawEarned, moneyBoost.multiplier);
+    const earned = applyMoneyBoost(rawEarned, postKeepBoost.multiplier);
     const totalProcessed = keptSlabs.length + soldSlabs.length;
     const tensCount = [...keptSlabs, ...soldSlabs].filter((s) => s.grade === 10).length;
 
@@ -530,7 +534,9 @@ export function App() {
 
     setActiveSlabReturn(null);
 
-    if (keptSlabs.length > 0 && soldSlabs.length > 0) {
+    if (unlockedHigherBoost) {
+      showToast(`Graded Hit Binder Boost! +${postKeepBoost.bonusPct}% Cash Boost Active!`);
+    } else if (keptSlabs.length > 0 && soldSlabs.length > 0) {
       showToast(
         `Vaulted ${keptSlabs.length} slabs • Sold ${soldSlabs.length} for +$${earned.toLocaleString()}`
       );
@@ -643,6 +649,36 @@ export function App() {
       };
     });
     showToast(`Completed ${targetSet.shortName} (${targetSet.totalCards} cards)!`);
+  };
+
+  const handleDevGrantGradedHits = (setId: string, grade: GradingScale) => {
+    const targetSet = SETS.find((s) => s.id === setId);
+    if (!targetSet) return;
+    const hitCards = getGradedHitCardsForSet(targetSet);
+    const now = Date.now();
+    const meta = getGradeMeta(grade);
+    const hitIds = new Set(hitCards.map((c) => c.id));
+    const newSlabs: GradedSlab[] = hitCards.map((card, idx) => ({
+      slabId: `slab-devhit-${setId}-${grade}-${now}-${idx}`,
+      certNumber: `PV-${Math.floor(100000 + Math.random() * 900000)}`,
+      cardId: card.id,
+      setId: card.setId,
+      grade,
+      multiplier: meta.multiplier,
+      gradedValue: Math.max(1, Math.round(card.sellValue * meta.multiplier)),
+      gradedAt: now,
+    }));
+
+    setGameState((prev) => ({
+      ...prev,
+      gradedSlabs: [
+        ...newSlabs,
+        ...prev.gradedSlabs.filter((s) => !hitIds.has(s.cardId)),
+      ],
+    }));
+    showToast(
+      `Granted ${hitCards.length} ${targetSet.shortName} Hits at Grade ${grade}!`
+    );
   };
 
   return (
@@ -792,6 +828,7 @@ export function App() {
           onSpawnCard={handleDevSpawnCard}
           onSpawnSlab={handleDevSpawnSlab}
           onCompleteSet={handleDevCompleteSet}
+          onGrantGradedHits={handleDevGrantGradedHits}
         />
       )}
 

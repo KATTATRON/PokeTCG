@@ -25,6 +25,7 @@ interface DevToolsModalProps {
   onSpawnCard: (card: Card, count: number) => void;
   onSpawnSlab: (card: Card, grade: GradingScale) => void;
   onCompleteSet: (setId: string) => void;
+  onGrantGradedHits: (setId: string, grade: GradingScale) => void;
 }
 
 export const DevToolsModal: React.FC<DevToolsModalProps> = ({
@@ -37,6 +38,7 @@ export const DevToolsModal: React.FC<DevToolsModalProps> = ({
   onSpawnCard,
   onSpawnSlab,
   onCompleteSet,
+  onGrantGradedHits,
 }) => {
   const [selectedSetId, setSelectedSetId] = useState<string>('all');
   const [search, setSearch] = useState('');
@@ -188,6 +190,32 @@ export const DevToolsModal: React.FC<DevToolsModalProps> = ({
                   <CheckCircle2 className="h-3 w-3 shrink-0" />
                   <span className="truncate">{s.shortName}</span>
                 </button>
+              ))}
+            </div>
+
+            <div className="pt-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              Graded Hit Binder Spawner (All 8s / All 10s)
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {sets.map((s) => (
+                <div key={s.id} className="flex flex-col gap-1">
+                  <button
+                    id={`dev-grade8-hits-${s.id}`}
+                    type="button"
+                    onClick={() => onGrantGradedHits(s.id, 8)}
+                    className="rounded-lg border border-sky-400/30 bg-sky-500/10 px-2 py-1.5 text-[10px] font-extrabold text-sky-300 hover:bg-sky-500/20 active:scale-95"
+                  >
+                    {s.shortName} Hits • 8
+                  </button>
+                  <button
+                    id={`dev-grade10-hits-${s.id}`}
+                    type="button"
+                    onClick={() => onGrantGradedHits(s.id, 10)}
+                    className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2 py-1.5 text-[10px] font-extrabold text-emerald-300 hover:bg-emerald-500/20 active:scale-95"
+                  >
+                    {s.shortName} Hits • 10
+                  </button>
+                </div>
               ))}
             </div>
           </div>

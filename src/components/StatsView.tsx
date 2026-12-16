@@ -4,6 +4,7 @@ import type { CardRarity, GameState, GradingScale, SetConfig } from '../types/tc
 import {
   getCollectionTotalValue,
   getDuplicateSellInfo,
+  getGradedBinderStatus,
   getSlabsTotalValue,
 } from '../engine/storage';
 import { getGradeMeta } from '../engine/grading';
@@ -146,6 +147,53 @@ export const StatsView: React.FC<StatsViewProps> = ({
               <p className="mt-1 font-display text-2xl font-black text-emerald-300 tabular-nums">
                 ${slabsVaultValue.toLocaleString()}
               </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-sm font-extrabold text-white">
+                Graded Hit Binder Boosts
+              </h3>
+              <span className="text-[11px] font-bold text-amber-300">
+                Active: +
+                {getGradedBinderStatus(gameState.gradedSlabs).reduce(
+                  (sum, s) => sum + s.activeBonusPct,
+                  0
+                )}
+                %
+              </span>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {getGradedBinderStatus(gameState.gradedSlabs).map((s) => (
+                <div
+                  key={s.setId}
+                  className={`rounded-xl border p-2.5 text-xs ${
+                    s.isAllEightPlus
+                      ? 'border-emerald-500/40 bg-emerald-950/25'
+                      : 'border-slate-800 bg-slate-950/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-display font-extrabold text-white">
+                      {s.shortName}
+                    </span>
+                    <span
+                      className={`font-display font-black ${
+                        s.isAllEightPlus ? 'text-emerald-300' : 'text-amber-300'
+                      }`}
+                    >
+                      {s.isAllEightPlus
+                        ? `+${s.activeBonusPct}%`
+                        : `${s.qualifiedCount}/${s.totalHits} (8+)`}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    10s: {s.tenCount}
+                    {s.setId === '30c' ? ` (RGB 10s: ${s.rgbTenCount}/3)` : ''} • Max +{s.maxPossibleBonusPct}%
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
