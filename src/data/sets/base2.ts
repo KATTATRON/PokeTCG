@@ -14,12 +14,12 @@ export const JUNGLE_SET_CONFIG: SetConfig = {
   packImage: '/images/packs/jungle.png',
   badgeText: '64 CARDS • JUNGLE 1999',
   description:
-    'The iconic 1999 Unlimited Jungle expansion featuring Snorlax, Vaporeon, Flareon, Jolteon, and Scyther! 6 cards per pack with boosted 33% Holo Rare odds.',
+    'The iconic 1999 Unlimited Jungle expansion featuring Snorlax, Vaporeon, Flareon, Jolteon, and Scyther! 6 cards per pack with classic Base Set 8% Holo Rare odds.',
   pullRateSummary: [
     { label: 'Commons (16 Cards)', odds: '3 per pack' },
     { label: 'Uncommons (16 Cards)', odds: '2 per pack (1 on double hit)' },
     { label: 'Guaranteed Rare Slot', odds: '100% (Always #6 Last Card)' },
-    { label: 'Holo Rare Upgrade (16 Cards)', odds: '33.0% (~1 in 3)', highlight: true },
+    { label: 'Holo Rares (16 Cards)', odds: '8.0% (~1 in 12.5)', highlight: true },
     { label: 'Double-Hit Bonus Rare/Holo', odds: '8.0% (~1 in 12)', highlight: true },
     { label: 'God Pack (4 Holos + 2 Rares)', odds: '0.05% (1 in 2,000)', highlight: true },
   ],
@@ -27,7 +27,7 @@ export const JUNGLE_SET_CONFIG: SetConfig = {
     commons: 3,
     uncommons: 2,
     energyOrTrainer: 0,
-    rareHoloUpgradeChance: 0.33,
+    rareHoloUpgradeChance: 0.08,
     godPackChance: 0.0005,
     doubleHitChance: 0.08,
   },
