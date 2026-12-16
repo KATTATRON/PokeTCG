@@ -2,7 +2,7 @@ import React from 'react';
 import { Clock, ShieldCheck, Layers, Leaf, Flame, Sparkles } from 'lucide-react';
 import { SETS } from '../data/sets';
 
-export type VaultCategoryId = 'graded' | 'base1' | '30c' | 'jungle' | 'fossil';
+export type VaultCategoryId = 'graded' | 'base1' | 'base2' | '30c' | 'fossil';
 
 export interface VaultCategory {
   id: VaultCategoryId;
@@ -13,8 +13,8 @@ export interface VaultCategory {
 export const VAULT_CATEGORIES: VaultCategory[] = [
   { id: 'graded', label: 'Graded', available: true },
   { id: 'base1', label: 'Base Set', available: true },
+  { id: 'base2', label: 'Jungle', available: true },
   { id: '30c', label: '30th Celebration', available: true },
-  { id: 'jungle', label: 'Jungle', available: false },
   { id: 'fossil', label: 'Fossil', available: false },
 ];
 
@@ -37,10 +37,10 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         return ShieldCheck;
       case 'base1':
         return Flame;
+      case 'base2':
+        return Leaf;
       case '30c':
         return Sparkles;
-      case 'jungle':
-        return Leaf;
       case 'fossil':
         return Layers;
     }

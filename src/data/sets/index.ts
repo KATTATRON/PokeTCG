@@ -1,5 +1,6 @@
 import type { Card, SetConfig } from '../../types/tcg';
 import { BASE_SET_CONFIG } from './base1';
+import { JUNGLE_SET_CONFIG } from './base2';
 import { CELEBRATION_30_CONFIG } from './30c';
 
 /**
@@ -7,7 +8,7 @@ import { CELEBRATION_30_CONFIG } from './30c';
  * To add a new expansion, create its config in `src/data/sets/<setId>.ts`
  * and register it in the `SETS` array below.
  */
-export const SETS: SetConfig[] = [BASE_SET_CONFIG, CELEBRATION_30_CONFIG];
+export const SETS: SetConfig[] = [BASE_SET_CONFIG, JUNGLE_SET_CONFIG, CELEBRATION_30_CONFIG];
 
 export const SETS_BY_ID: Record<string, SetConfig> = Object.fromEntries(
   SETS.map((set) => [set.id, set])

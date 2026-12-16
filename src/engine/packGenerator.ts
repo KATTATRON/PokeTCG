@@ -125,9 +125,11 @@ export function generatePack(
   const rawCards: Array<{ card: Card; isGodPackCard?: boolean; isBonusHit?: boolean }> = [];
 
   if (isGodPack) {
-    // God Pack (6 cards): 2 Non-Holo Rares + 4 Rare Holos (Rare Holo is ALWAYS last!)
-    const rarePicks = pickUniqueFromPool(rares, 2, usedIds);
-    const holoPicks = pickUniqueFromPool(holos, 4, usedIds);
+    // God Pack scaled to set.cardsPerPack (Rare Holos are ALWAYS last!)
+    const holoCount = Math.min(holos.length, set.cardsPerPack >= 11 ? 5 : 4);
+    const rareCount = Math.max(0, set.cardsPerPack - holoCount);
+    const rarePicks = rareCount > 0 ? pickUniqueFromPool(rares, rareCount, usedIds) : [];
+    const holoPicks = pickUniqueFromPool(holos, holoCount, usedIds);
 
     for (const c of rarePicks) rawCards.push({ card: c, isGodPackCard: true });
     for (const c of holoPicks) rawCards.push({ card: c, isGodPackCard: true });
@@ -150,16 +152,18 @@ export function generatePack(
     };
   }
 
-  // Standard 6-card pack with the Rare / Holo Rare ALWAYS last:
+  // Standard pack with the Rare / Holo Rare ALWAYS last:
   const commonPicks = pickUniqueFromPool(commons, set.slotRules.commons, usedIds);
   for (const c of commonPicks) rawCards.push({ card: c });
 
-  const etPicks = pickUniqueFromPool(
-    energyOrTrainers.length > 0 ? energyOrTrainers : commons,
-    set.slotRules.energyOrTrainer,
-    usedIds
-  );
-  for (const c of etPicks) rawCards.push({ card: c });
+  if (set.slotRules.energyOrTrainer > 0) {
+    const etPicks = pickUniqueFromPool(
+      energyOrTrainers.length > 0 ? energyOrTrainers : commons,
+      set.slotRules.energyOrTrainer,
+      usedIds
+    );
+    for (const c of etPicks) rawCards.push({ card: c });
+  }
 
   const hasDoubleHit = Math.random() < set.slotRules.doubleHitChance;
   const normalUncommonCount = hasDoubleHit

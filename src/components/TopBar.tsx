@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { DollarSign, ScrollText, Volume2, VolumeX } from 'lucide-react';
 
 interface TopBarProps {
@@ -7,6 +7,7 @@ interface TopBarProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onOpenUpdateLog: () => void;
+  onSecretDevUnlock?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -15,12 +16,32 @@ export const TopBar: React.FC<TopBarProps> = ({
   soundEnabled,
   onToggleSound,
   onOpenUpdateLog,
+  onSecretDevUnlock,
 }) => {
+  const tapTimesRef = useRef<number[]>([]);
+
+  const handleBrandSecretTap = () => {
+    if (!onSecretDevUnlock) return;
+    const now = Date.now();
+    const recent = tapTimesRef.current.filter((t) => now - t <= 2500);
+    recent.push(now);
+    tapTimesRef.current = recent;
+    if (recent.length >= 5) {
+      tapTimesRef.current = [];
+      onSecretDevUnlock();
+    }
+  };
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur-md pt-safe">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5">
-        {/* Brand */}
-        <div className="flex items-center gap-2.5">
+        {/* Brand (Secret 5-tap trigger opens Dev Tools) */}
+        <button
+          id="brand-secret-dev-trigger"
+          type="button"
+          onClick={handleBrandSecretTap}
+          className="flex items-center gap-2.5 text-left focus:outline-none"
+        >
           <img
             src="/app-icon.png"
             alt="PokéVault Icon"
@@ -34,7 +55,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               Pack Simulator &amp; Binder
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Update Log + Sound Toggle + Balance Pill */}
         <div className="flex items-center gap-1.5 sm:gap-2">

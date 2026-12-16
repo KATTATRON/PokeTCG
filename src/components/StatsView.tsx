@@ -68,7 +68,12 @@ export const StatsView: React.FC<StatsViewProps> = ({
   );
   const dupeInfo = getDuplicateSellInfo(gameState.collection);
 
-  const rarityList = activeSet.id === '30c' ? C30_RARITY_ORDER : BASE_RARITY_ORDER;
+  const rarityList =
+    activeSet.id === '30c'
+      ? C30_RARITY_ORDER
+      : activeSet.id === 'base2'
+        ? BASE_RARITY_ORDER.filter((r) => r !== 'Energy')
+        : BASE_RARITY_ORDER;
 
   const rarityStats = rarityList.map((rarity) => {
     const inSet = activeSet.cards.filter((c) => c.rarity === rarity);

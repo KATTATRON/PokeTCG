@@ -3,6 +3,7 @@ import { CARDS_BY_ID, SETS } from './data/sets';
 import { generatePack } from './engine/packGenerator';
 import {
   createGradingSubmission,
+  getGradeMeta,
   gradeSubmissionCards,
 } from './engine/grading';
 import {
@@ -25,6 +26,7 @@ import type {
   Card,
   GameState,
   GradedSlab,
+  GradingScale,
   GradingSubmission,
   PulledCard,
   SetConfig,
@@ -41,6 +43,7 @@ import { CardInspectModal } from './components/CardInspectModal';
 import { SlabReturnModal } from './components/SlabReturnModal';
 import { SlabInspectModal } from './components/SlabInspectModal';
 import { UpdateLogModal } from './components/UpdateLogModal';
+import { DevToolsModal } from './components/DevToolsModal';
 
 interface ActivePackSession {
   packSessionId: number;
@@ -70,6 +73,7 @@ export function App() {
   const [inspectSlabsList, setInspectSlabsList] = useState<GradedSlab[]>([]);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
+  const [showDevTools, setShowDevTools] = useState(false);
 
   useEffect(() => {
     saveGameState(gameState);
@@ -79,9 +83,25 @@ export function App() {
     saveSoundEnabled(soundEnabled);
   }, [soundEnabled]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        setShowDevTools((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   // Prevent accidental background Shop/Binder/Stats scrolling on iOS, Android, and desktop while any modal is open
   const hasAnyModalOpen = Boolean(
-    activePack || activeSlabReturn || inspectingCard || inspectingSlab || showUpdateLog
+    activePack ||
+      activeSlabReturn ||
+      inspectingCard ||
+      inspectingSlab ||
+      showUpdateLog ||
+      showDevTools
   );
   useEffect(() => {
     if (!hasAnyModalOpen) return;
@@ -550,6 +570,81 @@ export function App() {
     );
   };
 
+  const handleDevSetCoins = (coins: number) => {
+    const safeCoins = Math.max(0, Math.round(coins));
+    setGameState((prev) => ({ ...prev, coins: safeCoins }));
+    showToast(`Balance set to $${safeCoins.toLocaleString()}`);
+  };
+
+  const handleDevAddCoins = (delta: number) => {
+    const safeDelta = Math.round(delta);
+    setGameState((prev) => ({
+      ...prev,
+      coins: Math.max(0, prev.coins + safeDelta),
+    }));
+    showToast(`Added $${safeDelta.toLocaleString()}`);
+  };
+
+  const handleDevSkipGradingTimers = () => {
+    const finishedAt = Date.now() - 1000;
+    setGameState((prev) => ({
+      ...prev,
+      gradingSubmissions: prev.gradingSubmissions.map((sub) => ({
+        ...sub,
+        completesAt: finishedAt,
+      })),
+    }));
+    setNowMs(Date.now());
+    showToast('All active grading orders finished!');
+  };
+
+  const handleDevSpawnCard = (card: Card, count: number) => {
+    setGameState((prev) => ({
+      ...prev,
+      collection: {
+        ...prev.collection,
+        [card.id]: (prev.collection[card.id] ?? 0) + count,
+      },
+    }));
+    showToast(`Spawned +${count} ${card.name}`);
+  };
+
+  const handleDevSpawnSlab = (card: Card, grade: GradingScale) => {
+    const now = Date.now();
+    const meta = getGradeMeta(grade);
+    const newSlab: GradedSlab = {
+      slabId: `slab-dev-${now}-${Math.random().toString(36).slice(2, 7)}`,
+      certNumber: `PV-${Math.floor(100000 + Math.random() * 900000)}`,
+      cardId: card.id,
+      setId: card.setId,
+      grade,
+      multiplier: meta.multiplier,
+      gradedValue: Math.max(1, Math.round(card.sellValue * meta.multiplier)),
+      gradedAt: now,
+    };
+    setGameState((prev) => ({
+      ...prev,
+      gradedSlabs: [newSlab, ...prev.gradedSlabs],
+    }));
+    showToast(`Spawned Grade ${grade} ${card.name} slab`);
+  };
+
+  const handleDevCompleteSet = (setId: string) => {
+    const targetSet = SETS.find((s) => s.id === setId);
+    if (!targetSet) return;
+    setGameState((prev) => {
+      const nextCollection = { ...prev.collection };
+      for (const card of targetSet.cards) {
+        nextCollection[card.id] = Math.max(nextCollection[card.id] ?? 0, 1);
+      }
+      return {
+        ...prev,
+        collection: nextCollection,
+      };
+    });
+    showToast(`Completed ${targetSet.shortName} (${targetSet.totalCards} cards)!`);
+  };
+
   return (
     <div className="min-h-dvh bg-[#0b1120] text-slate-100">
       <TopBar
@@ -561,6 +656,10 @@ export function App() {
           setSoundEnabled((v) => !v);
         }}
         onOpenUpdateLog={() => setShowUpdateLog(true)}
+        onSecretDevUnlock={() => {
+          setShowDevTools(true);
+          showToast('Developer Tools unlocked');
+        }}
       />
 
       {/* Toast Notification */}
@@ -678,6 +777,21 @@ export function App() {
           }}
           onSellOne={handleSellOneCard}
           onSellDuplicates={handleSellCardDuplicates}
+        />
+      )}
+
+      {/* Hidden Developer Testing Tools Modal */}
+      {showDevTools && (
+        <DevToolsModal
+          gameState={gameState}
+          sets={SETS}
+          onClose={() => setShowDevTools(false)}
+          onSetCoins={handleDevSetCoins}
+          onAddCoins={handleDevAddCoins}
+          onSkipGradingTimers={handleDevSkipGradingTimers}
+          onSpawnCard={handleDevSpawnCard}
+          onSpawnSlab={handleDevSpawnSlab}
+          onCompleteSet={handleDevCompleteSet}
         />
       )}
 

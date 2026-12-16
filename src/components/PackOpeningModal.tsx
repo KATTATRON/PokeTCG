@@ -422,7 +422,11 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
             {/* Glowing aura */}
             <div
               className={`pointer-events-none absolute inset-0 rounded-full blur-3xl ${
-                set.id === '30c' ? 'bg-sky-500/25' : 'bg-amber-500/20'
+                set.id === '30c'
+                  ? 'bg-sky-500/25'
+                  : set.id === 'base2'
+                    ? 'bg-emerald-500/25'
+                    : 'bg-amber-500/20'
               }`}
             />
 

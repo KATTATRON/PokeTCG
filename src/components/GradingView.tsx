@@ -37,9 +37,9 @@ interface GradingViewProps {
 }
 
 type GradingSubTab = 'submit' | 'orders' | 'slabs';
-type SetFilter = 'all' | 'base1' | '30c';
+type SetFilter = 'all' | 'base1' | 'base2' | '30c';
 type CardSort = 'value' | 'number' | 'qty';
-type SlabFilter = 'all' | 'grade10' | 'psa1' | 'base1' | '30c';
+type SlabFilter = 'all' | 'grade10' | 'psa1' | 'base1' | 'base2' | '30c';
 type SlabSort = 'value' | 'grade' | 'newest';
 
 export const GradingView: React.FC<GradingViewProps> = ({
@@ -171,6 +171,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
       if (slabFilter === 'grade10') return slab.grade === 10;
       if (slabFilter === 'psa1') return slab.grade === 1;
       if (slabFilter === 'base1') return slab.setId === 'base1';
+      if (slabFilter === 'base2') return slab.setId === 'base2';
       if (slabFilter === '30c') return slab.setId === '30c';
       return true;
     });
@@ -287,10 +288,18 @@ export const GradingView: React.FC<GradingViewProps> = ({
                 {readySubmissions.length}{' '}
                 {readySubmissions.length === 1 ? 'Grading Order Ready!' : 'Grading Orders Ready!'}
               </p>
-              <p className="text-xs text-emerald-200/90">
-                {readySubmissions[0].cards.length}{' '}
-                {readySubmissions[0].cards.length === 1 ? 'slab is' : 'slabs are'} back and waiting to be revealed.
-              </p>
+              {(() => {
+                const totalReadySlabs = readySubmissions.reduce(
+                  (sum, s) => sum + s.cards.length,
+                  0
+                );
+                return (
+                  <p className="text-xs text-emerald-200/90">
+                    {totalReadySlabs}{' '}
+                    {totalReadySlabs === 1 ? 'slab is' : 'slabs are'} back and waiting to be revealed.
+                  </p>
+                );
+              })()}
             </div>
           </div>
 
@@ -391,6 +400,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
                   [
                     { id: 'all', label: 'All Sets' },
                     { id: 'base1', label: 'Base Set' },
+                    { id: 'base2', label: 'Jungle' },
                     { id: '30c', label: '30th Celebration' },
                   ] as const
                 ).map((pill) => (
@@ -719,6 +729,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
                   { id: 'grade10', label: 'Gem Mint 10' },
                   { id: 'psa1', label: 'PSA 1' },
                   { id: 'base1', label: 'Base Set' },
+                  { id: 'base2', label: 'Jungle' },
                   { id: '30c', label: '30th Celeb.' },
                 ] as const
               ).map((pill) => (

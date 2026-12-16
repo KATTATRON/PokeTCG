@@ -188,7 +188,11 @@ export const ShopView: React.FC<ShopViewProps> = ({
             <div className="relative flex w-40 items-center justify-center">
               <div
                 className={`absolute inset-2 rounded-full blur-2xl ${
-                  selectedSet.id === '30c' ? 'bg-sky-500/25' : 'bg-amber-500/20'
+                  selectedSet.id === '30c'
+                    ? 'bg-sky-500/25'
+                    : selectedSet.id === 'base2'
+                      ? 'bg-emerald-500/25'
+                      : 'bg-amber-500/20'
                 }`}
               />
               <img
@@ -322,7 +326,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3">
                   <p className="mb-2 font-display text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                    Pack Slot Odds (5 All-Foil Cards)
+                    Pack Slot Odds ({selectedSet.packSubtitle ?? `${selectedSet.cardsPerPack} Cards`})
                   </p>
                   <ul className="space-y-1.5 text-[11px]">
                     {selectedSet.pullRateSummary.map((row) => (
