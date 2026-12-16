@@ -6,9 +6,18 @@ const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.12';
+export const CURRENT_UPDATE_VERSION = 'v1.13';
 
 export const STIPEND_AMOUNT = 120;
+
+export function getDefaultUnlockedSetIds(): string[] {
+  return SETS.filter((s) => (s.unlockCost ?? 0) <= 0).map((s) => s.id);
+}
+
+export function isSetUnlocked(set: SetConfig, unlockedSetIds?: string[]): boolean {
+  if ((set.unlockCost ?? 0) <= 0) return true;
+  return Array.isArray(unlockedSetIds) && unlockedSetIds.includes(set.id);
+}
 
 export const AUTO_OPEN_UNLOCK_PRICE = 50000;
 export const AUTO_OPEN_TIERS: Array<{
@@ -55,6 +64,7 @@ export function createInitialGameState(): GameState {
     gradedSlabs: [],
     autoOpenUnlocked: false,
     autoOpenSpeedTier: 0,
+    unlockedSetIds: getDefaultUnlockedSetIds(),
   };
 }
 
@@ -76,6 +86,10 @@ export function loadGameState(): GameState {
     const initial = createInitialGameState();
     const rawTier = typeof parsed.autoOpenSpeedTier === 'number' ? parsed.autoOpenSpeedTier : 0;
     const clampedTier = Math.max(0, Math.min(3, Math.floor(rawTier))) as 0 | 1 | 2 | 3;
+    const savedUnlocked = Array.isArray(parsed.unlockedSetIds)
+      ? parsed.unlockedSetIds.filter((id): id is string => typeof id === 'string')
+      : [];
+    const mergedUnlocked = Array.from(new Set([...initial.unlockedSetIds, ...savedUnlocked]));
 
     return {
       coins: typeof parsed.coins === 'number' ? Math.max(0, parsed.coins) : initial.coins,
@@ -95,6 +109,7 @@ export function loadGameState(): GameState {
       gradedSlabs: Array.isArray(parsed.gradedSlabs) ? parsed.gradedSlabs : [],
       autoOpenUnlocked: Boolean(parsed.autoOpenUnlocked),
       autoOpenSpeedTier: clampedTier,
+      unlockedSetIds: mergedUnlocked,
     };
   } catch {
     return createInitialGameState();
@@ -181,12 +196,14 @@ export function isSoftLocked(state: GameState): boolean {
 export const SET_COMPLETION_BONUS_PCT: Record<string, number> = {
   base1: 25,
   base2: 25,
+  base3: 25,
   '30c': 50,
 };
 
 export const GRADED_HIT_BASE_BONUS_PCT: Record<string, number> = {
   base1: 10,
   base2: 10,
+  base3: 10,
   '30c': 100,
 };
 

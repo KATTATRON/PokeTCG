@@ -178,7 +178,7 @@ export const DevToolsModal: React.FC<DevToolsModalProps> = ({
               <Layers className="h-3.5 w-3.5" />
               Instant Set Completion (Tests +25% / +50% Boosts)
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {sets.map((s) => (
                 <button
                   key={s.id}
@@ -196,7 +196,7 @@ export const DevToolsModal: React.FC<DevToolsModalProps> = ({
             <div className="pt-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
               Graded Hit Binder Spawner (All 8s / All 10s)
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {sets.map((s) => (
                 <div key={s.id} className="flex flex-col gap-1">
                   <button

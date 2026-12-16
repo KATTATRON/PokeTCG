@@ -7,6 +7,7 @@ export const JUNGLE_SET_CONFIG: SetConfig = {
   releaseYear: 1999,
   releaseDate: 'Jun 16, 1999',
   totalCards: 64,
+  unlockCost: 0,
   packPrice: 150,
   alwaysFree: false,
   cardsPerPack: 6,

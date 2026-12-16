@@ -6,6 +6,7 @@ import {
   getDuplicateSellInfo,
   getGradedBinderStatus,
   getSlabsTotalValue,
+  isSetUnlocked,
 } from '../engine/storage';
 import { getGradeMeta } from '../engine/grading';
 import {
@@ -72,7 +73,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
   const rarityList =
     activeSet.id === '30c'
       ? C30_RARITY_ORDER
-      : activeSet.id === 'base2'
+      : activeSet.id === 'base2' || activeSet.id === 'base3'
         ? BASE_RARITY_ORDER.filter((r) => r !== 'Energy')
         : BASE_RARITY_ORDER;
 
@@ -99,16 +100,27 @@ export const StatsView: React.FC<StatsViewProps> = ({
         </p>
       </div>
 
-      {/* Category Selector: Graded (first), Base Set, 30th Celebration, Jungle, Fossil */}
+      {/* Category Selector: Graded (first), Base Set, Jungle, Fossil, 30th Celebration */}
       <CategorySelector
         activeCategory={activeCategory}
         collection={gameState.collection}
         gradedCount={gameState.gradedSlabs.length}
+        unlockedSetIds={gameState.unlockedSetIds}
         onSelect={setActiveCategory}
       />
 
       {!selectedCategoryObj.available ? (
         <CategoryComingSoon category={selectedCategoryObj} context="stats" />
+      ) : activeCategory !== 'graded' && !isSetUnlocked(activeSet, gameState.unlockedSetIds) ? (
+        <div className="rounded-3xl border border-dashed border-amber-500/40 bg-slate-900/70 px-6 py-12 text-center">
+          <p className="font-display text-base font-black text-amber-300">
+            {activeSet.name} is Locked
+          </p>
+          <p className="mt-1 text-xs text-slate-400">
+            Unlock {activeSet.shortName} in the Booster Shop for $
+            {(activeSet.unlockCost ?? 0).toLocaleString()} to track packs and pulls for this expansion.
+          </p>
+        </div>
       ) : activeCategory === 'graded' ? (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

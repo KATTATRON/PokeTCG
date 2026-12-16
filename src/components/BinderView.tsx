@@ -9,8 +9,10 @@ import {
   Grid3X3,
   Layers,
   Leaf,
+  Lock,
   Search,
   ShieldCheck,
+  Skull,
   Sparkles,
 } from 'lucide-react';
 import type { Card, GradedSlab, SetConfig } from '../types/tcg';
@@ -23,6 +25,7 @@ import {
   getSetCompletionBonusPct,
   getSlabsTotalValue,
   isGradedHitCard,
+  isSetUnlocked,
 } from '../engine/storage';
 import {
   CategoryComingSoon,
@@ -38,16 +41,18 @@ interface BinderViewProps {
   gradedSlabs: GradedSlab[];
   cardsById: Record<string, Card>;
   moneyMultiplier?: number;
+  unlockedSetIds?: string[];
   onSelectCard: (card: Card, ownedContext?: Card[]) => void;
   onInspectSlab: (slab: GradedSlab, sortedSlabs: GradedSlab[]) => void;
   onGoToGrading: () => void;
+  onGoToShop?: (setId?: string) => void;
   onSellAllDuplicates: (setId: string) => void;
 }
 
 type BaseFilterMode = 'all' | 'owned' | 'missing' | 'holo' | 'dupes';
 type CelebrationFilterMode = 'all' | 'main_secret' | 'pikachu' | 'classic' | 'rgb' | 'owned' | 'dupes';
-type GradedSubTabId = 'vault' | 'base1' | 'base2' | '30c';
-type VaultFilterMode = 'all' | 'nonhits' | 'base1' | 'base2' | '30c';
+type GradedSubTabId = 'vault' | 'base1' | 'base2' | 'base3' | '30c';
+type VaultFilterMode = 'all' | 'nonhits' | 'base1' | 'base2' | 'base3' | '30c';
 type GradedHitFilterMode = 'all' | 'qualified' | 'tens' | 'needed';
 
 const CARDS_PER_PAGE = 9;
@@ -59,9 +64,11 @@ export const BinderView: React.FC<BinderViewProps> = ({
   gradedSlabs,
   cardsById,
   moneyMultiplier = 1,
+  unlockedSetIds,
   onSelectCard,
   onInspectSlab,
   onGoToGrading,
+  onGoToShop,
   onSellAllDuplicates,
 }) => {
   const [activeCategory, setActiveCategory] = useState<VaultCategoryId>(
@@ -105,7 +112,12 @@ export const BinderView: React.FC<BinderViewProps> = ({
         const card = cardsById[slab.cardId];
         if (!card) return false;
         if (vaultFilter === 'nonhits') return !isGradedHitCard(card);
-        if (vaultFilter === 'base1' || vaultFilter === 'base2' || vaultFilter === '30c') {
+        if (
+          vaultFilter === 'base1' ||
+          vaultFilter === 'base2' ||
+          vaultFilter === 'base3' ||
+          vaultFilter === '30c'
+        ) {
           return slab.setId === vaultFilter;
         }
         return true;
@@ -246,6 +258,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
         activeCategory={activeCategory}
         collection={collection}
         gradedCount={gradedSlabs.length}
+        unlockedSetIds={unlockedSetIds}
         onSelect={(id) => {
           setActiveCategory(id);
           setPage(0);
@@ -292,7 +305,9 @@ export const BinderView: React.FC<BinderViewProps> = ({
                   ? Flame
                   : status.setId === 'base2'
                     ? Leaf
-                    : Sparkles;
+                    : status.setId === 'base3'
+                      ? Skull
+                      : Sparkles;
               return (
                 <button
                   key={status.setId}
@@ -363,6 +378,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         ['nonhits', `Vault Non-Hits (${nonHitSlabsCount})`],
                         ['base1', 'Base Set'],
                         ['base2', 'Jungle'],
+                        ['base3', 'Fossil'],
                         ['30c', '30th Celebration'],
                       ] as Array<[VaultFilterMode, string]>
                     ).map(([id, label]) => (
@@ -708,6 +724,36 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 </>
               );
             })()
+          )}
+        </div>
+      ) : !isSetUnlocked(activeSet, unlockedSetIds) ? (
+        <div
+          id={`binder-locked-${activeSet.id}`}
+          className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-amber-500/40 bg-slate-900/75 px-6 py-14 text-center shadow-xl"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/40">
+            <Lock className="h-7 w-7" />
+          </div>
+          <h3 className="mt-4 font-display text-xl font-black text-white">
+            {activeSet.name} is Locked
+          </h3>
+          <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-300">
+            Unlock {activeSet.shortName} in the Booster Shop for{' '}
+            <span className="font-bold text-amber-300">
+              ${(activeSet.unlockCost ?? 0).toLocaleString()}
+            </span>{' '}
+            to start opening packs and filling its {activeSet.totalCards}-card binder.
+          </p>
+          {onGoToShop && (
+            <button
+              id="binder-go-unlock-shop-btn"
+              type="button"
+              onClick={() => onGoToShop(activeSet.id)}
+              className="mt-5 flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 px-5 py-3 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-105 active:scale-95"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Unlock in Shop — ${(activeSet.unlockCost ?? 0).toLocaleString()}
+            </button>
           )}
         </div>
       ) : (

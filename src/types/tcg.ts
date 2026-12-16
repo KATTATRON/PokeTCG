@@ -59,6 +59,7 @@ export interface SetConfig {
   releaseYear: number;
   releaseDate?: string;
   totalCards: number;
+  unlockCost?: number;
   packPrice: number;
   alwaysFree?: boolean;
   cardsPerPack: number;
@@ -129,6 +130,7 @@ export type AutoOpenSpeedTier = 0 | 1 | 2 | 3;
 export interface GameState {
   coins: number;
   freePacksAvailable: Record<string, boolean>;
+  unlockedSetIds: string[];
   collection: Record<string, number>;
   stats: PlayerStats;
   lastStipendAt: number | null;

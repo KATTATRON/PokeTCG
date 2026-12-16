@@ -7,6 +7,7 @@ export const CELEBRATION_30_CONFIG: SetConfig = {
   releaseYear: 2026,
   releaseDate: 'Sep 16, 2026',
   totalCards: 191,
+  unlockCost: 0,
   packPrice: 250,
   alwaysFree: false,
   cardsPerPack: 5,

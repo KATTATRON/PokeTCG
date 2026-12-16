@@ -6,6 +6,7 @@ export const BASE_SET_CONFIG: SetConfig = {
   shortName: 'Base Set',
   releaseYear: 1999,
   totalCards: 102,
+  unlockCost: 0,
   packPrice: 0,
   alwaysFree: true,
   cardsPerPack: 6,

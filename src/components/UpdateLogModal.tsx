@@ -15,6 +15,17 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.13',
+    date: 'Dec 16, 2026',
+    title: 'Set Unlocking Progression & Pokémon TCG: Fossil (62 Cards)',
+    items: [
+      'Introduced Set Unlocking Progression: Base Set, Jungle, and 30th Celebration remain unlocked by default, while new higher-tier expansions feature a one-time unlock fee.',
+      'Added Pokémon TCG: Fossil (Unlimited — Set base3) with all 62 cards (#1–#62) and Unlimited Lapras pack artwork (zero 1st Edition stamps on any card or pack).',
+      'Unlock Fossil in the Shop for $25,000, then rip 6-card packs ($300) featuring exact 8% Holo Rare odds and top chase Holos: Dragonite ($2,600), Gengar ($2,400), Moltres ($1,950), Articuno ($1,850), Zapdos ($1,750), Raichu ($1,500), Lapras ($1,450), and Aerodactyl ($1,350).',
+      'Added Fossil Binder tab (62/62 grants +25% Cash Boost), Fossil Graded Hit Binder (15 Holos for +10% to +25% Cash Boost), Trainer Stats, and Card Grading Lab support.',
+    ],
+  },
+  {
     version: 'v1.12',
     date: 'Dec 16, 2026',
     title: 'Auto Pack Opener & Speed Upgrades',

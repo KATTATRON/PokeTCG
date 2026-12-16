@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import confetti from 'canvas-confetti';
 import { CARDS_BY_ID, SETS } from './data/sets';
 import { generatePack } from './engine/packGenerator';
 import {
@@ -16,6 +17,7 @@ import {
   getGradedHitCardsForSet,
   getMoneyBoostInfo,
   hasSeenLatestChangelog,
+  isSetUnlocked,
   isSoftLocked,
   loadGameState,
   markChangelogSeen,
@@ -23,6 +25,7 @@ import {
 } from './engine/storage';
 import {
   loadSoundEnabled,
+  playHitPull,
   saveSoundEnabled,
   unlockAudio,
 } from './engine/sound';
@@ -69,6 +72,7 @@ export function App() {
     () => !hasSeenLatestChangelog()
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
+  const [shopTargetSetId, setShopTargetSetId] = useState<string | null>(null);
   const [activePack, setActivePack] = useState<ActivePackSession | null>(null);
   const [autoOpenActive, setAutoOpenActive] = useState(false);
   const [activeSlabReturn, setActiveSlabReturn] =
@@ -159,8 +163,12 @@ export function App() {
     set: SetConfig,
     availableCoins: number,
     currentCollection: Record<string, number>,
-    freePacksMap: Record<string, boolean>
+    freePacksMap: Record<string, boolean>,
+    unlockedIds?: string[]
   ): ActivePackSession | null => {
+    if (!isSetUnlocked(set, unlockedIds ?? gameState.unlockedSetIds)) {
+      return null;
+    }
     const isFree = Boolean(
       set.alwaysFree ||
         set.packPrice === 0 ||
@@ -215,11 +223,41 @@ export function App() {
       set,
       gameState.coins,
       gameState.collection,
-      gameState.freePacksAvailable
+      gameState.freePacksAvailable,
+      gameState.unlockedSetIds
     );
     if (session) {
       setActivePack(session);
     }
+  };
+
+  const handleUnlockSet = (set: SetConfig) => {
+    unlockAudio();
+    if (isSetUnlocked(set, gameState.unlockedSetIds)) return;
+    const cost = set.unlockCost ?? 0;
+    if (gameState.coins < cost) return;
+
+    setGameState((prev) => {
+      if (isSetUnlocked(set, prev.unlockedSetIds) || prev.coins < cost) return prev;
+      return {
+        ...prev,
+        coins: prev.coins - cost,
+        unlockedSetIds: Array.from(new Set([...(prev.unlockedSetIds ?? []), set.id])),
+        stats: {
+          ...prev.stats,
+          totalCoinsSpent: prev.stats.totalCoinsSpent + cost,
+        },
+      };
+    });
+
+    playHitPull('holo', soundEnabled);
+    confetti({
+      particleCount: 85,
+      spread: 75,
+      origin: { y: 0.6 },
+      colors: ['#f59e0b', '#fbbf24', '#38bdf8', '#10b981', '#ffffff'],
+    });
+    showToast(`Unlocked ${set.name}! Packs are now $${set.packPrice}.`);
   };
 
   const handleStartAutoOpen = (set: SetConfig) => {
@@ -229,7 +267,8 @@ export function App() {
       set,
       gameState.coins,
       gameState.collection,
-      gameState.freePacksAvailable
+      gameState.freePacksAvailable,
+      gameState.unlockedSetIds
     );
     if (session) {
       setAutoOpenActive(true);
@@ -320,7 +359,8 @@ export function App() {
         finishedSet,
         nextCoinsAfterPack,
         nextCollectionCheck,
-        gameState.freePacksAvailable
+        gameState.freePacksAvailable,
+        gameState.unlockedSetIds
       );
       if (nextSession) {
         setActivePack(nextSession);
@@ -711,6 +751,7 @@ export function App() {
       }
       return {
         ...prev,
+        unlockedSetIds: Array.from(new Set([...(prev.unlockedSetIds ?? []), targetSet.id])),
         collection: nextCollection,
       };
     });
@@ -779,7 +820,9 @@ export function App() {
           <ShopView
             sets={SETS}
             gameState={gameState}
+            requestedSetId={shopTargetSetId}
             onOpenPack={handleOpenPack}
+            onUnlockSet={handleUnlockSet}
             onStartAutoOpen={handleStartAutoOpen}
             onUnlockAutoOpen={handleUnlockAutoOpen}
             onUpgradeAutoOpen={handleUpgradeAutoOpen}
@@ -795,6 +838,7 @@ export function App() {
             gradedSlabs={gameState.gradedSlabs}
             cardsById={CARDS_BY_ID}
             moneyMultiplier={moneyBoost.multiplier}
+            unlockedSetIds={gameState.unlockedSetIds}
             onSelectCard={(card, ownedContext) => {
               setInspectingCard(card);
               setInspectOwnedList(ownedContext ?? [card]);
@@ -804,6 +848,10 @@ export function App() {
               setInspectSlabsList(sortedList);
             }}
             onGoToGrading={() => setActiveTab('grading')}
+            onGoToShop={(setId) => {
+              if (setId) setShopTargetSetId(setId);
+              setActiveTab('shop');
+            }}
             onSellAllDuplicates={handleSellAllDuplicates}
           />
         )}

@@ -498,7 +498,9 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                   ? 'bg-sky-500/25'
                   : set.id === 'base2'
                     ? 'bg-emerald-500/25'
-                    : 'bg-amber-500/20'
+                    : set.id === 'base3'
+                      ? 'bg-orange-500/25'
+                      : 'bg-amber-500/20'
               }`}
             />
 

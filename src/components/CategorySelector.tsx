@@ -1,8 +1,9 @@
 import React from 'react';
-import { Clock, ShieldCheck, Layers, Leaf, Flame, Sparkles } from 'lucide-react';
+import { Clock, ShieldCheck, Skull, Leaf, Flame, Sparkles, Lock } from 'lucide-react';
 import { SETS } from '../data/sets';
+import { isSetUnlocked } from '../engine/storage';
 
-export type VaultCategoryId = 'graded' | 'base1' | 'base2' | '30c' | 'fossil';
+export type VaultCategoryId = 'graded' | 'base1' | 'base2' | 'base3' | '30c';
 
 export interface VaultCategory {
   id: VaultCategoryId;
@@ -14,8 +15,8 @@ export const VAULT_CATEGORIES: VaultCategory[] = [
   { id: 'graded', label: 'Graded', available: true },
   { id: 'base1', label: 'Base Set', available: true },
   { id: 'base2', label: 'Jungle', available: true },
+  { id: 'base3', label: 'Fossil', available: true },
   { id: '30c', label: '30th Celebration', available: true },
-  { id: 'fossil', label: 'Fossil', available: false },
 ];
 
 interface CategorySelectorProps {
@@ -23,6 +24,7 @@ interface CategorySelectorProps {
   onSelect: (id: VaultCategoryId) => void;
   collection?: Record<string, number>;
   gradedCount?: number;
+  unlockedSetIds?: string[];
 }
 
 export const CategorySelector: React.FC<CategorySelectorProps> = ({
@@ -30,6 +32,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
   onSelect,
   collection,
   gradedCount,
+  unlockedSetIds,
 }) => {
   const getIcon = (id: VaultCategoryId) => {
     switch (id) {
@@ -39,10 +42,10 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         return Flame;
       case 'base2':
         return Leaf;
+      case 'base3':
+        return Skull;
       case '30c':
         return Sparkles;
-      case 'fossil':
-        return Layers;
     }
   };
 
@@ -56,6 +59,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         const Icon = getIcon(cat.id);
         const isActive = activeCategory === cat.id;
         const setObj = SETS.find((s) => s.id === cat.id);
+        const unlocked = setObj ? isSetUnlocked(setObj, unlockedSetIds) : true;
         const ownedCount =
           setObj && collection
             ? setObj.cards.filter((c) => (collection[c.id] ?? 0) > 0).length
@@ -79,7 +83,19 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
             <span className="font-display text-xs font-extrabold whitespace-nowrap">
               {cat.label}
             </span>
-            {setObj && ownedCount !== null && (
+            {setObj && !unlocked && (
+              <span
+                className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-black ${
+                  isActive
+                    ? 'bg-slate-950/15 text-slate-950'
+                    : 'bg-amber-500/15 text-amber-400'
+                }`}
+                title="Locked set"
+              >
+                <Lock className="h-2.5 w-2.5" />
+              </span>
+            )}
+            {setObj && unlocked && ownedCount !== null && (
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
                   isActive

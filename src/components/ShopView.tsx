@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -23,13 +23,16 @@ import {
   getAutoOpenSeconds,
   getCollectionTotalValue,
   getSetCompletionBonusPct,
+  isSetUnlocked,
   isSoftLocked,
 } from '../engine/storage';
 
 interface ShopViewProps {
   sets: SetConfig[];
   gameState: GameState;
+  requestedSetId?: string | null;
   onOpenPack: (set: SetConfig) => void;
+  onUnlockSet: (set: SetConfig) => void;
   onStartAutoOpen: (set: SetConfig) => void;
   onUnlockAutoOpen: () => void;
   onUpgradeAutoOpen: () => void;
@@ -40,28 +43,50 @@ interface ShopViewProps {
 export const ShopView: React.FC<ShopViewProps> = ({
   sets,
   gameState,
+  requestedSetId,
   onOpenPack,
+  onUnlockSet,
   onStartAutoOpen,
   onUnlockAutoOpen,
   onUpgradeAutoOpen,
   onClaimStipend,
   onGoToBinder,
 }) => {
-  // Default to 30th Celebration or first set; let user switch effortlessly
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  // Default to requested set or first set; let user switch effortlessly
+  const [selectedIndex, setSelectedIndex] = useState(() => {
+    if (requestedSetId) {
+      const idx = sets.findIndex((s) => s.id === requestedSetId);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  });
   const [showPullRates, setShowPullRates] = useState(false);
+
+  useEffect(() => {
+    if (!requestedSetId) return;
+    const idx = sets.findIndex((s) => s.id === requestedSetId);
+    if (idx >= 0) {
+      setSelectedIndex(idx);
+      setShowPullRates(false);
+    }
+  }, [requestedSetId, sets]);
 
   const selectedSet = sets[selectedIndex] ?? sets[0];
   const softLocked = isSoftLocked(gameState);
   const collectionValue = getCollectionTotalValue(gameState.collection);
   const autoOpenSeconds = getAutoOpenSeconds(gameState.autoOpenSpeedTier);
 
+  const setUnlocked = isSetUnlocked(selectedSet, gameState.unlockedSetIds);
+  const unlockCost = selectedSet.unlockCost ?? 0;
+  const canAffordUnlock = gameState.coins >= unlockCost;
+
   const isFree = Boolean(
-    selectedSet.alwaysFree ||
-      selectedSet.packPrice === 0 ||
-      (selectedSet.id !== '30c' && gameState.freePacksAvailable[selectedSet.id])
+    setUnlocked &&
+      (selectedSet.alwaysFree ||
+        selectedSet.packPrice === 0 ||
+        (selectedSet.id !== '30c' && gameState.freePacksAvailable[selectedSet.id]))
   );
-  const canAfford = isFree || gameState.coins >= selectedSet.packPrice;
+  const canAfford = setUnlocked && (isFree || gameState.coins >= selectedSet.packPrice);
 
   const topChases = [...selectedSet.cards]
     .sort((a, b) => b.sellValue - a.sellValue)
@@ -129,10 +154,12 @@ export const ShopView: React.FC<ShopViewProps> = ({
       >
         {sets.map((set, idx) => {
           const isSelected = idx === selectedIndex;
+          const tabUnlocked = isSetUnlocked(set, gameState.unlockedSetIds);
           const setIsFree = Boolean(
-            set.alwaysFree ||
-              set.packPrice === 0 ||
-              (set.id !== '30c' && gameState.freePacksAvailable[set.id])
+            tabUnlocked &&
+              (set.alwaysFree ||
+                set.packPrice === 0 ||
+                (set.id !== '30c' && gameState.freePacksAvailable[set.id]))
           );
 
           return (
@@ -149,19 +176,34 @@ export const ShopView: React.FC<ShopViewProps> = ({
                   : 'border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
               }`}
             >
+              {!tabUnlocked && (
+                <Lock
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    isSelected ? 'text-slate-950' : 'text-amber-400'
+                  }`}
+                />
+              )}
               <span>{set.shortName}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
-                  setIsFree
+                  !tabUnlocked
                     ? isSelected
-                      ? 'bg-slate-950 text-emerald-400'
-                      : 'bg-emerald-500/20 text-emerald-400'
-                    : isSelected
                       ? 'bg-slate-950 text-amber-300'
-                      : 'bg-slate-800 text-emerald-300'
+                      : 'bg-amber-500/15 text-amber-300'
+                    : setIsFree
+                      ? isSelected
+                        ? 'bg-slate-950 text-emerald-400'
+                        : 'bg-emerald-500/20 text-emerald-400'
+                      : isSelected
+                        ? 'bg-slate-950 text-amber-300'
+                        : 'bg-slate-800 text-emerald-300'
                 }`}
               >
-                {setIsFree ? 'FREE' : `$${set.packPrice}`}
+                {!tabUnlocked
+                  ? 'LOCKED'
+                  : setIsFree
+                    ? 'FREE'
+                    : `$${set.packPrice}`}
               </span>
             </button>
           );
@@ -175,7 +217,12 @@ export const ShopView: React.FC<ShopViewProps> = ({
           <span className="rounded-full border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
             {selectedSet.badgeText}
           </span>
-          {isFree ? (
+          {!setUnlocked ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-300">
+              <Lock className="h-3 w-3" />
+              LOCKED • ${unlockCost.toLocaleString()}
+            </span>
+          ) : isFree ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow-md shadow-emerald-500/30">
               <Gift className="h-3.5 w-3.5" />
               FREE
@@ -206,15 +253,35 @@ export const ShopView: React.FC<ShopViewProps> = ({
                     ? 'bg-sky-500/25'
                     : selectedSet.id === 'base2'
                       ? 'bg-emerald-500/25'
-                      : 'bg-amber-500/20'
+                      : selectedSet.id === 'base3'
+                        ? 'bg-orange-500/25'
+                        : 'bg-amber-500/20'
                 }`}
               />
               <img
                 key={selectedSet.id}
                 src={selectedSet.packImage}
                 alt={`${selectedSet.name} Booster Pack`}
-                className="animate-pack-float relative z-10 h-56 w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]"
+                className={`relative z-10 h-56 w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)] ${
+                  setUnlocked ? 'animate-pack-float' : 'opacity-65 grayscale-[30%]'
+                }`}
               />
+              {!setUnlocked && (
+                <div
+                  id={`locked-pack-overlay-${selectedSet.id}`}
+                  className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border border-amber-400/35 bg-slate-950/60 px-3 text-center backdrop-blur-[3px]"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/50 shadow-lg">
+                    <Lock className="h-6 w-6" />
+                  </div>
+                  <span className="mt-2 rounded-full border border-amber-400/40 bg-slate-950/90 px-2.5 py-0.5 font-display text-[10px] font-black uppercase tracking-widest text-amber-300">
+                    LOCKED SET
+                  </span>
+                  <span className="mt-1 text-[10px] font-bold text-slate-300">
+                    Unlock: ${unlockCost.toLocaleString()}
+                  </span>
+                </div>
+              )}
             </div>
 
             <button
@@ -269,81 +336,109 @@ export const ShopView: React.FC<ShopViewProps> = ({
             </div>
 
             <div className="mt-5 space-y-2">
-              <button
-                id={`buy-pack-${selectedSet.id}`}
-                type="button"
-                disabled={!canAfford}
-                onClick={() => onOpenPack(selectedSet)}
-                className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
-                  isFree
-                    ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-emerald-500/25 hover:from-emerald-300 hover:to-emerald-400'
-                    : canAfford
-                      ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 shadow-amber-500/25 hover:brightness-105'
-                      : 'cursor-not-allowed border border-slate-700 bg-slate-800/70 text-slate-500 shadow-none'
-                }`}
-              >
-                <Sparkles className="h-4 w-4" />
-                {isFree
-                  ? 'Open Free Pack!'
-                  : canAfford
-                    ? `Buy & Open • $${selectedSet.packPrice}`
-                    : `Need $${selectedSet.packPrice - gameState.coins} More`}
-              </button>
-
-              {gameState.autoOpenUnlocked ? (
-                <button
-                  id={`auto-open-pack-${selectedSet.id}`}
-                  type="button"
-                  disabled={!canAfford}
-                  onClick={() => onStartAutoOpen(selectedSet)}
-                  className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 font-display text-xs font-black uppercase tracking-wide transition active:scale-[0.97] ${
-                    canAfford
-                      ? 'border-sky-400/50 bg-sky-500/15 text-sky-300 shadow-md shadow-sky-500/10 hover:bg-sky-500/25'
-                      : 'cursor-not-allowed border-slate-800 bg-slate-900/60 text-slate-500'
-                  }`}
-                >
-                  <Repeat className="h-3.5 w-3.5" />
-                  {canAfford
-                    ? `Auto Open ${selectedSet.shortName} (${autoOpenSeconds}s)`
-                    : `Auto Open • Need $${selectedSet.packPrice - gameState.coins} More`}
-                </button>
-              ) : (
-                <button
-                  id="locked-auto-open-hint"
-                  type="button"
-                  onClick={() => {
-                    document
-                      .getElementById('auto-open-shop-card')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  }}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-[11px] font-bold text-slate-400 transition hover:border-slate-700 hover:text-slate-200"
-                >
-                  <Lock className="h-3 w-3 text-amber-400" />
-                  Auto Open Locked • Unlock for ${AUTO_OPEN_UNLOCK_PRICE.toLocaleString()} below
-                </button>
-              )}
-
-              {!canAfford && (
-                <div className="flex flex-col gap-1.5 sm:flex-row">
+              {!setUnlocked ? (
+                <>
                   <button
+                    id={`unlock-set-${selectedSet.id}`}
                     type="button"
-                    onClick={() => handleSelectSet(0)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                    disabled={!canAffordUnlock}
+                    onClick={() => onUnlockSet(selectedSet)}
+                    className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
+                      canAffordUnlock
+                        ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 shadow-amber-500/25 hover:brightness-105'
+                        : 'cursor-not-allowed border border-slate-700 bg-slate-800/70 text-slate-500 shadow-none'
+                    }`}
                   >
-                    <Gift className="h-3.5 w-3.5" />
-                    Rip Free Base Set
+                    <Lock className="h-4 w-4" />
+                    {canAffordUnlock
+                      ? `Unlock ${selectedSet.shortName} Set — $${unlockCost.toLocaleString()}`
+                      : `Unlock ${selectedSet.shortName} — Need $${(unlockCost - gameState.coins).toLocaleString()} More`}
                   </button>
-                  {collectionValue > 0 && (
+                  <p className="text-center text-[11px] text-slate-400 sm:text-left">
+                    One-time unlock fee. Packs cost{' '}
+                    <span className="font-bold text-emerald-300">${selectedSet.packPrice}</span>{' '}
+                    after unlocking.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <button
+                    id={`buy-pack-${selectedSet.id}`}
+                    type="button"
+                    disabled={!canAfford}
+                    onClick={() => onOpenPack(selectedSet)}
+                    className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
+                      isFree
+                        ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-emerald-500/25 hover:from-emerald-300 hover:to-emerald-400'
+                        : canAfford
+                          ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 shadow-amber-500/25 hover:brightness-105'
+                          : 'cursor-not-allowed border border-slate-700 bg-slate-800/70 text-slate-500 shadow-none'
+                    }`}
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    {isFree
+                      ? 'Open Free Pack!'
+                      : canAfford
+                        ? `Buy & Open • $${selectedSet.packPrice}`
+                        : `Need $${selectedSet.packPrice - gameState.coins} More`}
+                  </button>
+
+                  {gameState.autoOpenUnlocked ? (
                     <button
+                      id={`auto-open-pack-${selectedSet.id}`}
                       type="button"
-                      onClick={() => onGoToBinder()}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/50 py-2 text-xs font-semibold text-amber-300 transition hover:bg-slate-800"
+                      disabled={!canAfford}
+                      onClick={() => onStartAutoOpen(selectedSet)}
+                      className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 font-display text-xs font-black uppercase tracking-wide transition active:scale-[0.97] ${
+                        canAfford
+                          ? 'border-sky-400/50 bg-sky-500/15 text-sky-300 shadow-md shadow-sky-500/10 hover:bg-sky-500/25'
+                          : 'cursor-not-allowed border-slate-800 bg-slate-900/60 text-slate-500'
+                      }`}
                     >
-                      Sell cards (${collectionValue.toLocaleString()})
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <Repeat className="h-3.5 w-3.5" />
+                      {canAfford
+                        ? `Auto Open ${selectedSet.shortName} (${autoOpenSeconds}s)`
+                        : `Auto Open • Need $${selectedSet.packPrice - gameState.coins} More`}
+                    </button>
+                  ) : (
+                    <button
+                      id="locked-auto-open-hint"
+                      type="button"
+                      onClick={() => {
+                        document
+                          .getElementById('auto-open-shop-card')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-[11px] font-bold text-slate-400 transition hover:border-slate-700 hover:text-slate-200"
+                    >
+                      <Lock className="h-3 w-3 text-amber-400" />
+                      Auto Open Locked • Unlock for ${AUTO_OPEN_UNLOCK_PRICE.toLocaleString()} below
                     </button>
                   )}
-                </div>
+
+                  {!canAfford && (
+                    <div className="flex flex-col gap-1.5 sm:flex-row">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSet(0)}
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                      >
+                        <Gift className="h-3.5 w-3.5" />
+                        Rip Free Base Set
+                      </button>
+                      {collectionValue > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => onGoToBinder()}
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/50 py-2 text-xs font-semibold text-amber-300 transition hover:bg-slate-800"
+                        >
+                          Sell cards (${collectionValue.toLocaleString()})
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>
