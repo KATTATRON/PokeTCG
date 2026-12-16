@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Check, DollarSign, FastForward, Sparkles, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, DollarSign, FastForward, RotateCw, Sparkles } from 'lucide-react';
 import type { Card, PulledCard, SetConfig } from '../types/tcg';
 import { CardBack } from './CardBack';
 import { CardArtwork } from './CardArtwork';
@@ -20,7 +20,12 @@ interface PackOpeningModalProps {
   ownedCollection: Record<string, number>;
   soundEnabled: boolean;
   moneyMultiplier?: number;
-  onComplete: (keptPulls: PulledCard[], soldPulls: PulledCard[]) => void;
+  userCoins?: number;
+  onComplete: (
+    keptPulls: PulledCard[],
+    soldPulls: PulledCard[],
+    openAgain?: boolean
+  ) => void;
 }
 
 type Stage = 'ripping' | 'revealing' | 'summary';
@@ -62,8 +67,10 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   ownedCollection,
   soundEnabled,
   moneyMultiplier = 1,
+  userCoins = 0,
   onComplete,
 }) => {
+  const modalRef = useRef<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<Stage>('ripping');
   const [isTearing, setIsTearing] = useState(false);
   const [tearProgress, setTearProgress] = useState(0);
@@ -329,11 +336,22 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     });
   };
 
-  const handleConfirmDecision = (sellSet: Set<string>) => {
+  const handleConfirmDecision = (sellSet: Set<string>, openAgain = false) => {
     const sold = pulls.filter((p) => sellSet.has(p.pullId));
     const kept = pulls.filter((p) => !sellSet.has(p.pullId));
-    onComplete(kept, sold);
+    onComplete(kept, sold, openAgain);
   };
+
+  // Prevent background Shop scrolling on iOS/Android during pack ripping & card swiping
+  useEffect(() => {
+    const el = modalRef.current;
+    if (!el || stage === 'summary') return;
+    const blockTouchScroll = (e: TouchEvent) => {
+      e.preventDefault();
+    };
+    el.addEventListener('touchmove', blockTouchScroll, { passive: false });
+    return () => el.removeEventListener('touchmove', blockTouchScroll);
+  }, [stage]);
 
   const getCardRing = (card: Card): string => {
     if (card.rarity === 'RGB Rare') {
@@ -351,7 +369,10 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#070b14]/98 backdrop-blur-xl">
+    <div
+      ref={modalRef}
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden overscroll-none bg-[#070b14]/98 backdrop-blur-xl"
+    >
       {/* Top Bar inside Modal */}
       <div className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2">
@@ -378,9 +399,9 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
         )}
       </div>
 
-      {/* STAGE 1: RIP PACK (Dead-centered) */}
+      {/* STAGE 1: RIP PACK (Dead-centered, scroll-locked) */}
       {stage === 'ripping' && (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 pb-10">
+        <div className="flex min-h-0 flex-1 touch-none flex-col items-center justify-center overflow-hidden overscroll-none px-6 pb-10">
           <p className="mb-2 font-display text-lg font-extrabold text-amber-400">
             Ready to Rip!
           </p>
@@ -426,9 +447,9 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
         </div>
       )}
 
-      {/* STAGE 2: CARD-BY-CARD REVEAL WITH SWIPE & HOLO/RGB SPIN */}
+      {/* STAGE 2: CARD-BY-CARD REVEAL WITH SWIPE & HOLO/RGB SPIN (scroll-locked) */}
       {stage === 'revealing' && currentPull && (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-x-hidden overflow-y-auto px-4 pb-8 pt-2">
+        <div className="flex min-h-0 flex-1 touch-none flex-col items-center justify-between overflow-hidden overscroll-none px-4 pb-8 pt-2">
           {/* Progress Dots */}
           <div className="flex flex-col items-center gap-2">
             <span className="font-display text-xs font-bold uppercase tracking-widest text-slate-400">
@@ -690,7 +711,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
 
           {/* Sticky Decision Bar */}
           <div className="border-t border-slate-800 bg-[#0b1120]/95 p-4 pb-safe">
-            <div className="mx-auto max-w-2xl space-y-2.5">
+            <div className="mx-auto max-w-2xl space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 {duplicatePullIds.size > 0 && (
                   <button
@@ -719,16 +740,42 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                 </button>
               </div>
 
-              <button
-                id="confirm-pack-decision-btn"
-                type="button"
-                onClick={() => handleConfirmDecision(selectedToSell)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 py-3.5 font-display text-sm font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-105 active:scale-[0.98]"
-              >
-                {selectedToSell.size === 0
-                  ? 'Keep All in Binder'
-                  : `Keep ${pulls.length - selectedToSell.size} & Sell ${selectedToSell.size} (+$${selectedSellValue.toLocaleString()})`}
-              </button>
+              {(() => {
+                const postBalance = userCoins + selectedSellValue;
+                const isPackFree = Boolean(set.alwaysFree || set.packPrice === 0);
+                const canOpenAgain = isPackFree || postBalance >= set.packPrice;
+                const needed = Math.max(0, set.packPrice - postBalance);
+
+                return (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      id="confirm-pack-decision-btn"
+                      type="button"
+                      onClick={() => handleConfirmDecision(selectedToSell, false)}
+                      className="flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 px-3 py-3.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-105 active:scale-[0.98]"
+                    >
+                      {selectedToSell.size === 0
+                        ? 'Keep All'
+                        : `Keep ${pulls.length - selectedToSell.size} & Sell ${selectedToSell.size}`}
+                    </button>
+
+                    <button
+                      id="open-again-pack-btn"
+                      type="button"
+                      disabled={!canOpenAgain}
+                      onClick={() => handleConfirmDecision(selectedToSell, true)}
+                      className="flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-3.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-105 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 active:scale-[0.98]"
+                    >
+                      <RotateCw className="h-3.5 w-3.5" />
+                      {isPackFree
+                        ? 'Open Again'
+                        : canOpenAgain
+                          ? `Open Again ($${set.packPrice})`
+                          : `Need $${needed}`}
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>

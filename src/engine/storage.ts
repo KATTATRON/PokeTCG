@@ -6,7 +6,7 @@ const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.8';
+export const CURRENT_UPDATE_VERSION = 'v1.9';
 
 export const STIPEND_AMOUNT = 120;
 
@@ -116,13 +116,18 @@ export function getSlabsTotalValue(slabs: GameState['gradedSlabs']): number {
   return slabs.reduce((sum, slab) => sum + slab.gradedValue, 0);
 }
 
-export function getDuplicateSellInfo(collection: Record<string, number>): {
+export function getDuplicateSellInfo(
+  collection: Record<string, number>,
+  setCards?: { id: string }[]
+): {
   count: number;
   value: number;
 } {
+  const allowedIds = setCards ? new Set(setCards.map((c) => c.id)) : null;
   let count = 0;
   let value = 0;
   for (const [cardId, qty] of Object.entries(collection)) {
+    if (allowedIds && !allowedIds.has(cardId)) continue;
     if (qty > 1) {
       const card = CARDS_BY_ID[cardId];
       if (card) {

@@ -1,18 +1,18 @@
-// Synthesized Web Audio API + PCM WAV HTMLAudioElement sound effects
+// Synthesized Web Audio API + Preloaded Base64 PCM WAV HTMLAudioElement sound effects
 // Cues:
 // - playPackRip: crisp foil tear + metallic crinkle shimmer
 // - playCardSwipe: soft tactile cardstock whoosh/flick
 // - playHitPull: celebratory chime scaled by hit tier (rare / holo / chase)
 //
 // Hardened for iOS Safari, iOS Standalone Web App, and Android Chrome across
-// phone screen lock/unlock, app switching, and tab backgrounding:
-// 1. Never consumes recovery flags on touchstart/pointerdown (only on WebKit-valid
-//    activation events: touchend, pointerup, click, keydown).
-// 2. Verifies AudioContext.currentTime is actively advancing after resume() so a
-//    frozen post-lock CoreAudio graph is immediately detected and replaced.
-// 3. Falls back seamlessly to pre-synthesized 16-bit PCM WAV HTMLAudioElements
-//    whenever AudioContext isn't verified ticking (guarantees audio on the very
-//    first tap after unlocking a phone!).
+// switching apps, returning from background, and phone screen lock/unlock:
+// 1. Pre-encodes 16-bit PCM WAV data URIs into dedicated preloaded HTMLAudioElement pools
+//    (avoids URL.createObjectURL blob revocation & iOS InvalidStateError on currentTime = 0).
+// 2. Only treats touchend / click / keydown as WebKit user activations (never wastes
+//    recovery flags during touchstart / pointerdown / pointerup).
+// 3. Proactively disposes pre-background AudioContexts and verifies currentTime ticks
+//    after resume; plays immediately via preloaded HTMLAudioElement whenever Web Audio
+//    isn't verified ticking.
 
 const SOUND_ENABLED_KEY = 'poketcg_sound_enabled';
 
@@ -27,12 +27,13 @@ let wasBackgrounded = false;
 let listenersAttached = false;
 
 let persistentSilentAudio: HTMLAudioElement | null = null;
-let sfxAudio: HTMLAudioElement | null = null;
 let hitAudio: HTMLAudioElement | null = null;
 let hitAudioUnlocked = false;
-let lastWavPlayedAt = 0;
+let lastSwipePlayedAt = 0;
 
-const wavUrlCache: Partial<Record<CueName, string>> = {};
+const wavDataUriCache: Partial<Record<CueName, string>> = {};
+const sfxAudioPools: Partial<Record<CueName, HTMLAudioElement[]>> = {};
+const sfxPoolCursor: Partial<Record<CueName, number>> = {};
 
 // Tiny 1-sample silent WAV to wake iOS/Android media session on user gesture
 const SILENT_WAV_DATA_URI =
@@ -62,11 +63,12 @@ function getAudioContextConstructor(): typeof AudioContext | null {
 }
 
 // ============================================================
-// 16-bit PCM WAV Synthesizer (zero external files, ~120 KB total)
+// Base64 16-bit PCM WAV Synthesizer (zero network/blob issues)
 // ============================================================
-function encodeMonoWavBlobUrl(samples: Float32Array, sampleRate = 22050): string {
-  const buffer = new ArrayBuffer(44 + samples.length * 2);
-  const view = new DataView(buffer);
+function encodeMonoWavDataUri(samples: Float32Array, sampleRate = 22050): string {
+  const byteLength = 44 + samples.length * 2;
+  const bytes = new Uint8Array(byteLength);
+  const view = new DataView(bytes.buffer);
 
   const writeStr = (offset: number, str: string) => {
     for (let i = 0; i < str.length; i++) {
@@ -95,8 +97,13 @@ function encodeMonoWavBlobUrl(samples: Float32Array, sampleRate = 22050): string
     offset += 2;
   }
 
-  const blob = new Blob([buffer], { type: 'audio/wav' });
-  return URL.createObjectURL(blob);
+  let binary = '';
+  const chunkSize = 8192;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+    binary += String.fromCharCode(...chunk);
+  }
+  return `data:audio/wav;base64,${btoa(binary)}`;
 }
 
 function addToneToBuffer(
@@ -128,10 +135,10 @@ function addToneToBuffer(
   }
 }
 
-function getCueWavUrl(cue: CueName): string | null {
-  if (typeof URL === 'undefined' || typeof Blob === 'undefined') return null;
-  const cached = wavUrlCache[cue];
+function getCueWavDataUri(cue: CueName): string | null {
+  const cached = wavDataUriCache[cue];
   if (cached) return cached;
+  if (typeof btoa === 'undefined') return null;
 
   const sr = 22050;
   let samples: Float32Array;
@@ -183,54 +190,103 @@ function getCueWavUrl(cue: CueName): string | null {
   }
 
   try {
-    const url = encodeMonoWavBlobUrl(samples, sr);
-    wavUrlCache[cue] = url;
-    return url;
+    const uri = encodeMonoWavDataUri(samples, sr);
+    wavDataUriCache[cue] = uri;
+    return uri;
   } catch {
     return null;
+  }
+}
+
+function getPooledAudioElement(cue: CueName): HTMLAudioElement | null {
+  if (typeof Audio === 'undefined') return null;
+  const uri = getCueWavDataUri(cue);
+  if (!uri) return null;
+
+  let pool = sfxAudioPools[cue];
+  if (!pool) {
+    const size = cue === 'swipe' ? 3 : 2;
+    pool = Array.from({ length: size }, () => {
+      const el = new Audio(uri);
+      el.setAttribute('playsinline', 'true');
+      el.preload = 'auto';
+      el.volume = 0.85;
+      try {
+        el.load();
+      } catch {
+        // Ignore preload error
+      }
+      return el;
+    });
+    sfxAudioPools[cue] = pool;
+    sfxPoolCursor[cue] = 0;
+  }
+
+  const idx = sfxPoolCursor[cue] ?? 0;
+  sfxPoolCursor[cue] = (idx + 1) % pool.length;
+  return pool[idx];
+}
+
+function safeRewindAndPlay(el: HTMLAudioElement): void {
+  try {
+    el.pause();
+  } catch {
+    // Ignore pause errors
+  }
+  // Never set currentTime = 0 while readyState === 0 (throws InvalidStateError on iOS Safari)
+  if (el.readyState > 0) {
+    try {
+      el.currentTime = 0;
+    } catch {
+      // Ignore seek errors on streaming/unloaded media
+    }
+  }
+  el.volume = 0.85;
+  try {
+    const p = el.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
+  } catch {
+    // Ignore play errors
   }
 }
 
 function playCueViaHtmlAudio(cue: CueName, isDelayedEffect: boolean): void {
   if (typeof Audio === 'undefined') return;
   const nowMs = Date.now();
-  if (cue === 'swipe' && nowMs - lastWavPlayedAt < 50) return;
-  lastWavPlayedAt = nowMs;
+  if (cue === 'swipe' && nowMs - lastSwipePlayedAt < 45) return;
+  if (cue === 'swipe') lastSwipePlayedAt = nowMs;
 
-  const url = getCueWavUrl(cue);
-  if (!url) return;
-
-  try {
-    let target: HTMLAudioElement;
-    if (isDelayedEffect) {
-      if (!hitAudio) {
-        hitAudio = new Audio();
-        hitAudio.setAttribute('playsinline', 'true');
+  if (isDelayedEffect && hitAudio && hitAudioUnlocked) {
+    const uri = getCueWavDataUri(cue);
+    if (uri) {
+      try {
+        hitAudio.pause();
+        if (hitAudio.src !== uri) {
+          hitAudio.src = uri;
+          hitAudio.load();
+        } else if (hitAudio.readyState > 0) {
+          hitAudio.currentTime = 0;
+        }
+        hitAudio.volume = 0.85;
+        const p = hitAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        return;
+      } catch {
+        // Fallback to pool below
       }
-      target = hitAudio;
-    } else {
-      if (!sfxAudio) {
-        sfxAudio = new Audio();
-        sfxAudio.setAttribute('playsinline', 'true');
-      }
-      target = sfxAudio;
     }
+  }
 
-    target.pause();
-    target.src = url;
-    target.currentTime = 0;
-    target.volume = 0.85;
-    const p = target.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {});
-    }
-  } catch {
-    // Ignore playback errors
+  const el = getPooledAudioElement(cue);
+  if (el) {
+    safeRewindAndPlay(el);
   }
 }
 
 // ============================================================
-// Web Audio Lifecycle & Freeze Detection
+// Web Audio Lifecycle & Clock Freeze Detection
 // ============================================================
 function closeStaleContext(): void {
   if (verifyTimerId !== null) {
@@ -265,7 +321,6 @@ function scheduleClockVerification(ctx: AudioContext): void {
       needsAudioRecovery = false;
       wasBackgrounded = false;
     } else {
-      // Context stayed suspended or CoreAudio clock froze after phone lock
       audioVerifiedTicking = false;
       needsAudioRecovery = true;
     }
@@ -347,22 +402,34 @@ function playSilentBuffer(ctx: AudioContext): void {
 function primeHtmlAudioElements(): void {
   if (typeof Audio === 'undefined') return;
   try {
+    // Pre-build pooled cues right inside first user activation
+    getPooledAudioElement('swipe');
+    getPooledAudioElement('rip');
+
     if (!persistentSilentAudio) {
       persistentSilentAudio = new Audio(SILENT_WAV_DATA_URI);
       persistentSilentAudio.setAttribute('playsinline', 'true');
       persistentSilentAudio.preload = 'auto';
       persistentSilentAudio.volume = 0.01;
     }
-    persistentSilentAudio.currentTime = 0;
+    if (persistentSilentAudio.readyState > 0) {
+      try {
+        persistentSilentAudio.currentTime = 0;
+      } catch {
+        // Ignore
+      }
+    }
     const p1 = persistentSilentAudio.play();
     if (p1 && typeof p1.catch === 'function') p1.catch(() => {});
 
     if (!hitAudioUnlocked) {
       if (!hitAudio) {
-        hitAudio = new Audio();
+        hitAudio = new Audio(SILENT_WAV_DATA_URI);
         hitAudio.setAttribute('playsinline', 'true');
+        hitAudio.preload = 'auto';
+      } else {
+        hitAudio.src = SILENT_WAV_DATA_URI;
       }
-      hitAudio.src = SILENT_WAV_DATA_URI;
       hitAudio.volume = 0.01;
       const p2 = hitAudio.play();
       if (p2 && typeof p2.then === 'function') {
@@ -397,8 +464,8 @@ export function saveSoundEnabled(enabled: boolean): void {
 }
 
 /**
- * Unlock / recover audio inside a real user activation (touchend / pointerup / click / keydown).
- * Recreates dead/interrupted AudioContexts and re-primes HTMLAudioElement channels after phone lock.
+ * Unlock / recover audio inside WebKit-valid user activations (touchend / click / keydown).
+ * Recreates dead/interrupted AudioContexts and re-primes HTMLAudioElement channels after app switch.
  */
 export function unlockAudio(fromUserActivation = true): AudioContext | null {
   configureAudioSession();
@@ -407,7 +474,8 @@ export function unlockAudio(fromUserActivation = true): AudioContext | null {
     primeHtmlAudioElements();
   }
 
-  const ctx = getAudioContext(fromUserActivation && (wasBackgrounded || needsAudioRecovery));
+  const shouldRecreate = fromUserActivation && (wasBackgrounded || needsAudioRecovery);
+  const ctx = getAudioContext(shouldRecreate);
   if (!ctx) return null;
 
   const state = ctx.state as string;
@@ -441,7 +509,7 @@ export function unlockAudio(fromUserActivation = true): AudioContext | null {
 
 /**
  * Attaches lifecycle and gesture listeners once so audio recovers reliably after
- * locking/reopening the phone screen, switching apps, or changing tabs.
+ * switching apps on mobile, switching browser tabs, or locking/reopening the screen.
  */
 export function attachGlobalAudioUnlock(): void {
   if (typeof window === 'undefined' || listenersAttached) return;
@@ -451,46 +519,43 @@ export function attachGlobalAudioUnlock(): void {
     unlockAudio(true);
   };
 
-  const markPhoneLockedOrHidden = () => {
+  const markBackgroundedOrSwitched = () => {
     audioVerifiedTicking = false;
     hitAudioUnlocked = false;
     needsAudioRecovery = true;
     wasBackgrounded = true;
-    // Proactively dispose pre-lock AudioContext so next tap builds a clean CoreAudio graph
+    // Proactively dispose pre-background AudioContext so next tap builds a clean CoreAudio graph
     closeStaleContext();
   };
 
   const handleForegroundReturn = () => {
     needsAudioRecovery = true;
     audioVerifiedTicking = false;
+    hitAudioUnlocked = false;
     configureAudioSession();
   };
 
-  // Only bind WebKit-valid user activation events (NOT touchstart/pointerdown)
+  // Only bind WebKit-valid user activation events (NOT touchstart/pointerdown/pointerup)
   window.addEventListener('touchend', handleActivation, { passive: true, capture: true });
-  window.addEventListener('pointerup', handleActivation, { passive: true, capture: true });
   window.addEventListener('click', handleActivation, { passive: true, capture: true });
   window.addEventListener('keydown', handleActivation, { passive: true, capture: true });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      markPhoneLockedOrHidden();
+      markBackgroundedOrSwitched();
     } else if (document.visibilityState === 'visible') {
       handleForegroundReturn();
     }
   });
 
-  window.addEventListener('pagehide', markPhoneLockedOrHidden);
-  window.addEventListener('freeze' as keyof WindowEventMap, markPhoneLockedOrHidden);
+  window.addEventListener('pagehide', markBackgroundedOrSwitched);
+  window.addEventListener('freeze' as keyof WindowEventMap, markBackgroundedOrSwitched);
   window.addEventListener('pageshow', handleForegroundReturn);
   window.addEventListener('resume' as keyof WindowEventMap, handleForegroundReturn);
   window.addEventListener('focus', handleForegroundReturn);
   window.addEventListener('blur', () => {
-    if (document.visibilityState === 'hidden') {
-      markPhoneLockedOrHidden();
-    } else {
-      needsAudioRecovery = true;
-    }
+    // Switching apps on iOS/Android often triggers blur before or instead of pagehide
+    markBackgroundedOrSwitched();
   });
 }
 

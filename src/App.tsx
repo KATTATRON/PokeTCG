@@ -43,6 +43,7 @@ import { SlabInspectModal } from './components/SlabInspectModal';
 import { UpdateLogModal } from './components/UpdateLogModal';
 
 interface ActivePackSession {
+  packSessionId: number;
   set: SetConfig;
   pulls: PulledCard[];
   isGodPack: boolean;
@@ -78,6 +79,44 @@ export function App() {
     saveSoundEnabled(soundEnabled);
   }, [soundEnabled]);
 
+  // Prevent accidental background Shop/Binder/Stats scrolling on iOS, Android, and desktop while any modal is open
+  const hasAnyModalOpen = Boolean(
+    activePack || activeSlabReturn || inspectingCard || inspectingSlab || showUpdateLog
+  );
+  useEffect(() => {
+    if (!hasAnyModalOpen) return;
+    const scrollY = window.scrollY;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPosition = document.body.style.position;
+    const prevBodyTop = document.body.style.top;
+    const prevBodyLeft = document.body.style.left;
+    const prevBodyRight = document.body.style.right;
+    const prevBodyWidth = document.body.style.width;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+    document.body.style.overscrollBehavior = 'none';
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.position = prevBodyPosition;
+      document.body.style.top = prevBodyTop;
+      document.body.style.left = prevBodyLeft;
+      document.body.style.right = prevBodyRight;
+      document.body.style.width = prevBodyWidth;
+      document.body.style.overscrollBehavior = prevOverscroll;
+      window.scrollTo(0, scrollY);
+    };
+  }, [hasAnyModalOpen]);
+
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => {
@@ -90,16 +129,20 @@ export function App() {
     Object.values(gameState.freePacksAvailable).some(Boolean) ||
     isSoftLocked(gameState);
 
-  const handleOpenPack = (set: SetConfig) => {
-    unlockAudio();
+  const launchPack = (
+    set: SetConfig,
+    availableCoins: number,
+    currentCollection: Record<string, number>,
+    freePacksMap: Record<string, boolean>
+  ): ActivePackSession | null => {
     const isFree = Boolean(
       set.alwaysFree ||
         set.packPrice === 0 ||
-        (set.id !== '30c' && gameState.freePacksAvailable[set.id])
+        (set.id !== '30c' && freePacksMap[set.id])
     );
-    if (!isFree && gameState.coins < set.packPrice) return;
+    if (!isFree && availableCoins < set.packPrice) return null;
 
-    const result = generatePack(set, gameState.collection);
+    const result = generatePack(set, currentCollection);
 
     const holosInPack = result.cards.filter(
       (p) =>
@@ -131,16 +174,34 @@ export function App() {
       },
     }));
 
-    setActivePack({
+    return {
+      packSessionId: Date.now() + Math.random(),
       set,
       pulls: result.cards,
       isGodPack: result.isGodPack,
-    });
+    };
+  };
+
+  const handleOpenPack = (set: SetConfig) => {
+    unlockAudio();
+    const session = launchPack(
+      set,
+      gameState.coins,
+      gameState.collection,
+      gameState.freePacksAvailable
+    );
+    if (session) {
+      setActivePack(session);
+    }
   };
 
   const moneyBoost = getMoneyBoostInfo(gameState.collection, gameState.gradedSlabs);
 
-  const handlePackComplete = (keptPulls: PulledCard[], soldPulls: PulledCard[]) => {
+  const handlePackComplete = (
+    keptPulls: PulledCard[],
+    soldPulls: PulledCard[],
+    openAgain = false
+  ) => {
     const nextCollectionCheck = { ...gameState.collection };
     for (const p of keptPulls) {
       nextCollectionCheck[p.card.id] = (nextCollectionCheck[p.card.id] ?? 0) + 1;
@@ -152,6 +213,8 @@ export function App() {
     const newlyCompletedSet = postKeepBoost.bonusPct > moneyBoost.bonusPct;
     const rawEarned = soldPulls.reduce((sum, p) => sum + p.card.sellValue, 0);
     const earned = applyMoneyBoost(rawEarned, postKeepBoost.multiplier);
+    const nextCoinsAfterPack = gameState.coins + earned;
+    const finishedSet = activePack?.set;
 
     setGameState((prev) => {
       const nextCollection = { ...prev.collection };
@@ -169,6 +232,24 @@ export function App() {
         },
       };
     });
+
+    if (openAgain && finishedSet) {
+      const nextSession = launchPack(
+        finishedSet,
+        nextCoinsAfterPack,
+        nextCollectionCheck,
+        gameState.freePacksAvailable
+      );
+      if (nextSession) {
+        setActivePack(nextSession);
+        if (newlyCompletedSet) {
+          showToast(`Set Complete! +${postKeepBoost.bonusPct}% Money Boost Active!`);
+        } else if (earned > 0) {
+          showToast(`Saved pack (+$${earned.toLocaleString()}) • Opening next!`);
+        }
+        return;
+      }
+    }
 
     setActivePack(null);
 
@@ -258,14 +339,14 @@ export function App() {
     );
   };
 
-  const handleSellAllDuplicates = () => {
+  const handleSellAllDuplicates = (setId?: string) => {
     let soldCount = 0;
     let rawEarned = 0;
 
     for (const [cardId, qty] of Object.entries(gameState.collection)) {
       if (qty > 1) {
         const card = CARDS_BY_ID[cardId];
-        if (card) {
+        if (card && (!setId || card.setId === setId)) {
           soldCount += qty - 1;
           rawEarned += card.sellValue * (qty - 1);
         }
@@ -274,12 +355,16 @@ export function App() {
     if (soldCount === 0) return;
 
     const earned = applyMoneyBoost(rawEarned, moneyBoost.multiplier);
+    const setName = setId ? SETS.find((s) => s.id === setId)?.shortName : undefined;
 
     setGameState((prev) => {
-      const nextCollection: Record<string, number> = {};
+      const nextCollection: Record<string, number> = { ...prev.collection };
       for (const [cardId, qty] of Object.entries(prev.collection)) {
-        if (qty >= 1) {
-          nextCollection[cardId] = 1;
+        if (qty > 1) {
+          const card = CARDS_BY_ID[cardId];
+          if (card && (!setId || card.setId === setId)) {
+            nextCollection[cardId] = 1;
+          }
         }
       }
 
@@ -294,7 +379,9 @@ export function App() {
       };
     });
 
-    showToast(`Sold ${soldCount} duplicates for +$${earned.toLocaleString()}!`);
+    showToast(
+      `Sold ${soldCount} ${setName ? `${setName} ` : ''}duplicates for +$${earned.toLocaleString()}!`
+    );
   };
 
   const handleClaimStipend = () => {
@@ -551,12 +638,14 @@ export function App() {
       {/* Pack Opening Fullscreen Modal */}
       {activePack && (
         <PackOpeningModal
+          key={activePack.packSessionId}
           set={activePack.set}
           pulls={activePack.pulls}
           isGodPack={activePack.isGodPack}
           ownedCollection={gameState.collection}
           soundEnabled={soundEnabled}
           moneyMultiplier={moneyBoost.multiplier}
+          userCoins={gameState.coins}
           onComplete={handlePackComplete}
         />
       )}

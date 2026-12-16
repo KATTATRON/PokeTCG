@@ -289,11 +289,11 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
                   WebkitTransformStyle: 'preserve-3d',
                 }}
               >
-                {/* Slab Front Face */}
+                {/* Slab Front Face (z = +7px) */}
                 <div
                   className="pointer-events-none relative"
                   style={{
-                    transform: 'translateZ(2px)',
+                    transform: 'translateZ(7px)',
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
                   }}
@@ -314,11 +314,65 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
                   />
                 </div>
 
-                {/* Slab Back Face */}
+                {/* Real 14px Thick Acrylic Side / Top / Bottom Case Walls */}
                 <div
-                  className="pointer-events-none absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-slate-300/25 bg-gradient-to-b from-slate-200/15 via-slate-900/95 to-slate-950 p-1.5 shadow-xl"
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute bottom-3 top-3 left-0 border-x ${
+                    meta.isGemMint
+                      ? 'border-amber-200/55 bg-gradient-to-r from-amber-200/35 via-slate-100/20 to-amber-300/40'
+                      : 'border-sky-100/45 bg-gradient-to-r from-slate-200/35 via-sky-100/20 to-slate-300/35'
+                  }`}
                   style={{
-                    transform: 'rotateY(180deg) translateZ(2px)',
+                    width: '14px',
+                    marginLeft: '-7px',
+                    transform: 'rotateY(-90deg)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute bottom-3 top-3 right-0 border-x ${
+                    meta.isGemMint
+                      ? 'border-amber-200/55 bg-gradient-to-r from-amber-300/40 via-slate-100/20 to-amber-200/35'
+                      : 'border-sky-100/45 bg-gradient-to-r from-slate-300/35 via-sky-100/20 to-slate-200/35'
+                  }`}
+                  style={{
+                    width: '14px',
+                    marginRight: '-7px',
+                    transform: 'rotateY(90deg)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute left-3 right-3 top-0 border-y ${
+                    meta.isGemMint
+                      ? 'border-amber-200/55 bg-gradient-to-b from-amber-200/40 via-slate-100/25 to-amber-300/40'
+                      : 'border-sky-100/45 bg-gradient-to-b from-slate-200/40 via-sky-100/25 to-slate-300/40'
+                  }`}
+                  style={{
+                    height: '14px',
+                    marginTop: '-7px',
+                    transform: 'rotateX(90deg)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute left-3 right-3 bottom-0 border-y ${
+                    meta.isGemMint
+                      ? 'border-amber-200/55 bg-gradient-to-b from-amber-300/40 via-slate-100/25 to-amber-200/40'
+                      : 'border-sky-100/45 bg-gradient-to-b from-slate-300/40 via-sky-100/25 to-slate-200/40'
+                  }`}
+                  style={{
+                    height: '14px',
+                    marginBottom: '-7px',
+                    transform: 'rotateX(-90deg)',
+                  }}
+                />
+
+                {/* Slab Back Face (z = -7px) */}
+                <div
+                  className="pointer-events-none absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-slate-300/30 bg-gradient-to-b from-slate-200/15 via-slate-900/95 to-slate-950 p-1.5 shadow-xl"
+                  style={{
+                    transform: 'rotateY(180deg) translateZ(7px)',
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
                   }}

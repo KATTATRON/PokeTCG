@@ -15,6 +15,19 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.9',
+    date: 'Dec 16, 2026',
+    title: 'Thick 3D Slabs, Open Again, Binder Set Dupes & Mobile Polish',
+    items: [
+      'Upgraded Slab Inspector with realistic thick 3D acrylic case walls you can spin 360° around.',
+      'Added an "Open Another Pack" button right on the Pack Summary screen so you can keep ripping back-to-back.',
+      'Binder "Sell Dupes" now sells duplicates ONLY from the currently selected set instead of across every set.',
+      'Locked background Shop scrolling while tearing open packs or swiping through cards.',
+      'Rebalanced 30th Celebration packs to $250 and reduced Base Set God Pack odds by 50% (0.05%).',
+      'Rebuilt mobile sound playback using preloaded PCM WAV pools so sound recovers reliably when switching apps.',
+    ],
+  },
+  {
     version: 'v1.8',
     date: 'Dec 15, 2026',
     title: 'Set Completion Money Boosts & 1/2,000 RGB Mew Odds',

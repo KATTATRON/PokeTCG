@@ -35,7 +35,7 @@ interface BinderViewProps {
   onSelectCard: (card: Card, ownedContext?: Card[]) => void;
   onInspectSlab: (slab: GradedSlab, sortedSlabs: GradedSlab[]) => void;
   onGoToGrading: () => void;
-  onSellAllDuplicates: () => void;
+  onSellAllDuplicates: (setId: string) => void;
 }
 
 type BaseFilterMode = 'all' | 'owned' | 'missing' | 'holo' | 'dupes';
@@ -83,19 +83,8 @@ export const BinderView: React.FC<BinderViewProps> = ({
   );
 
   const setDuplicateInfo = useMemo(() => {
-    let count = 0;
-    let value = 0;
-    for (const c of activeSet.cards) {
-      const qty = collection[c.id] ?? 0;
-      if (qty > 1) {
-        count += qty - 1;
-        value += c.sellValue * (qty - 1);
-      }
-    }
-    return { count, value };
+    return getDuplicateSellInfo(collection, activeSet.cards);
   }, [activeSet.cards, collection]);
-
-  const globalDupeInfo = useMemo(() => getDuplicateSellInfo(collection), [collection]);
 
   const filteredCards = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -292,16 +281,16 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 </p>
               </div>
 
-              {globalDupeInfo.count > 0 && (
+              {setDuplicateInfo.count > 0 && (
                 <button
                   id="binder-sell-dupes-btn"
                   type="button"
-                  onClick={onSellAllDuplicates}
+                  onClick={() => onSellAllDuplicates(activeSet.id)}
                   className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 font-display text-xs font-black text-slate-950 shadow transition hover:bg-emerald-400 active:scale-95"
                 >
                   <DollarSign className="h-3.5 w-3.5" />
-                  Sell {globalDupeInfo.count} Dupes (+$
-                  {applyMoneyBoost(globalDupeInfo.value, moneyMultiplier).toLocaleString()})
+                  Sell {setDuplicateInfo.count} {activeSet.shortName} Dupes (+$
+                  {applyMoneyBoost(setDuplicateInfo.value, moneyMultiplier).toLocaleString()})
                 </button>
               )}
             </div>
