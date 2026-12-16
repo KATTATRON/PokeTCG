@@ -20,7 +20,7 @@ const UPDATE_ENTRIES: UpdateEntry[] = [
     title: 'Pokémon TCG: Jungle Expansion (64 Cards)',
     items: [
       'Added Pokémon TCG: Jungle (Unlimited — Set base2) with all 64 cards (#1–#64) and classic Booster Pack art!',
-      '11 cards per pack ($150) featuring 33% Holo Rare odds, 8% Double-Hit excitement, and top chase Holos: Snorlax ($1,800), Vaporeon ($1,500), Flareon ($1,450), and Jolteon ($1,400).',
+      '6 cards per pack ($150) featuring 33% Holo Rare odds, 8% Double-Hit excitement, and top chase Holos: Snorlax ($1,800), Vaporeon ($1,500), Flareon ($1,450), and Jolteon ($1,400).',
       'Added dedicated Jungle tabs in the Shop Pack Selector, Collection Binder (64/64 grants +25% Money Boost), Trainer Stats, and Card Grading Lab!',
     ],
   },
