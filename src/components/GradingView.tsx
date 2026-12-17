@@ -398,7 +398,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
                     { id: 'all', label: 'All Sets' },
@@ -414,7 +414,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
                     key={pill.id}
                     type="button"
                     onClick={() => setSetFilter(pill.id)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                    className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold transition ${
                       setFilter === pill.id
                         ? 'bg-amber-400 text-slate-950'
                         : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
