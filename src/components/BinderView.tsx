@@ -145,18 +145,34 @@ export const BinderView: React.FC<BinderViewProps> = ({
   const selectedCategoryObj =
     VAULT_CATEGORIES.find((c) => c.id === activeCategory) ?? VAULT_CATEGORIES[1];
 
+  const slabCardIds = useMemo(
+    () => new Set(gradedSlabs.map((s) => s.cardId)),
+    [gradedSlabs]
+  );
+
   const uniqueOwned = useMemo(
     () => activeSet.cards.filter((c) => (collection[c.id] ?? 0) > 0).length,
     [activeSet, collection]
   );
 
+  const isActiveSetCompleted = useMemo(
+    () =>
+      activeSet.cards.every(
+        (c) => (collection[c.id] ?? 0) > 0 || slabCardIds.has(c.id)
+      ),
+    [activeSet, collection, slabCardIds]
+  );
+
   const setBinderValue = useMemo(
     () =>
-      activeSet.cards.reduce(
-        (sum, c) => sum + c.sellValue * (collection[c.id] ?? 0),
-        0
+      applyMoneyBoost(
+        activeSet.cards.reduce(
+          (sum, c) => sum + c.sellValue * (collection[c.id] ?? 0),
+          0
+        ),
+        moneyMultiplier
       ),
-    [activeSet, collection]
+    [activeSet, collection, moneyMultiplier]
   );
 
   const setDuplicateInfo = useMemo(() => {
@@ -914,7 +930,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
             {/* Set Completion Money Boost Reward Callout */}
             <div className="mt-2.5 flex items-center justify-between text-[11px]">
-              {uniqueOwned >= activeSet.totalCards ? (
+              {isActiveSetCompleted ? (
                 <span className="inline-flex items-center gap-1 font-bold text-emerald-300">
                   <Sparkles className="h-3.5 w-3.5 text-amber-300" />
                   Set Complete! +{getSetCompletionBonusPct(activeSet.id)}% Money Boost Active

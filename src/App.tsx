@@ -839,6 +839,7 @@ export function App() {
           <ShopView
             sets={SETS}
             gameState={gameState}
+            moneyMultiplier={moneyBoost.multiplier}
             requestedSetId={shopTargetSetId}
             onOpenPack={handleOpenPack}
             onUnlockSet={handleUnlockSet}

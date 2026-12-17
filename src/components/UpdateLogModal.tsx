@@ -15,6 +15,15 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.19',
+    date: 'Dec 17, 2026',
+    title: 'Pack & Set Completion Boost Price Display Fix',
+    items: [
+      'Individual card prices shown inside Pack Opening (both during card-by-card reveals and in the Pack Summary grid) now apply your active Set Completion & Graded Hit Cash Boost multiplier to match Sell All and Sell Dupes.',
+      'Set Completion status badges in the Shop and Binder now also count graded slabs toward completing a set and reflect your active cash boost across Binder Value, Stack Total, and Top Chase Cards.',
+    ],
+  },
+  {
     version: 'v1.18',
     date: 'Dec 17, 2026',
     title: 'Base Set 2 Card Value Buffs',

@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { Award, DollarSign, Layers, PackageOpen, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import type { CardRarity, GameState, GradingScale, SetConfig } from '../types/tcg';
 import {
+  applyMoneyBoost,
   getCollectionTotalValue,
   getDuplicateSellInfo,
   getGradedBinderStatus,
+  getMoneyBoostInfo,
+  getSetCompletionBonusPct,
   getSlabsTotalValue,
   isSetUnlocked,
 } from '../engine/storage';
@@ -54,6 +57,8 @@ export const StatsView: React.FC<StatsViewProps> = ({
     VAULT_CATEGORIES.find((c) => c.id === activeCategory) ?? VAULT_CATEGORIES[1];
 
   const activeSet = sets.find((s) => s.id === activeCategory) ?? sets[0];
+  const moneyBoost = getMoneyBoostInfo(gameState.collection, gameState.gradedSlabs);
+  const isActiveSetDone = moneyBoost.completedSetIds.includes(activeSet.id);
 
   const uniqueOwned = activeSet.cards.filter(
     (c) => (gameState.collection[c.id] ?? 0) > 0
@@ -63,12 +68,21 @@ export const StatsView: React.FC<StatsViewProps> = ({
     0
   );
   const slabsVaultValue = getSlabsTotalValue(gameState.gradedSlabs);
-  const totalBinderValue = getCollectionTotalValue(gameState.collection) + slabsVaultValue;
-  const setBinderValue = activeSet.cards.reduce(
-    (sum, c) => sum + c.sellValue * (gameState.collection[c.id] ?? 0),
-    0
+  const totalBinderValue =
+    applyMoneyBoost(getCollectionTotalValue(gameState.collection), moneyBoost.multiplier) +
+    slabsVaultValue;
+  const setBinderValue = applyMoneyBoost(
+    activeSet.cards.reduce(
+      (sum, c) => sum + c.sellValue * (gameState.collection[c.id] ?? 0),
+      0
+    ),
+    moneyBoost.multiplier
   );
-  const dupeInfo = getDuplicateSellInfo(gameState.collection);
+  const rawDupeInfo = getDuplicateSellInfo(gameState.collection);
+  const dupeInfo = {
+    count: rawDupeInfo.count,
+    value: applyMoneyBoost(rawDupeInfo.value, moneyBoost.multiplier),
+  };
 
   const rarityList =
     activeSet.id === '30c'
@@ -301,10 +315,23 @@ export const StatsView: React.FC<StatsViewProps> = ({
           {/* Set Completion Breakdown */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <h3 className="flex items-center gap-2 font-display text-sm font-extrabold text-white">
-                <Layers className="h-4 w-4 text-amber-400" />
-                {activeSet.name} Breakdown
-              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="flex items-center gap-2 font-display text-sm font-extrabold text-white">
+                  <Layers className="h-4 w-4 text-amber-400" />
+                  {activeSet.name} Breakdown
+                </h3>
+                <span
+                  className={`rounded-full px-2 py-0.5 font-display text-[10px] font-black ${
+                    isActiveSetDone
+                      ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {isActiveSetDone
+                    ? `Complete • +${getSetCompletionBonusPct(activeSet.id)}% Cash`
+                    : `Complete: +${getSetCompletionBonusPct(activeSet.id)}%`}
+                </span>
+              </div>
               <span className="text-xs font-bold text-slate-400">
                 {uniqueOwned}/{activeSet.totalCards} Unique • {totalCopiesInSet} Cards (${setBinderValue.toLocaleString()})
               </span>

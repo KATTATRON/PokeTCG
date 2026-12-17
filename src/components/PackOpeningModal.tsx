@@ -447,6 +447,14 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
           <span className="font-display text-sm font-extrabold text-white">
             {set.shortName}
           </span>
+          {moneyMultiplier > 1 && (
+            <span
+              id="pack-modal-boost-badge"
+              className="rounded-full border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 font-display text-[10px] font-black text-amber-300"
+            >
+              +{Math.round((moneyMultiplier - 1) * 100)}%
+            </span>
+          )}
           {autoOpen && (
             <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-sky-300 ring-1 ring-sky-400/50">
               <Repeat className="h-3 w-3 animate-spin" style={{ animationDuration: '3s' }} />
@@ -576,6 +584,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     )
                   )}
                   <span
+                    id="reveal-card-value-pill"
                     className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                       isRgbRare
                         ? 'border-white/50 bg-slate-900 text-white'
@@ -584,7 +593,8 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                           : 'border-slate-700 bg-slate-800 text-emerald-300'
                     }`}
                   >
-                    {currentPull.card.rarity} • ${currentPull.card.sellValue.toLocaleString()}
+                    {currentPull.card.rarity} • $
+                    {applyMoneyBoost(currentPull.card.sellValue, moneyMultiplier).toLocaleString()}
                   </span>
                 </>
               ) : (
@@ -739,6 +749,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6">
               {pulls.map((p) => {
                 const isSelected = selectedToSell.has(p.pullId);
+                const boostedValue = applyMoneyBoost(p.card.sellValue, moneyMultiplier);
                 return (
                   <button
                     key={p.pullId}
@@ -771,7 +782,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                             <Check className="h-4 w-4 stroke-[3]" />
                           </div>
                           <span className="mt-1 rounded bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                            +${p.card.sellValue.toLocaleString()}
+                            +${boostedValue.toLocaleString()}
                           </span>
                         </div>
                       )}
@@ -782,7 +793,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                         {p.card.name}
                       </span>
                       <span className="ml-1 shrink-0 text-[10px] font-bold text-emerald-400">
-                        ${p.card.sellValue.toLocaleString()}
+                        ${boostedValue.toLocaleString()}
                       </span>
                     </div>
                   </button>

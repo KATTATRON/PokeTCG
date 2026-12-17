@@ -230,7 +230,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   const duplicateCount = Math.max(0, quantity - 1);
   const duplicateValue = duplicateCount * card.sellValue;
-  const totalStackValue = quantity * card.sellValue;
+  const totalStackValue = applyMoneyBoost(quantity * card.sellValue, moneyMultiplier);
 
   return (
     <div

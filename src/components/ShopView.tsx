@@ -21,6 +21,7 @@ import {
   AUTO_OPEN_TIERS,
   AUTO_OPEN_UNLOCK_PRICE,
   STIPEND_AMOUNT,
+  applyMoneyBoost,
   getAutoOpenSeconds,
   getCollectionTotalValue,
   getSetCompletionBonusPct,
@@ -31,6 +32,7 @@ import {
 interface ShopViewProps {
   sets: SetConfig[];
   gameState: GameState;
+  moneyMultiplier?: number;
   requestedSetId?: string | null;
   onOpenPack: (set: SetConfig, packArtOverride?: string) => void;
   onUnlockSet: (set: SetConfig) => void;
@@ -44,6 +46,7 @@ interface ShopViewProps {
 export const ShopView: React.FC<ShopViewProps> = ({
   sets,
   gameState,
+  moneyMultiplier = 1,
   requestedSetId,
   onOpenPack,
   onUnlockSet,
@@ -89,7 +92,10 @@ export const ShopView: React.FC<ShopViewProps> = ({
       ? activeVariant?.image
       : undefined;
   const softLocked = isSoftLocked(gameState);
-  const collectionValue = getCollectionTotalValue(gameState.collection);
+  const collectionValue = applyMoneyBoost(
+    getCollectionTotalValue(gameState.collection),
+    moneyMultiplier
+  );
   const autoOpenSeconds = getAutoOpenSeconds(gameState.autoOpenSpeedTier);
 
   const setUnlocked = isSetUnlocked(selectedSet, gameState.unlockedSetIds);
@@ -391,11 +397,12 @@ export const ShopView: React.FC<ShopViewProps> = ({
                   </span>
                 )}
                 {(() => {
-                  const ownedInSet = selectedSet.cards.filter(
-                    (c) => (gameState.collection[c.id] ?? 0) > 0
+                  const slabIds = new Set(gameState.gradedSlabs.map((s) => s.cardId));
+                  const completedInSet = selectedSet.cards.filter(
+                    (c) => (gameState.collection[c.id] ?? 0) > 0 || slabIds.has(c.id)
                   ).length;
                   const pctReward = getSetCompletionBonusPct(selectedSet.id);
-                  const isDone = ownedInSet >= selectedSet.totalCards;
+                  const isDone = completedInSet >= selectedSet.totalCards;
                   return (
                     <span
                       className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
@@ -563,9 +570,16 @@ export const ShopView: React.FC<ShopViewProps> = ({
                 </div>
 
                 <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3">
-                  <p className="mb-2 font-display text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                    Top Chase Cards
-                  </p>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="font-display text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Top Chase Cards
+                    </p>
+                    {moneyMultiplier > 1 && (
+                      <span className="rounded bg-amber-400/15 px-1.5 py-0.5 font-display text-[9px] font-black text-amber-300">
+                        +{Math.round((moneyMultiplier - 1) * 100)}% Boost
+                      </span>
+                    )}
+                  </div>
                   <ul className="space-y-1.5 text-[11px]">
                     {topChases.map((c) => (
                       <li key={c.id} className="flex items-center justify-between gap-2">
@@ -573,7 +587,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
                           {c.name} {c.subtitle ? `(${c.subtitle})` : ''}
                         </span>
                         <span className="shrink-0 font-bold text-emerald-300">
-                          ${c.sellValue.toLocaleString()}
+                          ${applyMoneyBoost(c.sellValue, moneyMultiplier).toLocaleString()}
                         </span>
                       </li>
                     ))}
