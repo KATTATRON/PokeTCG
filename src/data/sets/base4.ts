@@ -5,14 +5,14 @@ import type { SetConfig } from '../../types/tcg';
  *
  * Pack Price: $450 | Unlock Fee: $50,000 | 6 Cards / Pack | 8.0% Holo Rare Odds (1 Holo per 12.5 packs = $5,625 avg hit cost)
  *
- * EV Math Breakdown (Target RTP: ~70%–85% = $315–$383/pack):
- *   - Slots 1–2 (Commons, 42 cards, avg $14.71): 2 × $14.71 = $29.43
- *   - Slot 3 (50% Common / 50% Basic Energy #125–#130, avg $10.00): $12.36
- *   - Slots 4–5 (Uncommons #33–#64, #109–#117, #124 DCE, 42 cards, avg $28.81): 2 × $28.81 = $57.62
- *   -> Bulk Subtotal (Slots 1–5): $99.40 / pack
- *   - Slot 6 Non-Holo Rare (92% odds, 20 cards #21–#32 & #101–#108, avg $159.75): 0.92 × $159.75 = $146.97
- *   - Slot 6 Rare Holo (8% odds, 20 cards #1–#20 weighted, weighted avg $1228.30): 0.08 × $1228.30 = $98.26
- *   => Total Pack Expected Value (EV): $344.64 / $450.00 (76.59% RTP)
+ * EV Math Breakdown (After +15% C/U, +10% R, +20% Holo buff):
+ *   - Slots 1–2 (Commons, 42 cards, avg $17.17): 2 × $17.17 = $34.33
+ *   - Slot 3 (50% Common / 50% Basic Energy #125–#130, avg $10.00): $13.58
+ *   - Slots 4–5 (Uncommons #33–#64, #109–#117, #124 DCE, 42 cards, avg $32.90): 2 × $32.90 = $65.81
+ *   -> Bulk Subtotal (Slots 1–5): $113.73 / pack
+ *   - Slot 6 Non-Holo Rare (92% odds, 20 cards #21–#32 & #101–#108, avg $176.05): 0.92 × $176.05 = $161.97
+ *   - Slot 6 Rare Holo (8% odds, 20 cards #1–#20 weighted, weighted avg $1,473.96): 0.08 × $1,473.96 = $117.92
+ *   => Total Pack Expected Value (EV): $393.61 / $450.00 (87.47% RTP)
  */
 export const BASE_SET_2_CONFIG: SetConfig = {
   id: 'base4',
@@ -86,7 +86,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/1.webp",
     "imageUrlSmall": "/images/cards/base4/1_sm.webp",
-    "sellValue": 1400,
+    "sellValue": 1680,
     "types": [
       "Psychic"
     ],
@@ -102,7 +102,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/2.webp",
     "imageUrlSmall": "/images/cards/base4/2_sm.webp",
-    "sellValue": 2450,
+    "sellValue": 2940,
     "types": [
       "Water"
     ],
@@ -119,7 +119,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/3.webp",
     "imageUrlSmall": "/images/cards/base4/3_sm.webp",
-    "sellValue": 940,
+    "sellValue": 1128,
     "types": [
       "Colorless"
     ],
@@ -135,7 +135,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/4.webp",
     "imageUrlSmall": "/images/cards/base4/4_sm.webp",
-    "sellValue": 4200,
+    "sellValue": 5040,
     "types": [
       "Fire"
     ],
@@ -152,7 +152,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/5.webp",
     "imageUrlSmall": "/images/cards/base4/5_sm.webp",
-    "sellValue": 880,
+    "sellValue": 1056,
     "types": [
       "Colorless"
     ],
@@ -168,7 +168,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/6.webp",
     "imageUrlSmall": "/images/cards/base4/6_sm.webp",
-    "sellValue": 860,
+    "sellValue": 1032,
     "types": [
       "Colorless"
     ],
@@ -184,7 +184,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/7.webp",
     "imageUrlSmall": "/images/cards/base4/7_sm.webp",
-    "sellValue": 1750,
+    "sellValue": 2100,
     "types": [
       "Water"
     ],
@@ -201,7 +201,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/8.webp",
     "imageUrlSmall": "/images/cards/base4/8_sm.webp",
-    "sellValue": 840,
+    "sellValue": 1008,
     "types": [
       "Fighting"
     ],
@@ -217,7 +217,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/9.webp",
     "imageUrlSmall": "/images/cards/base4/9_sm.webp",
-    "sellValue": 820,
+    "sellValue": 984,
     "types": [
       "Lightning"
     ],
@@ -233,7 +233,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/10.webp",
     "imageUrlSmall": "/images/cards/base4/10_sm.webp",
-    "sellValue": 2650,
+    "sellValue": 3180,
     "types": [
       "Psychic"
     ],
@@ -250,7 +250,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/11.webp",
     "imageUrlSmall": "/images/cards/base4/11_sm.webp",
-    "sellValue": 1250,
+    "sellValue": 1500,
     "types": [
       "Grass"
     ],
@@ -266,7 +266,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/12.webp",
     "imageUrlSmall": "/images/cards/base4/12_sm.webp",
-    "sellValue": 780,
+    "sellValue": 936,
     "types": [
       "Grass"
     ],
@@ -282,7 +282,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/13.webp",
     "imageUrlSmall": "/images/cards/base4/13_sm.webp",
-    "sellValue": 980,
+    "sellValue": 1176,
     "types": [
       "Fire"
     ],
@@ -298,7 +298,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/14.webp",
     "imageUrlSmall": "/images/cards/base4/14_sm.webp",
-    "sellValue": 1150,
+    "sellValue": 1380,
     "types": [
       "Colorless"
     ],
@@ -314,7 +314,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/15.webp",
     "imageUrlSmall": "/images/cards/base4/15_sm.webp",
-    "sellValue": 900,
+    "sellValue": 1080,
     "types": [
       "Water"
     ],
@@ -330,7 +330,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/16.webp",
     "imageUrlSmall": "/images/cards/base4/16_sm.webp",
-    "sellValue": 1450,
+    "sellValue": 1740,
     "types": [
       "Lightning"
     ],
@@ -346,7 +346,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/17.webp",
     "imageUrlSmall": "/images/cards/base4/17_sm.webp",
-    "sellValue": 1200,
+    "sellValue": 1440,
     "types": [
       "Grass"
     ],
@@ -362,7 +362,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/18.webp",
     "imageUrlSmall": "/images/cards/base4/18_sm.webp",
-    "sellValue": 2200,
+    "sellValue": 2640,
     "types": [
       "Grass"
     ],
@@ -379,7 +379,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/19.webp",
     "imageUrlSmall": "/images/cards/base4/19_sm.webp",
-    "sellValue": 800,
+    "sellValue": 960,
     "types": [
       "Colorless"
     ],
@@ -395,7 +395,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare Holo",
     "imageUrl": "/images/cards/base4/20.webp",
     "imageUrlSmall": "/images/cards/base4/20_sm.webp",
-    "sellValue": 1350,
+    "sellValue": 1620,
     "types": [
       "Lightning"
     ],
@@ -411,7 +411,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/21.webp",
     "imageUrlSmall": "/images/cards/base4/21_sm.webp",
-    "sellValue": 125,
+    "sellValue": 138,
     "types": [
       "Grass"
     ],
@@ -426,7 +426,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/22.webp",
     "imageUrlSmall": "/images/cards/base4/22_sm.webp",
-    "sellValue": 260,
+    "sellValue": 286,
     "types": [
       "Colorless"
     ],
@@ -441,7 +441,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/23.webp",
     "imageUrlSmall": "/images/cards/base4/23_sm.webp",
-    "sellValue": 130,
+    "sellValue": 143,
     "types": [
       "Fighting"
     ],
@@ -456,7 +456,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/24.webp",
     "imageUrlSmall": "/images/cards/base4/24_sm.webp",
-    "sellValue": 210,
+    "sellValue": 231,
     "types": [
       "Lightning"
     ],
@@ -471,7 +471,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/25.webp",
     "imageUrlSmall": "/images/cards/base4/25_sm.webp",
-    "sellValue": 185,
+    "sellValue": 204,
     "types": [
       "Lightning"
     ],
@@ -486,7 +486,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/26.webp",
     "imageUrlSmall": "/images/cards/base4/26_sm.webp",
-    "sellValue": 195,
+    "sellValue": 215,
     "types": [
       "Colorless"
     ],
@@ -501,7 +501,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/27.webp",
     "imageUrlSmall": "/images/cards/base4/27_sm.webp",
-    "sellValue": 135,
+    "sellValue": 149,
     "types": [
       "Psychic"
     ],
@@ -516,7 +516,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/28.webp",
     "imageUrlSmall": "/images/cards/base4/28_sm.webp",
-    "sellValue": 145,
+    "sellValue": 160,
     "types": [
       "Colorless"
     ],
@@ -531,7 +531,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/29.webp",
     "imageUrlSmall": "/images/cards/base4/29_sm.webp",
-    "sellValue": 140,
+    "sellValue": 154,
     "types": [
       "Grass"
     ],
@@ -546,7 +546,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/30.webp",
     "imageUrlSmall": "/images/cards/base4/30_sm.webp",
-    "sellValue": 245,
+    "sellValue": 270,
     "types": [
       "Colorless"
     ],
@@ -561,7 +561,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/31.webp",
     "imageUrlSmall": "/images/cards/base4/31_sm.webp",
-    "sellValue": 125,
+    "sellValue": 138,
     "types": [
       "Grass"
     ],
@@ -576,7 +576,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/32.webp",
     "imageUrlSmall": "/images/cards/base4/32_sm.webp",
-    "sellValue": 175,
+    "sellValue": 193,
     "types": [
       "Grass"
     ],
@@ -591,7 +591,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/33.webp",
     "imageUrlSmall": "/images/cards/base4/33_sm.webp",
-    "sellValue": 32,
+    "sellValue": 37,
     "types": [
       "Fire"
     ],
@@ -606,7 +606,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/34.webp",
     "imageUrlSmall": "/images/cards/base4/34_sm.webp",
-    "sellValue": 32,
+    "sellValue": 37,
     "types": [
       "Grass"
     ],
@@ -621,7 +621,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/35.webp",
     "imageUrlSmall": "/images/cards/base4/35_sm.webp",
-    "sellValue": 50,
+    "sellValue": 57,
     "types": [
       "Fire"
     ],
@@ -636,7 +636,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/36.webp",
     "imageUrlSmall": "/images/cards/base4/36_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Water"
     ],
@@ -651,7 +651,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/37.webp",
     "imageUrlSmall": "/images/cards/base4/37_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Colorless"
     ],
@@ -666,7 +666,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/38.webp",
     "imageUrlSmall": "/images/cards/base4/38_sm.webp",
-    "sellValue": 50,
+    "sellValue": 57,
     "types": [
       "Colorless"
     ],
@@ -681,7 +681,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/39.webp",
     "imageUrlSmall": "/images/cards/base4/39_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Grass"
     ],
@@ -696,7 +696,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/40.webp",
     "imageUrlSmall": "/images/cards/base4/40_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Colorless"
     ],
@@ -711,7 +711,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/41.webp",
     "imageUrlSmall": "/images/cards/base4/41_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Colorless"
     ],
@@ -726,7 +726,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/42.webp",
     "imageUrlSmall": "/images/cards/base4/42_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Fire"
     ],
@@ -741,7 +741,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/43.webp",
     "imageUrlSmall": "/images/cards/base4/43_sm.webp",
-    "sellValue": 32,
+    "sellValue": 37,
     "types": [
       "Psychic"
     ],
@@ -756,7 +756,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/44.webp",
     "imageUrlSmall": "/images/cards/base4/44_sm.webp",
-    "sellValue": 50,
+    "sellValue": 57,
     "types": [
       "Grass"
     ],
@@ -771,7 +771,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/45.webp",
     "imageUrlSmall": "/images/cards/base4/45_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Psychic"
     ],
@@ -786,7 +786,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/46.webp",
     "imageUrlSmall": "/images/cards/base4/46_sm.webp",
-    "sellValue": 32,
+    "sellValue": 37,
     "types": [
       "Psychic"
     ],
@@ -801,7 +801,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/47.webp",
     "imageUrlSmall": "/images/cards/base4/47_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Grass"
     ],
@@ -816,7 +816,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/48.webp",
     "imageUrlSmall": "/images/cards/base4/48_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Colorless"
     ],
@@ -831,7 +831,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/49.webp",
     "imageUrlSmall": "/images/cards/base4/49_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Fighting"
     ],
@@ -846,7 +846,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/50.webp",
     "imageUrlSmall": "/images/cards/base4/50_sm.webp",
-    "sellValue": 50,
+    "sellValue": 57,
     "types": [
       "Water"
     ],
@@ -861,7 +861,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/51.webp",
     "imageUrlSmall": "/images/cards/base4/51_sm.webp",
-    "sellValue": 32,
+    "sellValue": 37,
     "types": [
       "Fire"
     ],
@@ -876,7 +876,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/52.webp",
     "imageUrlSmall": "/images/cards/base4/52_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Fighting"
     ],
@@ -891,7 +891,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/53.webp",
     "imageUrlSmall": "/images/cards/base4/53_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Grass"
     ],
@@ -906,7 +906,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/54.webp",
     "imageUrlSmall": "/images/cards/base4/54_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Grass"
     ],
@@ -921,7 +921,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/55.webp",
     "imageUrlSmall": "/images/cards/base4/55_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Grass"
     ],
@@ -936,7 +936,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/56.webp",
     "imageUrlSmall": "/images/cards/base4/56_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Colorless"
     ],
@@ -951,7 +951,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/57.webp",
     "imageUrlSmall": "/images/cards/base4/57_sm.webp",
-    "sellValue": 32,
+    "sellValue": 37,
     "types": [
       "Water"
     ],
@@ -966,7 +966,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/58.webp",
     "imageUrlSmall": "/images/cards/base4/58_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Colorless"
     ],
@@ -981,7 +981,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/59.webp",
     "imageUrlSmall": "/images/cards/base4/59_sm.webp",
-    "sellValue": 32,
+    "sellValue": 37,
     "types": [
       "Fighting"
     ],
@@ -996,7 +996,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/60.webp",
     "imageUrlSmall": "/images/cards/base4/60_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Water"
     ],
@@ -1011,7 +1011,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/61.webp",
     "imageUrlSmall": "/images/cards/base4/61_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Water"
     ],
@@ -1026,7 +1026,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/62.webp",
     "imageUrlSmall": "/images/cards/base4/62_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Colorless"
     ],
@@ -1041,7 +1041,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/63.webp",
     "imageUrlSmall": "/images/cards/base4/63_sm.webp",
-    "sellValue": 50,
+    "sellValue": 57,
     "types": [
       "Water"
     ],
@@ -1056,7 +1056,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/64.webp",
     "imageUrlSmall": "/images/cards/base4/64_sm.webp",
-    "sellValue": 22,
+    "sellValue": 25,
     "types": [
       "Grass"
     ],
@@ -1071,7 +1071,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/65.webp",
     "imageUrlSmall": "/images/cards/base4/65_sm.webp",
-    "sellValue": 18,
+    "sellValue": 21,
     "types": [
       "Psychic"
     ],
@@ -1086,7 +1086,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/66.webp",
     "imageUrlSmall": "/images/cards/base4/66_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1101,7 +1101,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/67.webp",
     "imageUrlSmall": "/images/cards/base4/67_sm.webp",
-    "sellValue": 30,
+    "sellValue": 35,
     "types": [
       "Grass"
     ],
@@ -1116,7 +1116,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/68.webp",
     "imageUrlSmall": "/images/cards/base4/68_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1131,7 +1131,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/69.webp",
     "imageUrlSmall": "/images/cards/base4/69_sm.webp",
-    "sellValue": 30,
+    "sellValue": 35,
     "types": [
       "Fire"
     ],
@@ -1146,7 +1146,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/70.webp",
     "imageUrlSmall": "/images/cards/base4/70_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Fighting"
     ],
@@ -1161,7 +1161,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/71.webp",
     "imageUrlSmall": "/images/cards/base4/71_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Fighting"
     ],
@@ -1176,7 +1176,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/72.webp",
     "imageUrlSmall": "/images/cards/base4/72_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Colorless"
     ],
@@ -1191,7 +1191,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/73.webp",
     "imageUrlSmall": "/images/cards/base4/73_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Psychic"
     ],
@@ -1206,7 +1206,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/74.webp",
     "imageUrlSmall": "/images/cards/base4/74_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1221,7 +1221,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/75.webp",
     "imageUrlSmall": "/images/cards/base4/75_sm.webp",
-    "sellValue": 18,
+    "sellValue": 21,
     "types": [
       "Psychic"
     ],
@@ -1236,7 +1236,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/76.webp",
     "imageUrlSmall": "/images/cards/base4/76_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Water"
     ],
@@ -1251,7 +1251,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/77.webp",
     "imageUrlSmall": "/images/cards/base4/77_sm.webp",
-    "sellValue": 18,
+    "sellValue": 21,
     "types": [
       "Colorless"
     ],
@@ -1266,7 +1266,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/78.webp",
     "imageUrlSmall": "/images/cards/base4/78_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Fighting"
     ],
@@ -1281,7 +1281,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/79.webp",
     "imageUrlSmall": "/images/cards/base4/79_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Lightning"
     ],
@@ -1296,7 +1296,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/80.webp",
     "imageUrlSmall": "/images/cards/base4/80_sm.webp",
-    "sellValue": 18,
+    "sellValue": 21,
     "types": [
       "Colorless"
     ],
@@ -1311,7 +1311,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/81.webp",
     "imageUrlSmall": "/images/cards/base4/81_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1326,7 +1326,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/82.webp",
     "imageUrlSmall": "/images/cards/base4/82_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1341,7 +1341,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/83.webp",
     "imageUrlSmall": "/images/cards/base4/83_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1356,7 +1356,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/84.webp",
     "imageUrlSmall": "/images/cards/base4/84_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Fighting"
     ],
@@ -1371,7 +1371,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/85.webp",
     "imageUrlSmall": "/images/cards/base4/85_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1386,7 +1386,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/86.webp",
     "imageUrlSmall": "/images/cards/base4/86_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Colorless"
     ],
@@ -1401,7 +1401,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/87.webp",
     "imageUrlSmall": "/images/cards/base4/87_sm.webp",
-    "sellValue": 30,
+    "sellValue": 35,
     "types": [
       "Lightning"
     ],
@@ -1416,7 +1416,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/88.webp",
     "imageUrlSmall": "/images/cards/base4/88_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Water"
     ],
@@ -1431,7 +1431,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/89.webp",
     "imageUrlSmall": "/images/cards/base4/89_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Colorless"
     ],
@@ -1446,7 +1446,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/90.webp",
     "imageUrlSmall": "/images/cards/base4/90_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Fighting"
     ],
@@ -1461,7 +1461,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/91.webp",
     "imageUrlSmall": "/images/cards/base4/91_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Fighting"
     ],
@@ -1476,7 +1476,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/92.webp",
     "imageUrlSmall": "/images/cards/base4/92_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Colorless"
     ],
@@ -1491,7 +1491,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/93.webp",
     "imageUrlSmall": "/images/cards/base4/93_sm.webp",
-    "sellValue": 30,
+    "sellValue": 35,
     "types": [
       "Water"
     ],
@@ -1506,7 +1506,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/94.webp",
     "imageUrlSmall": "/images/cards/base4/94_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Water"
     ],
@@ -1521,7 +1521,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/95.webp",
     "imageUrlSmall": "/images/cards/base4/95_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Water"
     ],
@@ -1536,7 +1536,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/96.webp",
     "imageUrlSmall": "/images/cards/base4/96_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1551,7 +1551,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/97.webp",
     "imageUrlSmall": "/images/cards/base4/97_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1566,7 +1566,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/98.webp",
     "imageUrlSmall": "/images/cards/base4/98_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Lightning"
     ],
@@ -1581,7 +1581,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/99.webp",
     "imageUrlSmall": "/images/cards/base4/99_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Fire"
     ],
@@ -1596,7 +1596,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/100.webp",
     "imageUrlSmall": "/images/cards/base4/100_sm.webp",
-    "sellValue": 12,
+    "sellValue": 14,
     "types": [
       "Grass"
     ],
@@ -1611,7 +1611,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/101.webp",
     "imageUrlSmall": "/images/cards/base4/101_sm.webp",
-    "sellValue": 155
+    "sellValue": 171
   },
   {
     "id": "base4-102",
@@ -1622,7 +1622,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/102.webp",
     "imageUrlSmall": "/images/cards/base4/102_sm.webp",
-    "sellValue": 115
+    "sellValue": 127
   },
   {
     "id": "base4-103",
@@ -1633,7 +1633,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/103.webp",
     "imageUrlSmall": "/images/cards/base4/103_sm.webp",
-    "sellValue": 170
+    "sellValue": 187
   },
   {
     "id": "base4-104",
@@ -1644,7 +1644,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/104.webp",
     "imageUrlSmall": "/images/cards/base4/104_sm.webp",
-    "sellValue": 115
+    "sellValue": 127
   },
   {
     "id": "base4-105",
@@ -1655,7 +1655,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/105.webp",
     "imageUrlSmall": "/images/cards/base4/105_sm.webp",
-    "sellValue": 160
+    "sellValue": 176
   },
   {
     "id": "base4-106",
@@ -1666,7 +1666,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/106.webp",
     "imageUrlSmall": "/images/cards/base4/106_sm.webp",
-    "sellValue": 120
+    "sellValue": 132
   },
   {
     "id": "base4-107",
@@ -1677,7 +1677,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/107.webp",
     "imageUrlSmall": "/images/cards/base4/107_sm.webp",
-    "sellValue": 165
+    "sellValue": 182
   },
   {
     "id": "base4-108",
@@ -1688,7 +1688,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Rare",
     "imageUrl": "/images/cards/base4/108.webp",
     "imageUrlSmall": "/images/cards/base4/108_sm.webp",
-    "sellValue": 125
+    "sellValue": 138
   },
   {
     "id": "base4-109",
@@ -1699,7 +1699,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/109.webp",
     "imageUrlSmall": "/images/cards/base4/109_sm.webp",
-    "sellValue": 22
+    "sellValue": 25
   },
   {
     "id": "base4-110",
@@ -1710,7 +1710,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/110.webp",
     "imageUrlSmall": "/images/cards/base4/110_sm.webp",
-    "sellValue": 32
+    "sellValue": 37
   },
   {
     "id": "base4-111",
@@ -1721,7 +1721,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/111.webp",
     "imageUrlSmall": "/images/cards/base4/111_sm.webp",
-    "sellValue": 22
+    "sellValue": 25
   },
   {
     "id": "base4-112",
@@ -1732,7 +1732,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/112.webp",
     "imageUrlSmall": "/images/cards/base4/112_sm.webp",
-    "sellValue": 22
+    "sellValue": 25
   },
   {
     "id": "base4-113",
@@ -1743,7 +1743,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/113.webp",
     "imageUrlSmall": "/images/cards/base4/113_sm.webp",
-    "sellValue": 32
+    "sellValue": 37
   },
   {
     "id": "base4-114",
@@ -1754,7 +1754,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/114.webp",
     "imageUrlSmall": "/images/cards/base4/114_sm.webp",
-    "sellValue": 22
+    "sellValue": 25
   },
   {
     "id": "base4-115",
@@ -1765,7 +1765,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/115.webp",
     "imageUrlSmall": "/images/cards/base4/115_sm.webp",
-    "sellValue": 22
+    "sellValue": 25
   },
   {
     "id": "base4-116",
@@ -1776,7 +1776,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/116.webp",
     "imageUrlSmall": "/images/cards/base4/116_sm.webp",
-    "sellValue": 50
+    "sellValue": 57
   },
   {
     "id": "base4-117",
@@ -1787,7 +1787,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/117.webp",
     "imageUrlSmall": "/images/cards/base4/117_sm.webp",
-    "sellValue": 22
+    "sellValue": 25
   },
   {
     "id": "base4-118",
@@ -1798,7 +1798,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/118.webp",
     "imageUrlSmall": "/images/cards/base4/118_sm.webp",
-    "sellValue": 18
+    "sellValue": 21
   },
   {
     "id": "base4-119",
@@ -1809,7 +1809,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/119.webp",
     "imageUrlSmall": "/images/cards/base4/119_sm.webp",
-    "sellValue": 12
+    "sellValue": 14
   },
   {
     "id": "base4-120",
@@ -1820,7 +1820,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/120.webp",
     "imageUrlSmall": "/images/cards/base4/120_sm.webp",
-    "sellValue": 18
+    "sellValue": 21
   },
   {
     "id": "base4-121",
@@ -1831,7 +1831,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/121.webp",
     "imageUrlSmall": "/images/cards/base4/121_sm.webp",
-    "sellValue": 18
+    "sellValue": 21
   },
   {
     "id": "base4-122",
@@ -1842,7 +1842,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/122.webp",
     "imageUrlSmall": "/images/cards/base4/122_sm.webp",
-    "sellValue": 12
+    "sellValue": 14
   },
   {
     "id": "base4-123",
@@ -1853,7 +1853,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Common",
     "imageUrl": "/images/cards/base4/123.webp",
     "imageUrlSmall": "/images/cards/base4/123_sm.webp",
-    "sellValue": 12
+    "sellValue": 14
   },
   {
     "id": "base4-124",
@@ -1864,7 +1864,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
     "rarity": "Uncommon",
     "imageUrl": "/images/cards/base4/124.webp",
     "imageUrlSmall": "/images/cards/base4/124_sm.webp",
-    "sellValue": 50
+    "sellValue": 57
   },
   {
     "id": "base4-125",

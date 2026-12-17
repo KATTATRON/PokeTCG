@@ -15,6 +15,15 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.18',
+    date: 'Dec 17, 2026',
+    title: 'Base Set 2 Card Value Buffs',
+    items: [
+      'Buffed all Base Set 2 Commons & Uncommons by +15%, Non-Holo Rares by +10%, and Rare Holos by +20%!',
+      'Updated Top 5 Holos: Charizard $5,040, Mewtwo $3,180, Blastoise $2,940, Venusaur $2,640, and Gyarados $2,100.',
+    ],
+  },
+  {
     version: 'v1.17',
     date: 'Dec 17, 2026',
     title: 'Base Set 2 Unlock Fee ($50,000) & Base Set 2 Reset',
