@@ -196,6 +196,7 @@ export function App() {
     const holosInPack = result.cards.filter(
       (p) =>
         p.card.rarity === 'Rare Holo' ||
+        p.card.rarity === 'Secret Rare' ||
         p.card.rarity === 'Double Rare' ||
         p.card.rarity === 'Illustration Rare' ||
         p.card.rarity === 'Special Illustration Rare' ||

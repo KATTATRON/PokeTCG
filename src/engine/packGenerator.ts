@@ -148,6 +148,49 @@ function generateBaseSet2Pack(
   };
 }
 
+function generateTeamRocketPack(
+  set: SetConfig,
+  ownedCollection: Record<string, number>
+): GeneratedPackResult {
+  const commons = set.cards.filter((c) => c.rarity === 'Common');
+  const uncommons = set.cards.filter((c) => c.rarity === 'Uncommon');
+  const rares = set.cards.filter((c) => c.rarity === 'Rare');
+  const holos = set.cards.filter(
+    (c) => c.rarity === 'Rare Holo' || c.rarity === 'Secret Rare'
+  );
+
+  const usedIds = new Set<string>();
+  const rawCards: Card[] = [];
+
+  // Slots 1–3: Commons (#49–#70 Pokémon & #78–#79 Trainers — No Basic Energies)
+  rawCards.push(...pickUniqueFromPool(commons, 3, usedIds));
+
+  // Slots 4–5: Uncommons (#32–#48 Pokémon, #73–#77 Trainers, #81–#82 Special Energies)
+  rawCards.push(...pickUniqueFromPool(uncommons, 2, usedIds));
+
+  // Slot 6 (Final / Hit Slot): 8% Rare Holo (#1–#17) + Secret Rare (#83/82) / 92% Non-Holo Rare (#18–#31, #71–#72, #80)
+  const isHolo = Math.random() < set.slotRules.rareHoloUpgradeChance;
+  rawCards.push(...pickUniqueFromPool(isHolo ? holos : rares, 1, usedIds));
+
+  const seenInPack = new Set<string>();
+  const pulledCards: PulledCard[] = rawCards.map((card, idx) => {
+    const alreadyOwned = (ownedCollection[card.id] ?? 0) > 0;
+    const isNew = !alreadyOwned && !seenInPack.has(card.id);
+    seenInPack.add(card.id);
+    return {
+      pullId: `${set.id}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+      card,
+      isNew,
+    };
+  });
+
+  return {
+    cards: pulledCards,
+    isGodPack: false,
+    hasDoubleHit: false,
+  };
+}
+
 export function generatePack(
   set: SetConfig,
   ownedCollection: Record<string, number>
@@ -157,6 +200,9 @@ export function generatePack(
   }
   if (set.packGeneratorMode === 'base4') {
     return generateBaseSet2Pack(set, ownedCollection);
+  }
+  if (set.packGeneratorMode === 'base5') {
+    return generateTeamRocketPack(set, ownedCollection);
   }
 
   const commons = set.cards.filter((c) => c.rarity === 'Common');

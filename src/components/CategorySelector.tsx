@@ -3,7 +3,7 @@ import { Clock, Layers, ShieldCheck, Skull, Leaf, Flame, Sparkles, Lock } from '
 import { SETS } from '../data/sets';
 import { isSetUnlocked } from '../engine/storage';
 
-export type VaultCategoryId = 'graded' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
+export type VaultCategoryId = 'graded' | 'base1' | 'base2' | 'base3' | 'base4' | 'base5' | '30c';
 
 export interface VaultCategory {
   id: VaultCategoryId;
@@ -17,6 +17,7 @@ export const VAULT_CATEGORIES: VaultCategory[] = [
   { id: 'base2', label: 'Jungle', available: true },
   { id: 'base3', label: 'Fossil', available: true },
   { id: 'base4', label: 'Base Set 2', available: true },
+  { id: 'base5', label: 'Team Rocket', available: true },
   { id: '30c', label: '30th Celebration', available: true },
 ];
 
@@ -47,6 +48,8 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         return Skull;
       case 'base4':
         return Layers;
+      case 'base5':
+        return Flame;
       case '30c':
         return Sparkles;
     }
@@ -89,6 +92,15 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
                 aria-hidden="true"
                 className={`h-4 w-4 shrink-0 object-contain ${
                   isActive ? 'brightness-0' : 'invert opacity-80'
+                }`}
+              />
+            ) : cat.id === 'base5' ? (
+              <img
+                src="/images/packs/rocket-symbol.png"
+                alt=""
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 object-contain ${
+                  isActive ? 'brightness-0' : 'invert opacity-90'
                 }`}
               />
             ) : (

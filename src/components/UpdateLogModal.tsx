@@ -15,6 +15,17 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.20',
+    date: 'Dec 17, 2026',
+    title: 'Pokémon TCG: Team Rocket Expansion (83 Cards)',
+    items: [
+      'Added Pokémon TCG: Team Rocket (Unlimited — Set base5 / TR) with all 83 cards (#1–#82 + Secret Rare #83/82 Dark Raichu): 17 Cosmos Rare Holos, 1 Secret Rare Holo, 17 Non-Holo Rares, 24 Uncommons, and 24 Commons (no Basic Energies).',
+      'New Set Unlock Gate ($75,000) & $650 Booster Packs featuring all 4 classic Unlimited wrappers — Dark Gyarados, Giovanni, Jessie & James, and Team Rocket Trio — with zero 1st Edition stamps!',
+      'Slot 6 delivers 8% Cosmos Holofoil / Secret Rare odds led by #4 Dark Charizard ($7,800), #3 Dark Blastoise ($4,650), #5 Dark Dragonite ($4,200), #83/82 Secret Rare Dark Raichu ($3,850), and #21 Non-Holo Dark Charizard ($2,650)!',
+      'Added dedicated Team Rocket Binder, Secret Rare #83/82 Violet/Gold border flare & badge, Graded Hit Binder (18 Holos/Secret Rare), 5-tier Stats breakdown, and Grading Lab filters.',
+    ],
+  },
+  {
     version: 'v1.19',
     date: 'Dec 17, 2026',
     title: 'Pack & Set Completion Boost Price Display Fix',

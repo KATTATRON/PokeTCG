@@ -46,6 +46,7 @@ type Stage = 'ripping' | 'revealing' | 'summary';
 function isMajorSpinHit(card: Card): boolean {
   return (
     card.rarity === 'Rare Holo' ||
+    card.rarity === 'Secret Rare' ||
     card.rarity === 'Special Illustration Rare' ||
     card.rarity === 'Futuristic Rare' ||
     card.rarity === 'Classic Collection' ||
@@ -54,7 +55,14 @@ function isMajorSpinHit(card: Card): boolean {
 }
 
 function getHitAudioTier(card: Card, isGodPack: boolean): 'rare' | 'holo' | 'chase' | null {
-  if (card.rarity === 'RGB Rare' || card.isChase || isGodPack) return 'chase';
+  if (
+    card.rarity === 'RGB Rare' ||
+    card.rarity === 'Secret Rare' ||
+    card.isChase ||
+    isGodPack
+  ) {
+    return 'chase';
+  }
   if (
     card.rarity === 'Rare Holo' ||
     card.rarity === 'Special Illustration Rare' ||
@@ -430,8 +438,12 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
     if (card.rarity === 'Classic Collection' || card.rarity === 'Rare Holo') {
       return 'ring-2 ring-amber-400/90 shadow-amber-500/35';
     }
-    if (card.rarity === 'Futuristic Rare' || card.rarity === 'Special Illustration Rare') {
-      return 'ring-2 ring-fuchsia-400/90 shadow-fuchsia-500/35';
+    if (
+      card.rarity === 'Secret Rare' ||
+      card.rarity === 'Futuristic Rare' ||
+      card.rarity === 'Special Illustration Rare'
+    ) {
+      return 'ring-2 ring-fuchsia-400/90 shadow-fuchsia-500/40';
     }
     return 'ring-1 ring-white/15';
   };
@@ -512,7 +524,9 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                       ? 'bg-orange-500/25'
                       : set.id === 'base4'
                         ? 'bg-purple-500/25'
-                        : 'bg-amber-500/20'
+                        : set.id === 'base5'
+                          ? 'bg-rose-500/25'
+                          : 'bg-amber-500/20'
               }`}
             />
 
@@ -576,6 +590,10 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     <span className="rounded-full bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow">
                       RGB MEW GRAIL!
                     </span>
+                  ) : currentPull.card.rarity === 'Secret Rare' ? (
+                    <span className="rounded-full bg-gradient-to-r from-fuchsia-500 via-amber-400 to-purple-500 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow">
+                      SECRET RARE!
+                    </span>
                   ) : (
                     currentPull.card.isChase && (
                       <span className="rounded-full bg-gradient-to-r from-amber-400 to-red-500 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950 shadow">
@@ -588,9 +606,11 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                       isRgbRare
                         ? 'border-white/50 bg-slate-900 text-white'
-                        : isSpinHit
-                          ? 'border-amber-400/60 bg-amber-400/15 text-amber-300'
-                          : 'border-slate-700 bg-slate-800 text-emerald-300'
+                        : currentPull.card.rarity === 'Secret Rare'
+                          ? 'border-fuchsia-400/70 bg-fuchsia-500/20 text-fuchsia-200'
+                          : isSpinHit
+                            ? 'border-amber-400/60 bg-amber-400/15 text-amber-300'
+                            : 'border-slate-700 bg-slate-800 text-emerald-300'
                     }`}
                   >
                     {currentPull.card.rarity} • $

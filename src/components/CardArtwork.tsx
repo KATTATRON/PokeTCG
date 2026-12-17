@@ -11,6 +11,7 @@ interface CardArtworkProps {
 export function isSpecialFoilRarity(card: Card): boolean {
   return (
     card.rarity === 'Rare Holo' ||
+    card.rarity === 'Secret Rare' ||
     card.rarity === 'Double Rare' ||
     card.rarity === 'Illustration Rare' ||
     card.rarity === 'Special Illustration Rare' ||
@@ -81,11 +82,17 @@ export const CardArtwork: React.FC<CardArtworkProps> = ({
       );
     }
 
-    if (card.setId === 'base4' && card.rarity === 'Rare Holo') {
+    if (
+      (card.setId === 'base4' || card.setId === 'base5') &&
+      (card.rarity === 'Rare Holo' || card.rarity === 'Secret Rare')
+    ) {
       return (
         <>
           <div className="holo-cosmos pointer-events-none absolute inset-0" />
           <div className="holo-cosmos-orbs pointer-events-none absolute inset-0" />
+          {card.rarity === 'Secret Rare' && (
+            <div className="holo-sparkles pointer-events-none absolute inset-0 opacity-90" />
+          )}
         </>
       );
     }

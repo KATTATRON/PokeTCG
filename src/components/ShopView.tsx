@@ -281,7 +281,9 @@ export const ShopView: React.FC<ShopViewProps> = ({
                           ? 'bg-orange-500/25'
                           : selectedSet.id === 'base4'
                             ? 'bg-purple-500/25'
-                            : 'bg-amber-500/20'
+                            : selectedSet.id === 'base5'
+                              ? 'bg-rose-500/25'
+                              : 'bg-amber-500/20'
                 }`}
               />
               <img

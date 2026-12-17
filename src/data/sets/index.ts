@@ -3,6 +3,7 @@ import { BASE_SET_CONFIG } from './base1';
 import { JUNGLE_SET_CONFIG } from './base2';
 import { FOSSIL_SET_CONFIG } from './base3';
 import { BASE_SET_2_CONFIG } from './base4';
+import { TEAM_ROCKET_CONFIG } from './base5';
 import { CELEBRATION_30_CONFIG } from './30c';
 
 /**
@@ -15,6 +16,7 @@ export const SETS: SetConfig[] = [
   JUNGLE_SET_CONFIG,
   FOSSIL_SET_CONFIG,
   BASE_SET_2_CONFIG,
+  TEAM_ROCKET_CONFIG,
   CELEBRATION_30_CONFIG,
 ];
 

@@ -34,6 +34,8 @@ function getAmbientGlowClass(card: Card): string {
       return 'from-red-500/35 via-emerald-400/30 to-blue-500/35';
     case 'Futuristic Rare':
       return 'from-cyan-400/30 via-fuchsia-400/25 to-indigo-500/30';
+    case 'Secret Rare':
+      return 'from-fuchsia-500/35 via-amber-400/25 to-purple-500/35';
     case 'Special Illustration Rare':
     case 'Rare Holo':
     case 'Classic Collection':
@@ -223,6 +225,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   const isSpecialBadge =
     card.rarity === 'Rare Holo' ||
+    card.rarity === 'Secret Rare' ||
     card.rarity === 'RGB Rare' ||
     card.rarity === 'Futuristic Rare' ||
     card.rarity === 'Special Illustration Rare' ||

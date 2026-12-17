@@ -9,7 +9,7 @@ const BASE4_WIPE_KEY = 'pokevault_base4_wipe_version';
 const CURRENT_BASE4_WIPE_VERSION = '2026-12-17-base4-reset-1';
 
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.19';
+export const CURRENT_UPDATE_VERSION = 'v1.20';
 
 export const STIPEND_AMOUNT = 120;
 
@@ -251,6 +251,7 @@ export const SET_COMPLETION_BONUS_PCT: Record<string, number> = {
   base2: 5,
   base3: 5,
   base4: 5,
+  base5: 5,
   '30c': 25,
 };
 
@@ -259,6 +260,7 @@ export const GRADED_HIT_BASE_BONUS_PCT: Record<string, number> = {
   base2: 5,
   base3: 5,
   base4: 5,
+  base5: 5,
   '30c': 10,
 };
 
@@ -272,7 +274,7 @@ export function isGradedHitCard(card: Card): boolean {
       card.rarity === 'Classic Collection'
     );
   }
-  return card.rarity === 'Rare Holo';
+  return card.rarity === 'Rare Holo' || card.rarity === 'Secret Rare';
 }
 
 export function isExtraGradedBonusCard(card: Card): boolean {

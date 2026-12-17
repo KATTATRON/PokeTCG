@@ -52,8 +52,8 @@ interface BinderViewProps {
 
 type BaseFilterMode = 'all' | 'owned' | 'missing' | 'holo' | 'dupes';
 type CelebrationFilterMode = 'all' | 'main_secret' | 'pikachu' | 'classic' | 'rgb' | 'owned' | 'dupes';
-type GradedSubTabId = 'vault' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
-type VaultFilterMode = 'all' | 'nonhits' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
+type GradedSubTabId = 'vault' | 'base1' | 'base2' | 'base3' | 'base4' | 'base5' | '30c';
+type VaultFilterMode = 'all' | 'nonhits' | 'base1' | 'base2' | 'base3' | 'base4' | 'base5' | '30c';
 type GradedHitFilterMode = 'all' | 'qualified' | 'tens' | 'needed';
 
 const CARDS_PER_PAGE = 9;
@@ -118,6 +118,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
           vaultFilter === 'base2' ||
           vaultFilter === 'base3' ||
           vaultFilter === 'base4' ||
+          vaultFilter === 'base5' ||
           vaultFilter === '30c'
         ) {
           return slab.setId === vaultFilter;
@@ -196,7 +197,13 @@ export const BinderView: React.FC<BinderViewProps> = ({
       } else {
         if (baseFilter === 'owned' && qty === 0) return false;
         if (baseFilter === 'missing' && qty > 0) return false;
-        if (baseFilter === 'holo' && card.rarity !== 'Rare Holo') return false;
+        if (
+          baseFilter === 'holo' &&
+          card.rarity !== 'Rare Holo' &&
+          card.rarity !== 'Secret Rare'
+        ) {
+          return false;
+        }
         if (baseFilter === 'dupes' && qty <= 1) return false;
       }
 
@@ -243,6 +250,9 @@ export const BinderView: React.FC<BinderViewProps> = ({
         return 'ring-2 ring-emerald-400 shadow-lg shadow-emerald-500/40';
       }
       return 'ring-2 ring-blue-500 shadow-lg shadow-blue-500/40';
+    }
+    if (card.rarity === 'Secret Rare') {
+      return 'ring-2 ring-fuchsia-400/90 shadow-lg shadow-fuchsia-500/35';
     }
     if (card.rarity === 'Classic Collection') {
       return 'ring-2 ring-amber-400/90 shadow-lg shadow-amber-500/20';
@@ -327,7 +337,9 @@ export const BinderView: React.FC<BinderViewProps> = ({
                       ? Skull
                       : status.setId === 'base4'
                         ? Layers
-                        : Sparkles;
+                        : status.setId === 'base5'
+                          ? Flame
+                          : Sparkles;
               return (
                 <button
                   key={status.setId}
@@ -400,6 +412,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         ['base2', 'Jungle'],
                         ['base3', 'Fossil'],
                         ['base4', 'Base Set 2'],
+                        ['base5', 'Team Rocket'],
                         ['30c', '30th Celebration'],
                       ] as Array<[VaultFilterMode, string]>
                     ).map(([id, label]) => (
@@ -1087,15 +1100,18 @@ export const BinderView: React.FC<BinderViewProps> = ({
                   if (!isOwned) {
                     const isRgb = card.rarity === 'RGB Rare';
                     const isClassic = card.rarity === 'Classic Collection';
+                    const isSecret = card.rarity === 'Secret Rare';
                     return (
                       <div
                         key={card.id}
                         className={`relative flex aspect-[2.5/3.5] flex-col items-center justify-center rounded-xl border border-dashed p-2 text-center ${
                           isRgb
                             ? getRgbSilhouetteStyle(card)
-                            : isClassic
-                              ? 'border-amber-500/35 bg-amber-950/15'
-                              : 'border-slate-700/80 bg-slate-900/45'
+                            : isSecret
+                              ? 'border-fuchsia-400/50 bg-fuchsia-950/20 shadow-[0_0_16px_rgba(217,70,239,0.16)]'
+                              : isClassic
+                                ? 'border-amber-500/35 bg-amber-950/15'
+                                : 'border-slate-700/80 bg-slate-900/45'
                         }`}
                       >
                         <span
@@ -1106,7 +1122,9 @@ export const BinderView: React.FC<BinderViewProps> = ({
                                 : card.rgbChannel === 'G'
                                   ? 'text-emerald-400'
                                   : 'text-blue-400'
-                              : 'text-slate-600'
+                              : isSecret
+                                ? 'text-fuchsia-300'
+                                : 'text-slate-600'
                           }`}
                         >
                           {card.displayNumber ?? `#${String(card.number).padStart(3, '0')}`}
@@ -1119,9 +1137,11 @@ export const BinderView: React.FC<BinderViewProps> = ({
                           className={`mt-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold ${
                             isRgb
                               ? 'bg-white/10 text-white'
-                              : isClassic || card.rarity === 'Rare Holo'
-                                ? 'bg-amber-500/10 text-amber-500/80'
-                                : 'bg-slate-800/80 text-slate-500'
+                              : isSecret
+                                ? 'bg-fuchsia-500/20 text-fuchsia-300'
+                                : isClassic || card.rarity === 'Rare Holo'
+                                  ? 'bg-amber-500/10 text-amber-500/80'
+                                  : 'bg-slate-800/80 text-slate-500'
                           }`}
                         >
                           {card.rarity}
@@ -1145,6 +1165,12 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         interactiveHolo
                         className="h-full w-full"
                       />
+
+                      {card.rarity === 'Secret Rare' && (
+                        <span className="absolute left-1.5 top-1.5 rounded-md bg-gradient-to-r from-fuchsia-500 via-amber-400 to-purple-500 px-1.5 py-0.5 font-display text-[9px] font-black uppercase tracking-wider text-slate-950 shadow">
+                          SECRET
+                        </span>
+                      )}
 
                       {/* Quantity Badge */}
                       {qty > 1 && (

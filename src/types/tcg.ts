@@ -3,6 +3,7 @@ export type CardRarity =
   | 'Uncommon'
   | 'Rare'
   | 'Rare Holo'
+  | 'Secret Rare'
   | 'Energy'
   | 'Pikachu Rare'
   | 'Double Rare'
@@ -77,7 +78,7 @@ export interface SetConfig {
   badgeText: string;
   description: string;
   allFoil?: boolean;
-  packGeneratorMode?: 'standard' | 'celebration30' | 'base4';
+  packGeneratorMode?: 'standard' | 'celebration30' | 'base4' | 'base5';
   pullRateSummary?: PullRateSummaryRow[];
   slotRules: PackSlotDistribution;
   cards: Card[];

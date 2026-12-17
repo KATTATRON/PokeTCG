@@ -87,9 +87,11 @@ export const StatsView: React.FC<StatsViewProps> = ({
   const rarityList =
     activeSet.id === '30c'
       ? C30_RARITY_ORDER
-      : activeSet.id === 'base2' || activeSet.id === 'base3'
-        ? BASE_RARITY_ORDER.filter((r) => r !== 'Energy')
-        : BASE_RARITY_ORDER;
+      : activeSet.id === 'base5'
+        ? (['Secret Rare', 'Rare Holo', 'Rare', 'Uncommon', 'Common'] as const)
+        : activeSet.id === 'base2' || activeSet.id === 'base3'
+          ? BASE_RARITY_ORDER.filter((r) => r !== 'Energy')
+          : BASE_RARITY_ORDER;
 
   const rarityStats = rarityList.map((rarity) => {
     const inSet = activeSet.cards.filter((c) => c.rarity === rarity);
@@ -353,16 +355,18 @@ export const StatsView: React.FC<StatsViewProps> = ({
                         className={`h-full rounded-full transition-all duration-500 ${
                           row.rarity === 'RGB Rare'
                             ? 'bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500'
-                            : row.rarity === 'Rare Holo' ||
-                                row.rarity === 'Classic Collection' ||
-                                row.rarity === 'Special Illustration Rare' ||
-                                row.rarity === 'Futuristic Rare'
-                              ? 'bg-amber-400'
-                              : row.rarity === 'Rare' ||
-                                  row.rarity === 'Illustration Rare' ||
-                                  row.rarity === 'Double Rare'
-                                ? 'bg-sky-400'
-                                : 'bg-emerald-400'
+                            : row.rarity === 'Secret Rare'
+                              ? 'bg-gradient-to-r from-fuchsia-500 via-amber-400 to-purple-500'
+                              : row.rarity === 'Rare Holo' ||
+                                  row.rarity === 'Classic Collection' ||
+                                  row.rarity === 'Special Illustration Rare' ||
+                                  row.rarity === 'Futuristic Rare'
+                                ? 'bg-amber-400'
+                                : row.rarity === 'Rare' ||
+                                    row.rarity === 'Illustration Rare' ||
+                                    row.rarity === 'Double Rare'
+                                  ? 'bg-sky-400'
+                                  : 'bg-emerald-400'
                         }`}
                         style={{ width: `${pct}%` }}
                       />
