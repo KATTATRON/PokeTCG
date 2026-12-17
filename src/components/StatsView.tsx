@@ -176,14 +176,16 @@ export const StatsView: React.FC<StatsViewProps> = ({
                 %
               </span>
             </div>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {getGradedBinderStatus(gameState.gradedSlabs).map((s) => (
                 <div
                   key={s.setId}
                   className={`rounded-xl border p-2.5 text-xs ${
                     s.isAllEightPlus
                       ? 'border-emerald-500/40 bg-emerald-950/25'
-                      : 'border-slate-800 bg-slate-950/60'
+                      : s.activeBonusPct > 0
+                        ? 'border-sky-500/40 bg-sky-950/20'
+                        : 'border-slate-800 bg-slate-950/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -192,17 +194,23 @@ export const StatsView: React.FC<StatsViewProps> = ({
                     </span>
                     <span
                       className={`font-display font-black ${
-                        s.isAllEightPlus ? 'text-emerald-300' : 'text-amber-300'
+                        s.isAllEightPlus
+                          ? 'text-emerald-300'
+                          : s.activeBonusPct > 0
+                            ? 'text-sky-300'
+                            : 'text-amber-300'
                       }`}
                     >
                       {s.isAllEightPlus
                         ? `+${s.activeBonusPct}%`
-                        : `${s.qualifiedCount}/${s.totalHits} (8+)`}
+                        : s.activeBonusPct > 0
+                          ? `+${s.activeBonusPct}% • ${s.qualifiedCount}/${s.totalHits}`
+                          : `${s.qualifiedCount}/${s.totalHits} (8+)`}
                     </span>
                   </div>
                   <p className="mt-1 text-[10px] text-slate-400">
                     10s: {s.tenCount}
-                    {s.setId === '30c' ? ` (RGB 10s: ${s.rgbTenCount}/3)` : ''} • Max +{s.maxPossibleBonusPct}%
+                    {s.setId === '30c' ? ` (RGB 10s: ${s.rgbTenCount}/3 • +${s.rgbBonusPct}%)` : ''} • Max +{s.maxPossibleBonusPct}%
                   </p>
                 </div>
               ))}

@@ -15,6 +15,17 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.14',
+    date: 'Dec 17, 2026',
+    title: 'Economy Rebalance: Cash Boosts, Graded Returns & Optional RGB Mews',
+    items: [
+      'Graded returns and graded slab sales now always pay exact PSA-graded slab values without stacking collection money boosts.',
+      'Rebalanced Set Completion Cash Boosts (for raw card & pack sales): +5% for Base Set, Jungle, and Fossil; +25% for 30th Celebration.',
+      'Rebalanced Graded Hit Binder Boosts: Base Set, Jungle, and Fossil grant +5% at all 8+ plus +1% per Grade 10; 30th Celebration grants +10% at all 58 required hits 8+ plus +1% per Grade 10.',
+      'RGB Mews are no longer required to finish the 30th Celebration Graded Hit Set — instead, each RGB Mew in a Grade 10 acts as a standalone extra +5% bonus (up to +15% across all 3)!',
+    ],
+  },
+  {
     version: 'v1.13',
     date: 'Dec 16, 2026',
     title: 'Set Unlocking Progression & Pokémon TCG: Fossil (62 Cards)',

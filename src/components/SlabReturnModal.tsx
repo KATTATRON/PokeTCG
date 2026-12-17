@@ -13,14 +13,12 @@ import {
 import type { Card, GradedSlab } from '../types/tcg';
 import { getGradeMeta } from '../engine/grading';
 import { playCardSwipe, playHitPull, playPackRip } from '../engine/sound';
-import { applyMoneyBoost } from '../engine/storage';
 import { GradedSlabCard } from './GradedSlabCard';
 
 interface SlabReturnModalProps {
   slabs: GradedSlab[];
   cardsById: Record<string, Card>;
   soundEnabled?: boolean;
-  moneyMultiplier?: number;
   onComplete: (keptSlabs: GradedSlab[], soldSlabs: GradedSlab[]) => void;
 }
 
@@ -30,7 +28,6 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
   slabs,
   cardsById,
   soundEnabled = true,
-  moneyMultiplier = 1,
   onComplete,
 }) => {
   const [stage, setStage] = useState<ReturnStage>('box');
@@ -139,19 +136,13 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
 
   const summaryStats = useMemo(() => {
     const tens = slabs.filter((s) => s.grade === 10).length;
-    const totalGradedValue = applyMoneyBoost(
-      slabs.reduce((sum, s) => sum + s.gradedValue, 0),
-      moneyMultiplier
-    );
-    const selectedSellValue = applyMoneyBoost(
-      slabs
-        .filter((s) => selectedToSellIds.has(s.slabId))
-        .reduce((sum, s) => sum + s.gradedValue, 0),
-      moneyMultiplier
-    );
+    const totalGradedValue = slabs.reduce((sum, s) => sum + s.gradedValue, 0);
+    const selectedSellValue = slabs
+      .filter((s) => selectedToSellIds.has(s.slabId))
+      .reduce((sum, s) => sum + s.gradedValue, 0);
     const keptCount = slabs.length - selectedToSellIds.size;
     return { tens, totalGradedValue, selectedSellValue, keptCount };
-  }, [slabs, selectedToSellIds, moneyMultiplier]);
+  }, [slabs, selectedToSellIds]);
 
   const handleConfirmSelection = () => {
     const kept = slabs.filter((s) => !selectedToSellIds.has(s.slabId));
@@ -286,11 +277,7 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
               <span className="text-slate-600">→</span>
               {isCurrentGradeRevealed ? (
                 <span className="font-display text-sm font-black text-emerald-400">
-                  Graded: $
-                  {applyMoneyBoost(
-                    currentSlab.gradedValue,
-                    moneyMultiplier
-                  ).toLocaleString()}
+                  Graded: ${currentSlab.gradedValue.toLocaleString()}
                 </span>
               ) : (
                 <span className="font-display text-sm font-black text-amber-300">
@@ -345,10 +332,6 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
               const card = cardsById[slab.cardId];
               if (!card) return null;
               const isMarkedSell = selectedToSellIds.has(slab.slabId);
-              const boostedSlabVal = applyMoneyBoost(
-                slab.gradedValue,
-                moneyMultiplier
-              );
               return (
                 <button
                   key={slab.slabId}
@@ -366,7 +349,7 @@ export const SlabReturnModal: React.FC<SlabReturnModalProps> = ({
                   />
                   <div className="mt-1.5 flex items-center justify-between px-1 text-[11px]">
                     <span className="font-display font-black text-emerald-400">
-                      ${boostedSlabVal.toLocaleString()}
+                      ${slab.gradedValue.toLocaleString()}
                     </span>
                     <span
                       className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${

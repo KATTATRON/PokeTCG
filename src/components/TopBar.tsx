@@ -90,7 +90,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           {bonusPct > 0 && (
             <span
               id="topbar-money-boost-pill"
-              title={`Total Cash Boost (+${bonusPct}% from Completed Sets & Graded Hit Binders)`}
+              title={`Total Raw Card Sales Boost (+${bonusPct}% from Completed Sets & Graded Hit Binders)`}
               className="rounded-full border border-amber-400/50 bg-amber-400/15 px-2 py-1 font-display text-[10px] font-black text-amber-300"
             >
               +{bonusPct}%

@@ -19,6 +19,7 @@ import type { Card, GradedSlab, SetConfig } from '../types/tcg';
 import { CardArtwork } from './CardArtwork';
 import { GradedSlabCard } from './GradedSlabCard';
 import {
+  RGB_MEW_GRADE_TEN_BONUS_PCT,
   applyMoneyBoost,
   getDuplicateSellInfo,
   getGradedBinderStatus,
@@ -485,6 +486,10 @@ export const BinderView: React.FC<BinderViewProps> = ({
                 .map((c) => slabsByCardId[c.id]?.[0])
                 .filter((s): s is GradedSlab => Boolean(s));
 
+              const extraBonusSlabs = status.extraBonusCards
+                .map((c) => slabsByCardId[c.id]?.[0])
+                .filter((s): s is GradedSlab => Boolean(s));
+
               return (
                 <>
                   {/* Set Hit Binder Progress & Cash Boost Header */}
@@ -497,7 +502,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-400">
                           {status.setId === '30c'
-                            ? '61 Hits (IR, SIR, Classic Collection & RGB Mews — normal ex & base cards go in Vault)'
+                            ? '58 Required Hits (IR, SIR & Classic Collection) • 3 RGB Mews optional extras (+5% each at Grade 10)'
                             : `${status.totalHits} Holo Rares — all other graded cards go in Vault`}
                         </p>
                       </div>
@@ -507,12 +512,16 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         className={`rounded-xl px-3 py-1.5 font-display text-xs font-black ${
                           status.isAllEightPlus
                             ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/50'
-                            : 'bg-amber-400/10 text-amber-300 ring-1 ring-amber-400/30'
+                            : status.rgbBonusPct > 0
+                              ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/40'
+                              : 'bg-amber-400/10 text-amber-300 ring-1 ring-amber-400/30'
                         }`}
                       >
                         {status.isAllEightPlus
                           ? `+${status.activeBonusPct}% Cash Boost Active!`
-                          : `Complete 8+: +${status.baseBonusPct}% (Up to +${status.maxPossibleBonusPct}%)`}
+                          : status.rgbBonusPct > 0
+                            ? `+${status.rgbBonusPct}% RGB Bonus Active • Set 8+: +${status.baseBonusPct}%`
+                            : `Complete 8+: +${status.baseBonusPct}% (Up to +${status.maxPossibleBonusPct}%)`}
                       </div>
                     </div>
 
@@ -544,9 +553,9 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         </span>
                         {status.setId === '30c' && (
                           <span className="rounded-lg bg-slate-950/80 px-2 py-1 font-bold text-slate-200">
-                            RGB Mew 10s:{' '}
+                            RGB Mew 10s (Extra):{' '}
                             <strong className="text-rose-300">
-                              {status.rgbTenCount}/3 (+{status.rgbTenCount * 10}%)
+                              {status.rgbTenCount}/{status.extraBonusCards.length} (+{status.rgbBonusPct}%)
                             </strong>
                           </span>
                         )}
@@ -554,11 +563,115 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
                       {!status.isAllEightPlus && status.tenCount > 0 && (
                         <span className="text-[11px] font-semibold text-amber-300">
-                          +{status.potentialBonusPct}% ready once all {status.totalHits} reach 8+
+                          +{status.baseBonusPct + status.tenBonusPct}% set bonus ready once all {status.totalHits} reach 8+
                         </span>
                       )}
                     </div>
                   </div>
+
+                  {/* Optional RGB Mew Bonus Extras (Not required for 30th set completion) */}
+                  {status.extraBonusCards.length > 0 && (
+                    <div
+                      id="graded-rgb-extras-section"
+                      className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/95 via-slate-900/80 to-slate-950 p-3.5 shadow-lg"
+                    >
+                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="flex items-center gap-1.5 font-display text-sm font-black text-white">
+                            <Sparkles className="h-4 w-4 text-rose-400" />
+                            Optional RGB Mew Extras
+                          </h3>
+                          <p className="text-[11px] text-slate-400">
+                            Not required to complete the {status.totalHits}-card set — each RGB Mew Grade 10 adds +{RGB_MEW_GRADE_TEN_BONUS_PCT}% cash boost!
+                          </p>
+                        </div>
+                        <span className="rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 font-display text-[11px] font-black text-rose-200">
+                          +{status.rgbBonusPct}% / +{status.extraBonusCards.length * RGB_MEW_GRADE_TEN_BONUS_PCT}%
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                        {status.extraBonusCards.map((card) => {
+                          const slabsForCard = slabsByCardId[card.id] ?? [];
+                          const bestSlab = slabsForCard[0];
+                          const rawOwnedQty = collection[card.id] ?? 0;
+
+                          if (!bestSlab) {
+                            return (
+                              <div
+                                key={card.id}
+                                className={`relative flex aspect-[2.5/3.5] flex-col items-center justify-between rounded-2xl border border-dashed p-2 text-center ${getRgbSilhouetteStyle(card)}`}
+                              >
+                                <div className="w-full rounded-lg border border-white/15 bg-slate-950/75 px-1.5 py-1 text-[8px] font-black uppercase tracking-wider text-slate-300">
+                                  EXTRA • {card.displayNumber ?? `#${card.number}`}
+                                </div>
+                                <div className="my-auto px-0.5">
+                                  <p className="line-clamp-2 text-[10px] font-bold text-white">
+                                    {card.name}
+                                    {card.subtitle ? ` (${card.subtitle})` : ''}
+                                  </p>
+                                  <span className="mt-1 inline-block rounded bg-white/10 px-1.5 py-0.5 text-[8px] font-bold text-amber-200">
+                                    +{RGB_MEW_GRADE_TEN_BONUS_PCT}% at 10
+                                  </span>
+                                </div>
+                                {rawOwnedQty > 0 ? (
+                                  <button
+                                    type="button"
+                                    onClick={onGoToGrading}
+                                    className="w-full rounded-lg bg-amber-400/20 px-1.5 py-1 text-[8px] font-black text-amber-200 ring-1 ring-amber-400/50 transition hover:bg-amber-400/30"
+                                  >
+                                    Raw x{rawOwnedQty} • Grade!
+                                  </button>
+                                ) : (
+                                  <span className="text-[8px] font-semibold text-slate-400">
+                                    Optional Extra
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          const isTen = bestSlab.grade === 10;
+                          return (
+                            <button
+                              key={card.id}
+                              type="button"
+                              onClick={() => onInspectSlab(bestSlab, extraBonusSlabs)}
+                              className="group relative flex flex-col text-left transition hover:scale-[1.02] active:scale-95"
+                            >
+                              <div className="relative w-full">
+                                <GradedSlabCard
+                                  slab={bestSlab}
+                                  card={card}
+                                  compact
+                                  interactiveHolo
+                                />
+                                {slabsForCard.length > 1 && (
+                                  <span className="absolute -right-1 -top-1 z-20 rounded-full bg-slate-950 px-1.5 py-0.5 font-display text-[9px] font-black text-amber-300 ring-1 ring-amber-400/60 shadow">
+                                    x{slabsForCard.length}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-1 flex items-center justify-between gap-1 px-0.5">
+                                {isTen ? (
+                                  <span className="inline-flex items-center gap-0.5 rounded bg-gradient-to-r from-red-500/30 via-emerald-500/30 to-blue-500/30 px-1.5 py-0.5 font-display text-[9px] font-black text-amber-200 ring-1 ring-amber-300/60">
+                                    10 • +{RGB_MEW_GRADE_TEN_BONUS_PCT}%
+                                  </span>
+                                ) : (
+                                  <span className="rounded bg-slate-800 px-1.5 py-0.5 font-display text-[9px] font-bold text-slate-300">
+                                    Need 10 (+{RGB_MEW_GRADE_TEN_BONUS_PCT}%)
+                                  </span>
+                                )}
+                                <span className="font-display text-[10px] font-black text-emerald-400 tabular-nums">
+                                  ${bestSlab.gradedValue.toLocaleString()}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Search + Hit Status Filters */}
                   <div className="space-y-2.5">
@@ -664,7 +777,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
 
                           const qualifies = bestSlab.grade >= 8;
                           const isTen = bestSlab.grade === 10;
-                          const tenPct = isRgb ? 10 : 1;
+                          const tenPct = isRgb ? RGB_MEW_GRADE_TEN_BONUS_PCT : 1;
 
                           return (
                             <button

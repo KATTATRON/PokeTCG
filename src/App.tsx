@@ -618,8 +618,7 @@ export function App() {
     const nextSlabsCheck = [...keptSlabs, ...gameState.gradedSlabs];
     const postKeepBoost = getMoneyBoostInfo(gameState.collection, nextSlabsCheck);
     const unlockedHigherBoost = postKeepBoost.bonusPct > moneyBoost.bonusPct;
-    const rawEarned = soldSlabs.reduce((sum, s) => sum + s.gradedValue, 0);
-    const earned = applyMoneyBoost(rawEarned, postKeepBoost.multiplier);
+    const earned = soldSlabs.reduce((sum, s) => sum + s.gradedValue, 0);
     const totalProcessed = keptSlabs.length + soldSlabs.length;
     const tensCount = [...keptSlabs, ...soldSlabs].filter((s) => s.grade === 10).length;
 
@@ -655,7 +654,7 @@ export function App() {
 
   const handleSellSlab = (slab: GradedSlab) => {
     const card = CARDS_BY_ID[slab.cardId];
-    const earned = applyMoneyBoost(slab.gradedValue, moneyBoost.multiplier);
+    const earned = slab.gradedValue;
     setGameState((prev) => ({
       ...prev,
       coins: prev.coins + earned,
@@ -914,7 +913,6 @@ export function App() {
           slabs={activeSlabReturn.slabs}
           cardsById={CARDS_BY_ID}
           soundEnabled={soundEnabled}
-          moneyMultiplier={moneyBoost.multiplier}
           onComplete={handleSlabReturnComplete}
         />
       )}
@@ -962,7 +960,6 @@ export function App() {
           card={CARDS_BY_ID[inspectingSlab.cardId]}
           slabsList={inspectSlabsList}
           soundEnabled={soundEnabled}
-          moneyMultiplier={moneyBoost.multiplier}
           onSelectSlab={(slab) => setInspectingSlab(slab)}
           onClose={() => {
             setInspectingSlab(null);

@@ -13,7 +13,6 @@ import type { Card, GradedSlab } from '../types/tcg';
 import { SETS_BY_ID } from '../data/sets';
 import { getGradeMeta } from '../engine/grading';
 import { playCardSwipe } from '../engine/sound';
-import { applyMoneyBoost } from '../engine/storage';
 import { GradedSlabCard } from './GradedSlabCard';
 import { CardBack } from './CardBack';
 
@@ -22,7 +21,6 @@ interface SlabInspectModalProps {
   card: Card;
   slabsList: GradedSlab[];
   soundEnabled?: boolean;
-  moneyMultiplier?: number;
   onSelectSlab: (slab: GradedSlab) => void;
   onClose: () => void;
   onSellSlab: (slab: GradedSlab) => void;
@@ -33,7 +31,6 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
   card,
   slabsList,
   soundEnabled = true,
-  moneyMultiplier = 1,
   onSelectSlab,
   onClose,
   onSellSlab,
@@ -456,10 +453,10 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
             </div>
             <div className="text-right">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Graded Value {moneyMultiplier > 1 ? `(+${Math.round((moneyMultiplier - 1) * 100)}%)` : ''}
+                Graded Value
               </p>
               <p className="font-display text-base font-black text-emerald-400">
-                ${applyMoneyBoost(slab.gradedValue, moneyMultiplier).toLocaleString()}
+                ${slab.gradedValue.toLocaleString()}
               </p>
             </div>
           </div>
@@ -470,7 +467,7 @@ export const SlabInspectModal: React.FC<SlabInspectModalProps> = ({
             className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 font-display text-xs font-black uppercase tracking-wide text-slate-950 shadow-md transition hover:bg-emerald-400 active:scale-95"
           >
             <DollarSign className="h-4 w-4" />
-            Sell Graded Slab (+${applyMoneyBoost(slab.gradedValue, moneyMultiplier).toLocaleString()})
+            Sell Graded Slab (+${slab.gradedValue.toLocaleString()})
           </button>
         </div>
       </div>

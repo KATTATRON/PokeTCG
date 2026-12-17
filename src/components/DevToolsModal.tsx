@@ -176,7 +176,7 @@ export const DevToolsModal: React.FC<DevToolsModalProps> = ({
           <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-2.5">
             <div className="flex items-center gap-1.5 font-display text-xs font-black uppercase tracking-wider text-amber-300">
               <Layers className="h-3.5 w-3.5" />
-              Instant Set Completion (Tests +25% / +50% Boosts)
+              Instant Set Completion (Tests +5% / +25% Boosts)
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {sets.map((s) => (
