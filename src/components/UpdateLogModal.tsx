@@ -15,6 +15,15 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.17',
+    date: 'Dec 17, 2026',
+    title: 'Base Set 2 Unlock Fee ($50,000) & Base Set 2 Reset',
+    items: [
+      'Added a one-time $50,000 set unlock fee to Base Set 2 in the Booster Shop.',
+      'Performed a one-time reset of all Base Set 2 cards, graded Base Set 2 slabs, and Base Set 2 unlock status only — all Base Set, Jungle, Fossil, 30th Celebration cards, balance, and other slabs remain untouched.',
+    ],
+  },
+  {
     version: 'v1.16',
     date: 'Dec 17, 2026',
     title: 'Pokémon TCG: Base Set 2 Expansion (130 Cards)',

@@ -3,7 +3,7 @@ import type { SetConfig } from '../../types/tcg';
 /**
  * Base Set 2 (Unlimited — Set ID: base4, Code: B2, Released Feb 24, 2000)
  *
- * Pack Price: $450 | 6 Cards / Pack | 8.0% Holo Rare Odds (1 Holo per 12.5 packs = $5,625 avg hit cost)
+ * Pack Price: $450 | Unlock Fee: $50,000 | 6 Cards / Pack | 8.0% Holo Rare Odds (1 Holo per 12.5 packs = $5,625 avg hit cost)
  *
  * EV Math Breakdown (Target RTP: ~70%–85% = $315–$383/pack):
  *   - Slots 1–2 (Commons, 42 cards, avg $14.71): 2 × $14.71 = $29.43
@@ -21,7 +21,7 @@ export const BASE_SET_2_CONFIG: SetConfig = {
   releaseYear: 2000,
   releaseDate: 'Feb 24, 2000',
   totalCards: 130,
-  unlockCost: 0,
+  unlockCost: 50000,
   packPrice: 450,
   alwaysFree: false,
   cardsPerPack: 6,

@@ -5,8 +5,11 @@ const STORAGE_KEY = 'pokevault_tcg_state_v1';
 const WIPE_VERSION_KEY = 'pokevault_wipe_version';
 const CURRENT_WIPE_VERSION = '2026-12-15-force-wipe-1';
 
+const BASE4_WIPE_KEY = 'pokevault_base4_wipe_version';
+const CURRENT_BASE4_WIPE_VERSION = '2026-12-17-base4-reset-1';
+
 const CHANGELOG_SEEN_KEY = 'pokevault_changelog_seen_version';
-export const CURRENT_UPDATE_VERSION = 'v1.16';
+export const CURRENT_UPDATE_VERSION = 'v1.17';
 
 export const STIPEND_AMOUNT = 120;
 
@@ -77,11 +80,15 @@ export function loadGameState(): GameState {
       const fresh = createInitialGameState();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
       localStorage.setItem(WIPE_VERSION_KEY, CURRENT_WIPE_VERSION);
+      localStorage.setItem(BASE4_WIPE_KEY, CURRENT_BASE4_WIPE_VERSION);
       return fresh;
     }
 
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialGameState();
+    if (!raw) {
+      localStorage.setItem(BASE4_WIPE_KEY, CURRENT_BASE4_WIPE_VERSION);
+      return createInitialGameState();
+    }
     const parsed = JSON.parse(raw) as Partial<GameState>;
     const initial = createInitialGameState();
     const rawTier = typeof parsed.autoOpenSpeedTier === 'number' ? parsed.autoOpenSpeedTier : 0;
@@ -89,28 +96,74 @@ export function loadGameState(): GameState {
     const savedUnlocked = Array.isArray(parsed.unlockedSetIds)
       ? parsed.unlockedSetIds.filter((id): id is string => typeof id === 'string')
       : [];
-    const mergedUnlocked = Array.from(new Set([...initial.unlockedSetIds, ...savedUnlocked]));
+    let mergedUnlocked = Array.from(new Set([...initial.unlockedSetIds, ...savedUnlocked]));
 
-    return {
+    let collection =
+      parsed.collection && typeof parsed.collection === 'object' ? { ...parsed.collection } : {};
+    let gradingSubmissions = Array.isArray(parsed.gradingSubmissions)
+      ? parsed.gradingSubmissions
+      : [];
+    let gradedSlabs = Array.isArray(parsed.gradedSlabs) ? parsed.gradedSlabs : [];
+
+    // One-time wipe of ONLY Base Set 2 (base4) cards & unlock state, keeping everything else intact
+    const appliedBase4Wipe = localStorage.getItem(BASE4_WIPE_KEY);
+    const needsBase4Wipe = appliedBase4Wipe !== CURRENT_BASE4_WIPE_VERSION;
+    if (needsBase4Wipe) {
+      const cleanedCollection: Record<string, number> = {};
+      for (const [cardId, qty] of Object.entries(collection)) {
+        if (!cardId.startsWith('base4-') && CARDS_BY_ID[cardId]?.setId !== 'base4') {
+          cleanedCollection[cardId] = qty;
+        }
+      }
+      collection = cleanedCollection;
+
+      gradedSlabs = gradedSlabs.filter(
+        (slab) => slab.setId !== 'base4' && !slab.cardId.startsWith('base4-')
+      );
+
+      gradingSubmissions = gradingSubmissions
+        .map((sub) => {
+          const remainingCards = sub.cards.filter(
+            (c) => c.setId !== 'base4' && !c.cardId.startsWith('base4-')
+          );
+          if (remainingCards.length === sub.cards.length) return sub;
+          if (remainingCards.length === 0) return null;
+          return {
+            ...sub,
+            cards: remainingCards,
+            totalFee: remainingCards.length * sub.feePerCard,
+          };
+        })
+        .filter((sub): sub is NonNullable<typeof sub> => sub !== null);
+
+      mergedUnlocked = mergedUnlocked.filter((id) => id !== 'base4');
+    }
+
+    const state: GameState = {
       coins: typeof parsed.coins === 'number' ? Math.max(0, parsed.coins) : initial.coins,
       freePacksAvailable: {
         ...initial.freePacksAvailable,
         ...(parsed.freePacksAvailable ?? {}),
       },
-      collection: parsed.collection && typeof parsed.collection === 'object' ? parsed.collection : {},
+      collection,
       stats: {
         ...initial.stats,
         ...(parsed.stats ?? {}),
       },
       lastStipendAt: parsed.lastStipendAt ?? null,
-      gradingSubmissions: Array.isArray(parsed.gradingSubmissions)
-        ? parsed.gradingSubmissions
-        : [],
-      gradedSlabs: Array.isArray(parsed.gradedSlabs) ? parsed.gradedSlabs : [],
+      gradingSubmissions,
+      gradedSlabs,
       autoOpenUnlocked: Boolean(parsed.autoOpenUnlocked),
       autoOpenSpeedTier: clampedTier,
       unlockedSetIds: mergedUnlocked,
     };
+
+    if (needsBase4Wipe) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(BASE4_WIPE_KEY, CURRENT_BASE4_WIPE_VERSION);
+    }
+
+    return state;
   } catch {
     return createInitialGameState();
   }
