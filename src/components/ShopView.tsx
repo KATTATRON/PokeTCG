@@ -11,6 +11,7 @@ import {
   Lock,
   Repeat,
   ShieldAlert,
+  Shuffle,
   Sparkles,
   Trophy,
   Zap,
@@ -31,9 +32,9 @@ interface ShopViewProps {
   sets: SetConfig[];
   gameState: GameState;
   requestedSetId?: string | null;
-  onOpenPack: (set: SetConfig) => void;
+  onOpenPack: (set: SetConfig, packArtOverride?: string) => void;
   onUnlockSet: (set: SetConfig) => void;
-  onStartAutoOpen: (set: SetConfig) => void;
+  onStartAutoOpen: (set: SetConfig, packArtOverride?: string) => void;
   onUnlockAutoOpen: () => void;
   onUpgradeAutoOpen: () => void;
   onClaimStipend: () => void;
@@ -61,6 +62,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
     return 0;
   });
   const [showPullRates, setShowPullRates] = useState(false);
+  const [variantChoiceBySet, setVariantChoiceBySet] = useState<Record<string, string>>({});
+  const [randomPreviewIdx, setRandomPreviewIdx] = useState(0);
 
   useEffect(() => {
     if (!requestedSetId) return;
@@ -72,6 +75,19 @@ export const ShopView: React.FC<ShopViewProps> = ({
   }, [requestedSetId, sets]);
 
   const selectedSet = sets[selectedIndex] ?? sets[0];
+  const variants = selectedSet.packArtVariants;
+  const variantChoice = variantChoiceBySet[selectedSet.id] ?? 'random';
+  const activeVariant =
+    variants && variants.length > 0
+      ? variantChoice === 'random'
+        ? variants[randomPreviewIdx % variants.length]
+        : variants.find((v) => v.id === variantChoice) ?? variants[0]
+      : null;
+  const activePackImage = activeVariant ? activeVariant.image : selectedSet.packImage;
+  const selectedPackOverride =
+    variants && variants.length > 0 && variantChoice !== 'random'
+      ? activeVariant?.image
+      : undefined;
   const softLocked = isSoftLocked(gameState);
   const collectionValue = getCollectionTotalValue(gameState.collection);
   const autoOpenSeconds = getAutoOpenSeconds(gameState.autoOpenSpeedTier);
@@ -249,19 +265,23 @@ export const ShopView: React.FC<ShopViewProps> = ({
             <div className="relative flex w-40 items-center justify-center">
               <div
                 className={`absolute inset-2 rounded-full blur-2xl ${
-                  selectedSet.id === '30c'
-                    ? 'bg-sky-500/25'
-                    : selectedSet.id === 'base2'
-                      ? 'bg-emerald-500/25'
-                      : selectedSet.id === 'base3'
-                        ? 'bg-orange-500/25'
-                        : 'bg-amber-500/20'
+                  activeVariant?.glowClass
+                    ? activeVariant.glowClass
+                    : selectedSet.id === '30c'
+                      ? 'bg-sky-500/25'
+                      : selectedSet.id === 'base2'
+                        ? 'bg-emerald-500/25'
+                        : selectedSet.id === 'base3'
+                          ? 'bg-orange-500/25'
+                          : selectedSet.id === 'base4'
+                            ? 'bg-purple-500/25'
+                            : 'bg-amber-500/20'
                 }`}
               />
               <img
-                key={selectedSet.id}
-                src={selectedSet.packImage}
-                alt={`${selectedSet.name} Booster Pack`}
+                key={`${selectedSet.id}-${activePackImage}`}
+                src={activePackImage}
+                alt={`${selectedSet.name} Booster Pack${activeVariant ? ` (${activeVariant.label})` : ''}`}
                 className={`relative z-10 h-56 w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)] ${
                   setUnlocked ? 'animate-pack-float' : 'opacity-65 grayscale-[30%]'
                 }`}
@@ -302,6 +322,64 @@ export const ShopView: React.FC<ShopViewProps> = ({
               <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                 {selectedSet.description}
               </p>
+
+              {/* Wrapper Art Picker when set has multiple official wrappers */}
+              {variants && variants.length > 0 && (
+                <div className="mt-3 space-y-1.5">
+                  <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 sm:justify-start">
+                    <span>Pack Art Wrapper:</span>
+                    <span className="text-amber-300">
+                      {variantChoice === 'random'
+                        ? `Random (${activeVariant?.label})`
+                        : `${activeVariant?.label} (${activeVariant?.colorLabel})`}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+                    <button
+                      id={`pack-variant-${selectedSet.id}-random`}
+                      type="button"
+                      onClick={() => {
+                        setVariantChoiceBySet((prev) => ({
+                          ...prev,
+                          [selectedSet.id]: 'random',
+                        }));
+                        setRandomPreviewIdx((i) => (i + 1) % variants.length);
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold transition active:scale-95 ${
+                        variantChoice === 'random'
+                          ? 'bg-amber-400 text-slate-950 shadow'
+                          : 'border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                      }`}
+                    >
+                      <Shuffle className="h-2.5 w-2.5" />
+                      Random
+                    </button>
+                    {variants.map((v) => {
+                      const isVarSelected = variantChoice === v.id;
+                      return (
+                        <button
+                          key={v.id}
+                          id={`pack-variant-${selectedSet.id}-${v.id}`}
+                          type="button"
+                          onClick={() =>
+                            setVariantChoiceBySet((prev) => ({
+                              ...prev,
+                              [selectedSet.id]: v.id,
+                            }))
+                          }
+                          className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold transition active:scale-95 ${
+                            isVarSelected
+                              ? 'bg-amber-400 text-slate-950 shadow'
+                              : 'border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                          }`}
+                        >
+                          {v.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
                 <span className="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] font-semibold text-sky-300">
@@ -366,7 +444,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
                     id={`buy-pack-${selectedSet.id}`}
                     type="button"
                     disabled={!canAfford}
-                    onClick={() => onOpenPack(selectedSet)}
+                    onClick={() => onOpenPack(selectedSet, selectedPackOverride)}
                     className={`flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-sm font-black uppercase tracking-wide shadow-lg transition active:scale-[0.97] ${
                       isFree
                         ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-emerald-500/25 hover:from-emerald-300 hover:to-emerald-400'
@@ -388,7 +466,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
                       id={`auto-open-pack-${selectedSet.id}`}
                       type="button"
                       disabled={!canAfford}
-                      onClick={() => onStartAutoOpen(selectedSet)}
+                      onClick={() => onStartAutoOpen(selectedSet, selectedPackOverride)}
                       className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 font-display text-xs font-black uppercase tracking-wide transition active:scale-[0.97] ${
                         canAfford
                           ? 'border-sky-400/50 bg-sky-500/15 text-sky-300 shadow-md shadow-sky-500/10 hover:bg-sky-500/25'

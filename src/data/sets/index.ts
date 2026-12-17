@@ -2,6 +2,7 @@ import type { Card, SetConfig } from '../../types/tcg';
 import { BASE_SET_CONFIG } from './base1';
 import { JUNGLE_SET_CONFIG } from './base2';
 import { FOSSIL_SET_CONFIG } from './base3';
+import { BASE_SET_2_CONFIG } from './base4';
 import { CELEBRATION_30_CONFIG } from './30c';
 
 /**
@@ -13,6 +14,7 @@ export const SETS: SetConfig[] = [
   BASE_SET_CONFIG,
   JUNGLE_SET_CONFIG,
   FOSSIL_SET_CONFIG,
+  BASE_SET_2_CONFIG,
   CELEBRATION_30_CONFIG,
 ];
 

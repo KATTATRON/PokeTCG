@@ -15,6 +15,17 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.16',
+    date: 'Dec 17, 2026',
+    title: 'Pokémon TCG: Base Set 2 Expansion (130 Cards)',
+    items: [
+      'Added Pokémon TCG: Base Set 2 (Unlimited — Set base4 / B2) with all 130 cards (#1–#130): 20 Cosmos Rare Holos, 20 Non-Holo Rares, 42 Uncommons, 42 Commons, and 6 Basic Energies!',
+      'Choose any of the 4 official booster pack wrappers in the Shop — Pidgeot (Purple), Raichu (Blue), Mewtwo (Red), or Gyarados (Yellow) — or select Random to rotate artworks on every rip!',
+      'Pack Structure ($450 / 6 cards): 2 Commons, 1 Common/Basic Energy (50/50), 2 Uncommons (including Double Colorless Energy), and Slot 6 with 8% Cosmos Holofoil Rare odds (Charizard 1st $4,200, Mewtwo 2nd $2,650, Blastoise 3rd $2,450, Venusaur 4th $2,200, Gyarados 5th $1,750).',
+      'Added authentic Cosmos Holofoil shimmer/orb sparkle effect on Base Set 2 Rare Holos (#1–#20) plus dedicated Binder, Graded Hit Binder (20 Holos), Stats, and Grading Lab filters.',
+    ],
+  },
+  {
     version: 'v1.15',
     date: 'Dec 17, 2026',
     title: 'Grading Fee Update',

@@ -1,9 +1,9 @@
 import React from 'react';
-import { Clock, ShieldCheck, Skull, Leaf, Flame, Sparkles, Lock } from 'lucide-react';
+import { Clock, Layers, ShieldCheck, Skull, Leaf, Flame, Sparkles, Lock } from 'lucide-react';
 import { SETS } from '../data/sets';
 import { isSetUnlocked } from '../engine/storage';
 
-export type VaultCategoryId = 'graded' | 'base1' | 'base2' | 'base3' | '30c';
+export type VaultCategoryId = 'graded' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
 
 export interface VaultCategory {
   id: VaultCategoryId;
@@ -16,6 +16,7 @@ export const VAULT_CATEGORIES: VaultCategory[] = [
   { id: 'base1', label: 'Base Set', available: true },
   { id: 'base2', label: 'Jungle', available: true },
   { id: 'base3', label: 'Fossil', available: true },
+  { id: 'base4', label: 'Base Set 2', available: true },
   { id: '30c', label: '30th Celebration', available: true },
 ];
 
@@ -44,6 +45,8 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         return Leaf;
       case 'base3':
         return Skull;
+      case 'base4':
+        return Layers;
       case '30c':
         return Sparkles;
     }
@@ -79,7 +82,18 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
                 : 'border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
             }`}
           >
-            <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
+            {cat.id === 'base4' ? (
+              <img
+                src="/images/packs/base2-symbol.png"
+                alt=""
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 object-contain ${
+                  isActive ? 'brightness-0' : 'invert opacity-80'
+                }`}
+              />
+            ) : (
+              <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
+            )}
             <span className="font-display text-xs font-extrabold whitespace-nowrap">
               {cat.label}
             </span>

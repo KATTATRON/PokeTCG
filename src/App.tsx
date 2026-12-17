@@ -56,6 +56,8 @@ import { DevToolsModal } from './components/DevToolsModal';
 interface ActivePackSession {
   packSessionId: number;
   set: SetConfig;
+  packImageOverride?: string;
+  fixedPackArtOverride?: string;
   pulls: PulledCard[];
   isGodPack: boolean;
 }
@@ -159,12 +161,25 @@ export function App() {
     Object.values(gameState.freePacksAvailable).some(Boolean) ||
     isSoftLocked(gameState);
 
+  const resolvePackArtImage = (
+    set: SetConfig,
+    fixedOverride?: string
+  ): string | undefined => {
+    if (fixedOverride) return fixedOverride;
+    if (set.packArtVariants && set.packArtVariants.length > 0) {
+      const idx = Math.floor(Math.random() * set.packArtVariants.length);
+      return set.packArtVariants[idx].image;
+    }
+    return undefined;
+  };
+
   const launchPack = (
     set: SetConfig,
     availableCoins: number,
     currentCollection: Record<string, number>,
     freePacksMap: Record<string, boolean>,
-    unlockedIds?: string[]
+    unlockedIds?: string[],
+    fixedPackArtOverride?: string
   ): ActivePackSession | null => {
     if (!isSetUnlocked(set, unlockedIds ?? gameState.unlockedSetIds)) {
       return null;
@@ -211,12 +226,14 @@ export function App() {
     return {
       packSessionId: Date.now() + Math.random(),
       set,
+      packImageOverride: resolvePackArtImage(set, fixedPackArtOverride),
+      fixedPackArtOverride,
       pulls: result.cards,
       isGodPack: result.isGodPack,
     };
   };
 
-  const handleOpenPack = (set: SetConfig) => {
+  const handleOpenPack = (set: SetConfig, packArtOverride?: string) => {
     unlockAudio();
     setAutoOpenActive(false);
     const session = launchPack(
@@ -224,7 +241,8 @@ export function App() {
       gameState.coins,
       gameState.collection,
       gameState.freePacksAvailable,
-      gameState.unlockedSetIds
+      gameState.unlockedSetIds,
+      packArtOverride
     );
     if (session) {
       setActivePack(session);
@@ -260,7 +278,7 @@ export function App() {
     showToast(`Unlocked ${set.name}! Packs are now $${set.packPrice}.`);
   };
 
-  const handleStartAutoOpen = (set: SetConfig) => {
+  const handleStartAutoOpen = (set: SetConfig, packArtOverride?: string) => {
     if (!gameState.autoOpenUnlocked) return;
     unlockAudio();
     const session = launchPack(
@@ -268,7 +286,8 @@ export function App() {
       gameState.coins,
       gameState.collection,
       gameState.freePacksAvailable,
-      gameState.unlockedSetIds
+      gameState.unlockedSetIds,
+      packArtOverride
     );
     if (session) {
       setAutoOpenActive(true);
@@ -360,7 +379,8 @@ export function App() {
         nextCoinsAfterPack,
         nextCollectionCheck,
         gameState.freePacksAvailable,
-        gameState.unlockedSetIds
+        gameState.unlockedSetIds,
+        activePack?.fixedPackArtOverride
       );
       if (nextSession) {
         setActivePack(nextSession);
@@ -891,6 +911,7 @@ export function App() {
         <PackOpeningModal
           key={activePack.packSessionId}
           set={activePack.set}
+          packImageOverride={activePack.packImageOverride}
           pulls={activePack.pulls}
           isGodPack={activePack.isGodPack}
           ownedCollection={gameState.collection}

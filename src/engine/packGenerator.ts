@@ -102,12 +102,61 @@ function generateCelebration30Pack(
   };
 }
 
+function generateBaseSet2Pack(
+  set: SetConfig,
+  ownedCollection: Record<string, number>
+): GeneratedPackResult {
+  const commons = set.cards.filter((c) => c.rarity === 'Common');
+  const energies = set.cards.filter((c) => c.rarity === 'Energy');
+  const uncommons = set.cards.filter((c) => c.rarity === 'Uncommon');
+  const rares = set.cards.filter((c) => c.rarity === 'Rare');
+  const holos = set.cards.filter((c) => c.rarity === 'Rare Holo');
+
+  const usedIds = new Set<string>();
+  const rawCards: Card[] = [];
+
+  // Slots 1–2: Commons (#65–#100 Pokémon & #118–#123 Trainers)
+  rawCards.push(...pickUniqueFromPool(commons, 2, usedIds));
+
+  // Slot 3: 50% Common / 50% Basic Energy (#125–#130)
+  const slot3Pool = Math.random() < 0.5 ? energies : commons;
+  rawCards.push(...pickUniqueFromPool(slot3Pool, 1, usedIds));
+
+  // Slots 4–5: Uncommons (#33–#64 Pokémon, #109–#117 Trainers, #124 DCE)
+  rawCards.push(...pickUniqueFromPool(uncommons, 2, usedIds));
+
+  // Slot 6 (Final / Hit Slot): 8% Rare Holo (#1–#20) / 92% Non-Holo Rare (#21–#32, #101–#108)
+  const isHolo = Math.random() < set.slotRules.rareHoloUpgradeChance;
+  rawCards.push(...pickUniqueFromPool(isHolo ? holos : rares, 1, usedIds));
+
+  const seenInPack = new Set<string>();
+  const pulledCards: PulledCard[] = rawCards.map((card, idx) => {
+    const alreadyOwned = (ownedCollection[card.id] ?? 0) > 0;
+    const isNew = !alreadyOwned && !seenInPack.has(card.id);
+    seenInPack.add(card.id);
+    return {
+      pullId: `${set.id}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+      card,
+      isNew,
+    };
+  });
+
+  return {
+    cards: pulledCards,
+    isGodPack: false,
+    hasDoubleHit: false,
+  };
+}
+
 export function generatePack(
   set: SetConfig,
   ownedCollection: Record<string, number>
 ): GeneratedPackResult {
   if (set.packGeneratorMode === 'celebration30') {
     return generateCelebration30Pack(set, ownedCollection);
+  }
+  if (set.packGeneratorMode === 'base4') {
+    return generateBaseSet2Pack(set, ownedCollection);
   }
 
   const commons = set.cards.filter((c) => c.rarity === 'Common');

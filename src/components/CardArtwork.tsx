@@ -81,6 +81,15 @@ export const CardArtwork: React.FC<CardArtworkProps> = ({
       );
     }
 
+    if (card.setId === 'base4' && card.rarity === 'Rare Holo') {
+      return (
+        <>
+          <div className="holo-cosmos pointer-events-none absolute inset-0" />
+          <div className="holo-cosmos-orbs pointer-events-none absolute inset-0" />
+        </>
+      );
+    }
+
     if (
       card.rarity === 'Rare Holo' ||
       card.rarity === 'Special Illustration Rare' ||

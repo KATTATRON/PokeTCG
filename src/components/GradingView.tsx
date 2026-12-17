@@ -37,9 +37,9 @@ interface GradingViewProps {
 }
 
 type GradingSubTab = 'submit' | 'orders' | 'slabs';
-type SetFilter = 'all' | 'base1' | 'base2' | 'base3' | '30c';
+type SetFilter = 'all' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
 type CardSort = 'value' | 'number' | 'qty';
-type SlabFilter = 'all' | 'grade10' | 'psa1' | 'base1' | 'base2' | 'base3' | '30c';
+type SlabFilter = 'all' | 'grade10' | 'psa1' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
 type SlabSort = 'value' | 'grade' | 'newest';
 
 export const GradingView: React.FC<GradingViewProps> = ({
@@ -173,6 +173,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
       if (slabFilter === 'base1') return slab.setId === 'base1';
       if (slabFilter === 'base2') return slab.setId === 'base2';
       if (slabFilter === 'base3') return slab.setId === 'base3';
+      if (slabFilter === 'base4') return slab.setId === 'base4';
       if (slabFilter === '30c') return slab.setId === '30c';
       return true;
     });
@@ -403,6 +404,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
                     { id: 'base1', label: 'Base Set' },
                     { id: 'base2', label: 'Jungle' },
                     { id: 'base3', label: 'Fossil' },
+                    { id: 'base4', label: 'Base Set 2' },
                     { id: '30c', label: '30th Celebration' },
                   ] as const
                 ).map((pill) => (
@@ -733,6 +735,7 @@ export const GradingView: React.FC<GradingViewProps> = ({
                   { id: 'base1', label: 'Base Set' },
                   { id: 'base2', label: 'Jungle' },
                   { id: 'base3', label: 'Fossil' },
+                  { id: 'base4', label: 'Base Set 2' },
                   { id: '30c', label: '30th Celeb.' },
                 ] as const
               ).map((pill) => (

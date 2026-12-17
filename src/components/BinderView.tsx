@@ -52,8 +52,8 @@ interface BinderViewProps {
 
 type BaseFilterMode = 'all' | 'owned' | 'missing' | 'holo' | 'dupes';
 type CelebrationFilterMode = 'all' | 'main_secret' | 'pikachu' | 'classic' | 'rgb' | 'owned' | 'dupes';
-type GradedSubTabId = 'vault' | 'base1' | 'base2' | 'base3' | '30c';
-type VaultFilterMode = 'all' | 'nonhits' | 'base1' | 'base2' | 'base3' | '30c';
+type GradedSubTabId = 'vault' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
+type VaultFilterMode = 'all' | 'nonhits' | 'base1' | 'base2' | 'base3' | 'base4' | '30c';
 type GradedHitFilterMode = 'all' | 'qualified' | 'tens' | 'needed';
 
 const CARDS_PER_PAGE = 9;
@@ -117,6 +117,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
           vaultFilter === 'base1' ||
           vaultFilter === 'base2' ||
           vaultFilter === 'base3' ||
+          vaultFilter === 'base4' ||
           vaultFilter === '30c'
         ) {
           return slab.setId === vaultFilter;
@@ -308,7 +309,9 @@ export const BinderView: React.FC<BinderViewProps> = ({
                     ? Leaf
                     : status.setId === 'base3'
                       ? Skull
-                      : Sparkles;
+                      : status.setId === 'base4'
+                        ? Layers
+                        : Sparkles;
               return (
                 <button
                   key={status.setId}
@@ -380,6 +383,7 @@ export const BinderView: React.FC<BinderViewProps> = ({
                         ['base1', 'Base Set'],
                         ['base2', 'Jungle'],
                         ['base3', 'Fossil'],
+                        ['base4', 'Base Set 2'],
                         ['30c', '30th Celebration'],
                       ] as Array<[VaultFilterMode, string]>
                     ).map(([id, label]) => (

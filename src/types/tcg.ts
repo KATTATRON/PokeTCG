@@ -52,6 +52,14 @@ export interface PullRateSummaryRow {
   highlight?: boolean;
 }
 
+export interface PackArtVariant {
+  id: string;
+  label: string;
+  colorLabel: string;
+  image: string;
+  glowClass?: string;
+}
+
 export interface SetConfig {
   id: string;
   name: string;
@@ -65,10 +73,11 @@ export interface SetConfig {
   cardsPerPack: number;
   packSubtitle?: string;
   packImage: string;
+  packArtVariants?: PackArtVariant[];
   badgeText: string;
   description: string;
   allFoil?: boolean;
-  packGeneratorMode?: 'standard' | 'celebration30';
+  packGeneratorMode?: 'standard' | 'celebration30' | 'base4';
   pullRateSummary?: PullRateSummaryRow[];
   slotRules: PackSlotDistribution;
   cards: Card[];

@@ -24,6 +24,7 @@ import { applyMoneyBoost } from '../engine/storage';
 
 interface PackOpeningModalProps {
   set: SetConfig;
+  packImageOverride?: string;
   pulls: PulledCard[];
   isGodPack: boolean;
   ownedCollection: Record<string, number>;
@@ -74,6 +75,7 @@ function getHitAudioTier(card: Card, isGodPack: boolean): 'rare' | 'holo' | 'cha
 
 export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
   set,
+  packImageOverride,
   pulls,
   isGodPack,
   ownedCollection,
@@ -500,7 +502,9 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
                     ? 'bg-emerald-500/25'
                     : set.id === 'base3'
                       ? 'bg-orange-500/25'
-                      : 'bg-amber-500/20'
+                      : set.id === 'base4'
+                        ? 'bg-purple-500/25'
+                        : 'bg-amber-500/20'
               }`}
             />
 
@@ -516,7 +520,7 @@ export const PackOpeningModal: React.FC<PackOpeningModalProps> = ({
             </div>
 
             <img
-              src={set.packImage}
+              src={packImageOverride ?? set.packImage}
               alt={set.name}
               draggable={false}
               className="animate-pack-float relative z-10 mx-auto block h-72 w-auto object-contain drop-shadow-[0_22px_35px_rgba(0,0,0,0.85)] sm:h-80"
