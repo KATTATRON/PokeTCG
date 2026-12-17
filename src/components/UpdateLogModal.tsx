@@ -15,6 +15,14 @@ interface UpdateEntry {
 
 const UPDATE_ENTRIES: UpdateEntry[] = [
   {
+    version: 'v1.15',
+    date: 'Dec 17, 2026',
+    title: 'Grading Fee Update',
+    items: [
+      'Increased card grading submission fee to $250 per card.',
+    ],
+  },
+  {
     version: 'v1.14',
     date: 'Dec 17, 2026',
     title: 'Economy Rebalance: Cash Boosts, Graded Returns & Optional RGB Mews',

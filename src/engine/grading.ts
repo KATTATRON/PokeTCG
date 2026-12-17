@@ -7,7 +7,7 @@ import type {
 } from '../types/tcg';
 
 export const MAX_GRADING_CARDS = 30;
-export const GRADING_FEE_PER_CARD = 60;
+export const GRADING_FEE_PER_CARD = 250;
 
 export interface TurnaroundTier {
   minCards: number;
